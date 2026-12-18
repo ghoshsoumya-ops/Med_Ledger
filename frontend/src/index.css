@@ -1,0 +1,167 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --ml-bg-primary: #FAF9F5;
+  --ml-bg-sage: #EEF3EE;
+  --ml-bg-sage-deep: #E2ECE2;
+  --ml-surface: #FFFFFF;
+  --ml-brand: #133A2A;
+  --ml-brand-hover: #1B4D38;
+  --ml-teal: #1F6E65;
+  --ml-accent: #C86D44;
+  --ml-accent-hover: #B35A33;
+  --ml-text: #1C2420;
+  --ml-text-muted: #526059;
+  --ml-border: #D6DFD8;
+  --ml-shadow-soft: 0 10px 30px -14px rgba(19, 58, 42, 0.14);
+  --ml-radius: 0.875rem;
+}
+
+html.dark {
+  --ml-bg-primary: #091310;
+  --ml-bg-sage: #0F1D18;
+  --ml-bg-sage-deep: #13251E;
+  --ml-surface: #111F1A;
+  --ml-brand: #2DD4BF;
+  --ml-brand-hover: #14B8A6;
+  --ml-teal: #2DD4BF;
+  --ml-accent: #E07A5F;
+  --ml-accent-hover: #D46548;
+  --ml-text: #F1F5F2;
+  --ml-text-muted: #9EB0A6;
+  --ml-border: #1F342C;
+}
+
+@layer base {
+  html {
+    font-family: 'Inter', 'Noto Sans Bengali', system-ui, -apple-system, sans-serif;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--ml-bg-primary);
+    color: var(--ml-text);
+  }
+}
+
+/* Warm Healthcare Surfaces & Controls */
+.card-surface {
+  @apply rounded-2xl border border-[#D6DFD8] bg-white shadow-soft transition-colors dark:border-[#1F342C] dark:bg-[#111F1A];
+}
+
+.btn-primary {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl bg-[#133A2A] px-4 py-2.5 text-sm font-semibold text-[#FAF9F5] shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#1B4D38] hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[#1F6E65] focus:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 dark:bg-[#0D9488] dark:text-white dark:hover:bg-[#0F766E];
+}
+
+.btn-accent {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl bg-[#C86D44] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#B35A33] hover:shadow-md focus:outline-none focus:ring-2 focus:ring-[#C86D44] focus:ring-offset-2 disabled:pointer-events-none disabled:opacity-50;
+}
+
+.btn-secondary {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl border border-[#D6DFD8] bg-white px-4 py-2.5 text-sm font-semibold text-[#1C2420] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#ADC7AF] hover:bg-[#EEF3EE] focus:outline-none focus:ring-2 focus:ring-[#1F6E65] disabled:pointer-events-none disabled:opacity-50 dark:border-[#1F342C] dark:bg-[#152720] dark:text-[#F1F5F2] dark:hover:bg-[#1C332A];
+}
+
+.btn-danger {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl bg-red-700 px-4 py-2.5 text-sm font-semibold text-white transition-all duration-200 hover:bg-red-800 focus:outline-none focus:ring-2 focus:ring-red-500 disabled:pointer-events-none disabled:opacity-50;
+}
+
+.input-field {
+  @apply w-full rounded-xl border border-[#D6DFD8] bg-white px-3.5 py-2.5 text-sm text-[#1C2420] placeholder-[#7B8B83] transition focus:border-[#1F6E65] focus:outline-none focus:ring-2 focus:ring-[#1F6E65]/20 dark:border-[#1F342C] dark:bg-[#0B1713] dark:text-[#F1F5F2] dark:placeholder-[#6B7F75];
+}
+
+/* Motion Design */
+@keyframes mlFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes mlFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes mlFloatSlow {
+  0%, 100% {
+    transform: translate(0px, 0px) rotate(0deg);
+  }
+  50% {
+    transform: translate(6px, -10px) rotate(2deg);
+  }
+}
+
+@keyframes mlPopIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-ml-fade-up {
+  animation: mlFadeUp 0.65s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.animate-ml-fade-up-delay-1 {
+  animation: mlFadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
+}
+
+.animate-ml-fade-up-delay-2 {
+  animation: mlFadeUp 0.75s cubic-bezier(0.16, 1, 0.3, 1) 0.2s both;
+}
+
+.animate-ml-float {
+  animation: mlFloat 5.5s ease-in-out infinite;
+}
+
+.animate-ml-float-slow {
+  animation: mlFloatSlow 8.5s ease-in-out infinite;
+}
+
+.animate-ml-pop {
+  animation: mlPopIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.ml-reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.ml-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-ml-fade-up,
+  .animate-ml-fade-up-delay-1,
+  .animate-ml-fade-up-delay-2,
+  .animate-ml-float,
+  .animate-ml-float-slow,
+  .animate-ml-pop {
+    animation: none !important;
+  }
+  .ml-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}

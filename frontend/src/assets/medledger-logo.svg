@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 64" fill="none" role="img" aria-label="MedLedger Light Logo">
+  <rect x="4" y="6" width="52" height="52" rx="14" fill="#133A2A"/>
+  <path d="M13 15C13 13.343 14.343 12 16 12H36.5L45 20.5V49C45 50.657 43.657 52 42 52H16C14.343 52 13 50.657 13 49V15Z" stroke="#9FC2AE" stroke-opacity="0.35" stroke-width="1.6"/>
+  <path d="M18.5 43.5V22.5L30 33.5L41.5 22.5V43.5" stroke="#FAF9F5" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M30 15.5V24.5M25.5 20H34.5" stroke="#C86D44" stroke-width="3.2" stroke-linecap="round"/>
+  <text x="68" y="39" fill="#133A2A" font-family="Inter, sans-serif" font-size="25" font-weight="700" letter-spacing="-0.6">Med</text>
+  <text x="121" y="39" fill="#1F6E65" font-family="Inter, sans-serif" font-size="25" font-weight="700" letter-spacing="-0.6">Ledger</text>
+  <text x="69" y="51" fill="#526059" font-family="Inter, sans-serif" font-size="8.5" font-weight="600" letter-spacing="1.4">PATIENT MEDICAL MEMORY</text>
+</svg>

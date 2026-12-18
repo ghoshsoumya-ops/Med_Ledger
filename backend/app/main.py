@@ -1,0 +1,88 @@
+from contextlib import asynccontextmanager
+import logging
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from app.api.routes import (
+    admin,
+    audio,
+    auth,
+    briefing,
+    clinical,
+    consent,
+    doctors,
+    documents,
+    memory,
+    patients,
+    records,
+)
+from app.core.config import get_settings
+from app.core.database import Base, SessionLocal, engine
+from app.services.memory import reset_geniffy_client
+from app.services.seed import seed_synthetic_demo
+
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger("medledger")
+
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    Base.metadata.create_all(bind=engine)
+    db = SessionLocal()
+    try:
+        seed_synthetic_demo(db, sync_memory=True)
+    except Exception as exc:
+        logger.warning("Demo seed skipped or failed: %s", exc)
+    finally:
+        db.close()
+    yield
+    reset_geniffy_client()
+
+
+settings = get_settings()
+app = FastAPI(
+    title="MedLedger API",
+    description="Patient-Centric Medical Memory & Continuity of Care Platform (Geniffy Path 1)",
+    version="1.0.0",
+    lifespan=lifespan,
+)
+
+allow_origin_regex = (
+    r"^https?://(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[0-1])\.\d+\.\d+)(:\d+)?$"
+    if not settings.is_production
+    else None
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[settings.FRONTEND_URL, "http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_origin_regex=allow_origin_regex,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+@app.get("/health")
+def root_health():
+    return {
+        "app": settings.APP_NAME,
+        "status": "ok",
+        "geniffy_mode": "live" if settings.is_geniffy_live else "mock",
+        "gemini_mode": "live" if settings.is_gemini_live else "fallback",
+    }
+
+
+prefix = settings.API_V1_PREFIX
+app.include_router(auth.router, prefix=prefix)
+app.include_router(patients.router, prefix=prefix)
+app.include_router(doctors.router, prefix=prefix)
+app.include_router(consent.router, prefix=prefix)
+app.include_router(records.router, prefix=prefix)
+app.include_router(clinical.router, prefix=prefix)
+app.include_router(briefing.router, prefix=prefix)
+app.include_router(memory.router, prefix=prefix)
+app.include_router(documents.router, prefix=prefix)
+app.include_router(audio.router, prefix=prefix)
+app.include_router(admin.router, prefix=prefix)
