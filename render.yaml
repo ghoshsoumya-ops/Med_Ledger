@@ -19,7 +19,7 @@ services:
       - key: SUPABASE_STORAGE_BUCKET
         value: medledger-private-docs
       - key: FRONTEND_URL
-        value: https://med-ledger-soumya22.vercel.app
+        value: https://med-ledger-app.vercel.app
       - key: CORS_ORIGIN_REGEX
         value: ^https://med-ledger.*\.vercel\.app$
       - key: JWT_SECRET
