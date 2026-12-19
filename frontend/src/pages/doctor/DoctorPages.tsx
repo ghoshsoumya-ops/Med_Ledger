@@ -55,22 +55,29 @@ export const DoctorDashboard: React.FC = () => {
             </div>
           )}
 
-          <div className="card-surface flex flex-col justify-between gap-4 p-6 md:flex-row md:items-center">
-            <div>
-              <div className="flex items-center gap-2">
-                <Stethoscope className="h-5 w-5 text-[#0D9488]" />
-                <span className="text-xs font-semibold uppercase text-[#0D9488]">{doctor.speciality}</span>
-                <StatusBadge status={doctor.verification_status} />
+          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#102A43] via-[#173E66] to-[#0D9488] p-6 text-white shadow-elevated sm:p-7">
+            <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-[#5EEAD4]">
+                    <Stethoscope className="h-3.5 w-3.5" />
+                    <span>{doctor.speciality}</span>
+                  </span>
+                  <StatusBadge status={doctor.verification_status} />
+                </div>
+                <h1 className="mt-2.5 text-2xl font-extrabold sm:text-3xl">{doctor.full_name}</h1>
+                <p className="mt-1 text-xs text-blue-100">
+                  {doctor.hospital_name} • Reg: <strong className="text-white">{doctor.medical_registration_number}</strong>
+                </p>
               </div>
-              <h1 className="mt-1 text-2xl font-bold text-[#102A43] dark:text-white">{doctor.full_name}</h1>
-              <p className="text-xs text-slate-500">
-                {doctor.hospital_name} • Reg: {doctor.medical_registration_number}
-              </p>
+              <Link
+                to="/doctor/search"
+                className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-xs font-bold text-[#102A43] shadow-sm transition hover:-translate-y-0.5 hover:bg-[#EFF6FF]"
+              >
+                <Search className="h-4 w-4 text-[#2563EB]" />
+                <span>{t('nav.patientSearch')}</span>
+              </Link>
             </div>
-            <Link to="/doctor/search" className="btn-primary">
-              <Search className="h-4 w-4" />
-              <span>{t('nav.patientSearch')}</span>
-            </Link>
           </div>
 
           {doctor.verification_status === 'verified' && (

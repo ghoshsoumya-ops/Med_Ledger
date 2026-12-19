@@ -1,12 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="MedLedger Icon">
-  <!-- Stylized ledger document frame + integrated M + subtle medical cross -->
-  <rect x="4" y="4" width="56" height="56" rx="15" fill="#133A2A"/>
-  <path d="M14 13.5C14 11.567 15.567 10 17.5 10H40.5L50 19.5V50.5C50 52.433 48.433 54 46.5 54H17.5C15.567 54 14 52.433 14 50.5V13.5Z" stroke="#9FC2AE" stroke-opacity="0.35" stroke-width="1.8"/>
-  <path d="M40 10V19.5H49.5" stroke="#9FC2AE" stroke-opacity="0.4" stroke-width="1.8" stroke-linejoin="round"/>
-  <!-- Stylized Capital M -->
-  <path d="M19.5 45V21.5L32 34L44.5 21.5V45" stroke="#FAF9F5" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
-  <!-- Integrated Medical Cross at M apex -->
-  <path d="M32 14.5V24.5M27 19.5H37" stroke="#C86D44" stroke-width="3.6" stroke-linecap="round"/>
-  <!-- Subtle ledger base line -->
-  <path d="M23 49.5H41" stroke="#4FA88E" stroke-width="2" stroke-linecap="round" stroke-opacity="0.75"/>
+  <defs>
+    <linearGradient id="mlBgLight" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#102A43"/>
+      <stop offset="65%" stop-color="#1D4ED8"/>
+      <stop offset="100%" stop-color="#0D9488"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="56" height="56" rx="15" fill="url(#mlBgLight)"/>
+  <path d="M14 14C14 12.343 15.343 11 17 11H40L49 20V50C49 51.657 47.657 53 46 53H17C15.343 53 14 51.657 14 50V14Z" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="1.6"/>
+  <path d="M40 11V20H49" stroke="#FFFFFF" stroke-opacity="0.32" stroke-width="1.6" stroke-linejoin="round"/>
+  <path d="M19.5 44.5V22L32 34.5L44.5 22V44.5" stroke="#FFFFFF" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M32 15V25M27 20H37" stroke="#5EEAD4" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M23 48.5H41" stroke="#93C5FD" stroke-width="2" stroke-linecap="round" stroke-opacity="0.8"/>
 </svg>

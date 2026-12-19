@@ -90,14 +90,14 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
           end={item.to === '/patient' || item.to === '/doctor' || item.to === '/admin'}
           onClick={() => setMobileOpen(false)}
           className={({ isActive }) =>
-            `flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium transition ${
+            `group flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium transition-all duration-150 ${
               isActive
-                ? 'bg-[#133A2A] text-[#FAF9F5] shadow-sm dark:bg-[#0D9488] dark:text-white'
-                : 'text-[#2F3D36] hover:bg-[#EEF3EE] hover:text-[#133A2A] dark:text-[#CBE0D5] dark:hover:bg-[#193027]'
+                ? 'bg-gradient-to-r from-[#102A43] to-[#1D4ED8] text-white shadow-sm dark:from-[#0D9488] dark:to-[#1D4ED8]'
+                : 'text-slate-600 hover:bg-[#EFF6FF] hover:text-[#102A43] dark:text-slate-300 dark:hover:bg-[#13263B] dark:hover:text-white'
             }`
           }
         >
-          {item.icon}
+          <span className="transition-transform duration-150 group-hover:scale-105">{item.icon}</span>
           <span className="truncate">{t(item.labelKey)}</span>
         </NavLink>
       ))}
@@ -105,15 +105,14 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
   );
 
   return (
-    <div className="min-h-screen bg-[#FAF9F5] text-[#1C2420] dark:bg-[#091310] dark:text-[#F1F5F2]">
-      {/* Top Header */}
-      <header className="sticky top-0 z-30 border-b border-[#D6DFD8] bg-white/95 backdrop-blur dark:border-[#1F342C] dark:bg-[#0D1A15]/95">
+    <div className="min-h-screen bg-[#F7F9FC] text-slate-900 dark:bg-[#07111D] dark:text-slate-100">
+      <header className="sticky top-0 z-30 border-b border-slate-200/90 bg-white/95 backdrop-blur-md dark:border-[#1E3248] dark:bg-[#0B1928]/95">
         <div className="flex h-16 items-center justify-between px-4 lg:px-6">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileOpen(!mobileOpen)}
-              className="rounded-xl p-2 text-[#133A2A] hover:bg-[#EEF3EE] lg:hidden dark:text-[#FAF9F5] dark:hover:bg-[#193027]"
+              className="rounded-xl p-2 text-[#102A43] hover:bg-[#EFF6FF] lg:hidden dark:text-white dark:hover:bg-[#13263B]"
               aria-label="Toggle Menu"
             >
               {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -130,32 +129,30 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
       </header>
 
       <div className="flex">
-        {/* Desktop Sidebar */}
-        <aside className="hidden w-64 shrink-0 border-r border-[#D6DFD8] bg-white lg:block dark:border-[#1F342C] dark:bg-[#0D1A15]">
+        <aside className="hidden w-64 shrink-0 border-r border-slate-200/90 bg-white lg:block dark:border-[#1E3248] dark:bg-[#0B1928]">
           <div className="sticky top-16 flex h-[calc(100vh-4rem)] flex-col justify-between overflow-y-auto">
             {renderLinks()}
-            <div className="border-t border-[#D6DFD8] p-4 text-xs text-[#526059] dark:border-[#1F342C] dark:text-[#9EB0A6]">
-              <div className="font-bold text-[#133A2A] dark:text-[#5EEAD4]">MedLedger</div>
+            <div className="border-t border-slate-200/80 p-4 text-xs text-slate-500 dark:border-[#1E3248] dark:text-slate-400">
+              <div className="font-bold text-[#102A43] dark:text-[#5EEAD4]">MedLedger</div>
               <div className="mt-0.5">{t('brand.tagline')}</div>
             </div>
           </div>
         </aside>
 
-        {/* Mobile Drawer */}
         {mobileOpen && (
           <div className="fixed inset-0 z-40 flex lg:hidden">
-            <div className="fixed inset-0 bg-black/45 backdrop-blur-xs" onClick={() => setMobileOpen(false)} />
-            <div className="relative z-50 flex w-72 flex-col justify-between bg-white dark:bg-[#0D1A15]">
+            <div className="fixed inset-0 bg-slate-950/50 backdrop-blur-sm" onClick={() => setMobileOpen(false)} />
+            <div className="relative z-50 flex w-72 flex-col justify-between bg-white shadow-elevated dark:bg-[#0B1928]">
               <div className="overflow-y-auto">
-                <div className="flex items-center justify-between border-b border-[#D6DFD8] px-4 py-3 dark:border-[#1F342C]">
+                <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3 dark:border-[#1E3248]">
                   <BrandLogo />
-                  <button type="button" onClick={() => setMobileOpen(false)} className="p-1" aria-label="Close Menu">
+                  <button type="button" onClick={() => setMobileOpen(false)} className="rounded-lg p-1 hover:bg-slate-100 dark:hover:bg-[#13263B]" aria-label="Close Menu">
                     <X className="h-5 w-5" />
                   </button>
                 </div>
                 {renderLinks()}
               </div>
-              <div className="border-t border-[#D6DFD8] p-4 dark:border-[#1F342C]">
+              <div className="border-t border-slate-200 p-4 dark:border-[#1E3248]">
                 <button type="button" onClick={handleLogout} className="btn-secondary w-full">
                   <LogOut className="h-4 w-4" />
                   <span>{t('nav.logout')}</span>
@@ -165,7 +162,6 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
           </div>
         )}
 
-        {/* Main Content */}
         <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">{children}</main>
       </div>
     </div>

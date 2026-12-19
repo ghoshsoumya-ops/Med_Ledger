@@ -139,8 +139,21 @@ describe('MedLedger Frontend Core Flows', () => {
 
   it('renders interactive features gallery modal, footer, and ProfileDropdown controls', async () => {
     renderWithProviders(<LandingPage />);
-    expect(screen.getByText(/Built with care by Team No Comments\./i)).toBeInTheDocument();
-    expect(screen.getByText(/© 2026 MedLedger\. All Rights Reserved\./i)).toBeInTheDocument();
+    expect(screen.getByText('Created and Developed by Soumya Ghosh and Priyangsi Dutta.')).toBeInTheDocument();
+    expect(screen.getAllByText(/noKomments!! \| Buildathon 2026/).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText('© 2026 MedLedger. All Rights Reserved.')).toBeInTheDocument();
+
+    // Verify animated medical ecosystem SVG & hero links
+    expect(
+      screen.getByRole('img', { name: /MedLedger connected medical memory ecosystem/i })
+    ).toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: /Get Started/i })[0]).toHaveAttribute('href', '/register/patient');
+    expect(screen.getAllByRole('link', { name: /Patient Login/i })[0]).toHaveAttribute('href', '/login/patient');
+    expect(screen.getAllByRole('link', { name: /Doctor Login/i })[0]).toHaveAttribute('href', '/login/doctor');
+
+    // Interactive workflow step selection
+    fireEvent.click(screen.getByRole('button', { name: /Save patient-specific medical memory/i }));
+    expect(screen.getByText(/Step 03 — Path 1 Isolated/i)).toBeInTheDocument();
 
     // Click Emergency Passport gallery tile to open modal
     fireEvent.click(screen.getByRole('button', { name: /Emergency Passport/i }));

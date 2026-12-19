@@ -8,9 +8,6 @@ interface BrandLogoProps {
   className?: string;
 }
 
-/**
- * Reusable MedLedger Logo component supporting light, dark, and compact icon-only modes.
- */
 export const BrandLogo: React.FC<BrandLogoProps> = ({
   compact = false,
   variant = 'auto',
@@ -45,17 +42,17 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
         <div className="leading-tight">
           <div
             className={`text-lg font-extrabold tracking-tight ${
-              isDarkSurface ? 'text-[#FAF9F5]' : 'text-[#133A2A] dark:text-[#FAF9F5]'
+              isDarkSurface ? 'text-white' : 'text-[#102A43] dark:text-white'
             }`}
           >
             Med
-            <span className={isDarkSurface ? 'text-[#5EEAD4]' : 'text-[#1F6E65] dark:text-[#5EEAD4]'}>
+            <span className={isDarkSurface ? 'text-[#5EEAD4]' : 'text-[#0D9488] dark:text-[#2DD4BF]'}>
               Ledger
             </span>
           </div>
           <div
             className={`text-[10px] font-semibold uppercase tracking-[0.14em] ${
-              isDarkSurface ? 'text-[#A7C4B5]' : 'text-[#526059] dark:text-[#9EB0A6]'
+              isDarkSurface ? 'text-slate-300' : 'text-slate-500 dark:text-slate-400'
             }`}
           >
             Medical Memory

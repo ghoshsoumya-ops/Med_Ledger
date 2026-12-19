@@ -174,17 +174,25 @@ export const MemoryCentrePage: React.FC = () => {
   return (
     <AppShell>
       <div className="space-y-6">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div>
-            <h1 className="flex items-center gap-2 text-2xl font-bold text-[#102A43] dark:text-white">
-              <Brain className="h-6 w-6 text-[#0D9488]" />
-              <span>{t('patient.whatDoYouRemember')}</span>
-            </h1>
-            {recallRes && (
-              <p className="mt-1 text-xs text-slate-500">
-                Space: <code>{recallRes.space_id}</code> • Mode: <strong>{recallRes.mode}</strong>
-              </p>
-            )}
+        <div className="rounded-3xl border border-blue-100 bg-gradient-to-r from-[#EFF6FF] via-white to-[#F0FDFA] p-6 shadow-soft dark:border-[#1E3248] dark:from-[#0F1E2E] dark:via-[#112438] dark:to-[#0D2627]">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 className="flex items-center gap-2.5 text-2xl font-extrabold text-[#102A43] dark:text-white">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#102A43] to-[#0D9488] text-white">
+                  <Brain className="h-5 w-5" />
+                </span>
+                <span>{t('patient.whatDoYouRemember')}</span>
+              </h1>
+              {recallRes && (
+                <p className="mt-2 flex flex-wrap items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
+                  <span>Space: <code className="rounded bg-white/80 px-1.5 py-0.5 text-[11px] dark:bg-[#0A1624]">{recallRes.space_id}</code></span>
+                  <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase ${recallRes.mode === 'live' ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300' : 'bg-amber-50 text-amber-800 ring-1 ring-amber-200 dark:bg-amber-950/60 dark:text-amber-300'}`}>
+                    <span className={`h-1.5 w-1.5 rounded-full ${recallRes.mode === 'live' ? 'bg-emerald-500' : 'bg-amber-500'}`} />
+                    {recallRes.mode}
+                  </span>
+                </p>
+              )}
+            </div>
           </div>
         </div>
 

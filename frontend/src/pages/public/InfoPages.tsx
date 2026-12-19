@@ -9,10 +9,10 @@ import { apiRequest } from '../../services/api';
 export const AboutPage: React.FC = () => {
   const { t } = useTranslation();
   return (
-    <div className="min-h-screen bg-[#FAF9F5] dark:bg-[#091310]">
+    <div className="min-h-screen bg-[#F7F9FC] dark:bg-[#07111D]">
       <PublicNavbar />
       <div className="mx-auto max-w-4xl space-y-6 px-4 py-12">
-        <h1 className="text-3xl font-extrabold text-[#133A2A] dark:text-[#FAF9F5]">{t('nav.about')} — MedLedger</h1>
+        <h1 className="text-3xl font-extrabold text-[#102A43] dark:text-white">{t('nav.about')} — MedLedger</h1>
         <p className="text-base leading-relaxed text-slate-600 dark:text-slate-300">
           {t('brand.supporting')} {t('brand.philosophy')}
         </p>
@@ -36,10 +36,10 @@ export const AboutPage: React.FC = () => {
 export const HowItWorksPage: React.FC = () => {
   const { t } = useTranslation();
   return (
-    <div className="min-h-screen bg-[#FAF9F5] dark:bg-[#091310]">
+    <div className="min-h-screen bg-[#F7F9FC] dark:bg-[#07111D]">
       <PublicNavbar />
       <div className="mx-auto max-w-5xl space-y-6 px-4 py-12">
-        <h1 className="text-3xl font-extrabold text-[#133A2A] dark:text-[#FAF9F5]">{t('landing.howTitle')}</h1>
+        <h1 className="text-3xl font-extrabold text-[#102A43] dark:text-white">{t('landing.howTitle')}</h1>
         <div className="grid gap-5 md:grid-cols-2">
           {[
             { title: t('landing.stepAdd'), desc: t('landing.stepAddDesc') },
@@ -65,12 +65,12 @@ export const HowItWorksPage: React.FC = () => {
 export const SecurityPrivacyPage: React.FC = () => {
   const { t } = useTranslation();
   return (
-    <div className="min-h-screen bg-[#FAF9F5] dark:bg-[#091310]">
+    <div className="min-h-screen bg-[#F7F9FC] dark:bg-[#07111D]">
       <PublicNavbar />
       <div className="mx-auto max-w-4xl space-y-6 px-4 py-12">
         <div className="flex items-center gap-3">
-          <ShieldCheck className="h-8 w-8 text-[#1F6E65]" />
-          <h1 className="text-3xl font-extrabold text-[#133A2A] dark:text-[#FAF9F5]">{t('nav.security')}</h1>
+          <ShieldCheck className="h-8 w-8 text-[#0D9488]" />
+          <h1 className="text-3xl font-extrabold text-[#102A43] dark:text-white">{t('nav.security')}</h1>
         </div>
         <div className="grid gap-4 md:grid-cols-2">
           <div className="card-surface p-5">
