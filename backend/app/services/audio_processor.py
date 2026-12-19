@@ -47,6 +47,12 @@ def validate_and_store_audio(
 
     storage_backend = "local"
     storage_path = ""
+    if settings.is_production and not settings.is_supabase_storage_live:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Private Supabase Storage (SUPABASE_URL and SUPABASE_SECRET_KEY) is required in production.",
+        )
+
     if settings.is_supabase_storage_live:
         object_key = f"audio/{patient_id}/{safe_name}"
         uploaded_key = supabase_service.upload_private_file(object_key, raw_bytes, mime_resolved)

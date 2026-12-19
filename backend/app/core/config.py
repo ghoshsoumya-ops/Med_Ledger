@@ -50,6 +50,8 @@ class Settings(BaseSettings):
     SUPABASE_STORAGE_BUCKET: str = "medledger-private-docs"
 
     FRONTEND_URL: str = "http://localhost:5173"
+    CORS_ORIGINS: str = ""
+    CORS_ORIGIN_REGEX: Optional[str] = None
     LOCAL_STORAGE_DIR: str = str(BASE_DIR / "storage")
     MAX_UPLOAD_SIZE_MB: int = 15
     CLINICAL_REPEAT_INVESTIGATION_DAYS: int = 30
@@ -94,6 +96,29 @@ class Settings(BaseSettings):
     @property
     def is_supabase_storage_live(self) -> bool:
         return bool(self.supabase_url_clean and self.supabase_secret_key)
+
+    @property
+    def allowed_cors_origins(self) -> list[str]:
+        origins: list[str] = []
+        raw_candidates = [self.FRONTEND_URL, *(self.CORS_ORIGINS or "").split(",")]
+        for candidate in raw_candidates:
+            cleaned = (candidate or "").strip().strip("'\"").rstrip("/")
+            if cleaned and cleaned not in origins:
+                origins.append(cleaned)
+        if not self.is_production:
+            for dev_origin in ("http://localhost:5173", "http://127.0.0.1:5173"):
+                if dev_origin not in origins:
+                    origins.append(dev_origin)
+        return origins
+
+    @property
+    def has_weak_jwt_secret(self) -> bool:
+        secret = (self.JWT_SECRET or "").strip()
+        placeholders = {
+            "dev-medledger-secret-change-in-production-32chars",
+            "change-me-to-a-long-random-secret-in-production",
+        }
+        return not secret or secret in placeholders or len(secret) < 32
 
 
 @lru_cache

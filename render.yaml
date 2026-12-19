@@ -1,0 +1,38 @@
+services:
+  - type: web
+    name: medledger-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: PYTHON_VERSION
+        value: 3.12.15
+      - key: GENIFFY_ENABLED
+        value: "true"
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash
+      - key: SUPABASE_STORAGE_BUCKET
+        value: medledger-private-docs
+      - key: FRONTEND_URL
+        value: https://med-ledger-soumya22.vercel.app
+      - key: CORS_ORIGIN_REGEX
+        value: ^https://med-ledger.*\.vercel\.app$
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: GENIFFY_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: SUPABASE_SECRET_KEY
+        sync: false

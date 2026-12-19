@@ -1,5 +1,5 @@
 function resolveApiBase(): string {
-  const configured = (import.meta.env.VITE_API_BASE_URL || '').trim();
+  const configured = (import.meta.env.VITE_API_BASE_URL || '').trim().replace(/\/+$/, '');
   if (typeof window !== 'undefined') {
     const host = window.location.hostname;
     const isLocalHost = host === 'localhost' || host === '127.0.0.1';
@@ -9,7 +9,11 @@ function resolveApiBase(): string {
       return '/api/v1';
     }
   }
-  return configured || '/api/v1';
+  if (!configured) return '/api/v1';
+  if (/^https?:\/\/[^/]+$/i.test(configured)) {
+    return `${configured}/api/v1`;
+  }
+  return configured;
 }
 
 const API_BASE = resolveApiBase();

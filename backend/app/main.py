@@ -17,7 +17,7 @@ from app.api.routes import (
     patients,
     records,
 )
-from app.core.config import get_settings
+from app.core.config import _clean_secret, get_settings
 from app.core.database import Base, SessionLocal, engine
 from app.services.memory import reset_geniffy_client
 from app.services.seed import seed_synthetic_demo
@@ -28,6 +28,8 @@ logger = logging.getLogger("medledger")
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
+    if settings.is_production and settings.has_weak_jwt_secret:
+        raise RuntimeError("JWT_SECRET must be set to a strong unique secret (32+ chars) in production.")
     Base.metadata.create_all(bind=engine)
     db = SessionLocal()
     try:
@@ -51,12 +53,12 @@ app = FastAPI(
 allow_origin_regex = (
     r"^https?://(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+|172\.(1[6-9]|2\d|3[0-1])\.\d+\.\d+)(:\d+)?$"
     if not settings.is_production
-    else None
+    else _clean_secret(settings.CORS_ORIGIN_REGEX)
 )
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=[settings.FRONTEND_URL, "http://localhost:5173", "http://127.0.0.1:5173"],
+    allow_origins=settings.allowed_cors_origins,
     allow_origin_regex=allow_origin_regex,
     allow_credentials=True,
     allow_methods=["*"],

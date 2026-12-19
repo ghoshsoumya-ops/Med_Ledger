@@ -6,19 +6,29 @@ from urllib.parse import urlparse
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
-from app.core.config import BASE_DIR, get_settings
+from app.core.config import BASE_DIR, _clean_secret, get_settings
 
 logger = logging.getLogger("medledger.database")
 settings = get_settings()
 
 
+def _normalize_postgres_driver(url: str) -> str:
+    if url.startswith("postgres://"):
+        return "postgresql+psycopg://" + url[len("postgres://"):]
+    if url.startswith("postgresql://"):
+        return "postgresql+psycopg://" + url[len("postgresql://"):]
+    return url
+
+
 def _resolve_database_url() -> str:
     sqlite_fallback = f"sqlite:///{(BASE_DIR / 'medledger_dev.db').as_posix()}"
-    raw = (settings.DATABASE_URL or "").strip()
+    raw = _clean_secret(settings.DATABASE_URL) or ""
     if not raw:
         if settings.is_production:
             raise RuntimeError("DATABASE_URL must be configured in production.")
         return sqlite_fallback
+
+    raw = _normalize_postgres_driver(raw)
 
     if raw.startswith("postgresql") and not settings.is_production:
         parsed = urlparse(raw.replace("postgresql+psycopg://", "postgresql://"))
