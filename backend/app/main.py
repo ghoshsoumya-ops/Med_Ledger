@@ -14,6 +14,7 @@ from app.api.routes import (
     doctors,
     documents,
     memory,
+    nexa,
     patients,
     records,
 )
@@ -87,4 +88,5 @@ app.include_router(briefing.router, prefix=prefix)
 app.include_router(memory.router, prefix=prefix)
 app.include_router(documents.router, prefix=prefix)
 app.include_router(audio.router, prefix=prefix)
+app.include_router(nexa.router, prefix=prefix)
 app.include_router(admin.router, prefix=prefix)

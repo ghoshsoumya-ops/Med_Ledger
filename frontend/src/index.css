@@ -567,3 +567,149 @@ html.dark .ml-pointer-glow {
 .ml-svg-timeline-pulse {
   animation: mlSvgTimelinePulse 5.4s ease-in-out infinite;
 }
+
+/* =====================================================================
+   NEXA AI Assistant — Luminous Dynamic Orb & State Animations
+   ===================================================================== */
+
+@keyframes nexaOrbitSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes nexaOrbitReverse {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes nexaCoreBreathe {
+  0%, 100% {
+    transform: scale(0.95);
+    opacity: 0.9;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+}
+
+@keyframes nexaHaloPulse {
+  0%, 100% {
+    transform: scale(0.94);
+    opacity: 0.48;
+  }
+  50% {
+    transform: scale(1.16);
+    opacity: 0.78;
+  }
+}
+
+@keyframes nexaSpeakPulse {
+  0%, 100% {
+    transform: scale(0.94);
+  }
+  25% {
+    transform: scale(1.08);
+  }
+  50% {
+    transform: scale(0.99);
+  }
+  75% {
+    transform: scale(1.12);
+  }
+}
+
+@keyframes nexaWaveBar {
+  0%, 100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.nexa-ring-slow {
+  transform-origin: 50% 50%;
+  animation: nexaOrbitSpin 11s linear infinite;
+}
+
+.nexa-ring-rev {
+  transform-origin: 50% 50%;
+  animation: nexaOrbitReverse 14s linear infinite;
+}
+
+.nexa-ring-fast {
+  transform-origin: 50% 50%;
+  animation: nexaOrbitSpin 3.4s linear infinite;
+}
+
+.nexa-ring-fast-rev {
+  transform-origin: 50% 50%;
+  animation: nexaOrbitReverse 4.2s linear infinite;
+}
+
+.nexa-ring-search {
+  transform-origin: 50% 50%;
+  animation: nexaOrbitSpin 2.6s linear infinite;
+}
+
+.nexa-core-idle {
+  transform-origin: 50% 50%;
+  animation: nexaCoreBreathe 4.2s ease-in-out infinite;
+}
+
+.nexa-core-speak {
+  transform-origin: 50% 50%;
+  animation: nexaSpeakPulse 0.95s ease-in-out infinite;
+}
+
+.nexa-halo-pulse {
+  transform-origin: 50% 50%;
+  animation: nexaHaloPulse 2.4s ease-in-out infinite;
+}
+
+.nexa-wave-1 {
+  transform-origin: center;
+  animation: nexaWaveBar 0.72s ease-in-out infinite;
+}
+.nexa-wave-2 {
+  transform-origin: center;
+  animation: nexaWaveBar 0.6s ease-in-out 0.14s infinite;
+}
+.nexa-wave-3 {
+  transform-origin: center;
+  animation: nexaWaveBar 0.8s ease-in-out 0.25s infinite;
+}
+.nexa-wave-4 {
+  transform-origin: center;
+  animation: nexaWaveBar 0.65s ease-in-out 0.08s infinite;
+}
+
+.nexa-paused * {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nexa-ring-slow,
+  .nexa-ring-rev,
+  .nexa-ring-fast,
+  .nexa-ring-fast-rev,
+  .nexa-ring-search,
+  .nexa-core-idle,
+  .nexa-core-speak,
+  .nexa-halo-pulse,
+  .nexa-wave-1,
+  .nexa-wave-2,
+  .nexa-wave-3,
+  .nexa-wave-4 {
+    animation: none !important;
+  }
+}

@@ -223,5 +223,18 @@
     "teamName": "noKomments!! | Buildathon 2026",
     "copyright": "© 2026 MedLedger. All Rights Reserved.",
     "builtBy": "Created and Developed by Soumya Ghosh and Priyangsi Dutta."
+  },
+  "nexa": {
+    "name": "Nexa",
+    "openAssistant": "Open Nexa AI Assistant",
+    "welcome": "Hi! I'm Nexa, your MedLedger AI assistant. I can help you find your medical records, understand your health history, locate reports and assist you throughout MedLedger. How can I help you today?",
+    "disclaimer": "Nexa is an AI assistant, not a doctor. It cannot diagnose, prescribe, or change medications.",
+    "statusIdle": "Ready to help",
+    "statusListening": "Listening...",
+    "statusThinking": "Thinking...",
+    "statusSearching": "Searching records...",
+    "statusSpeaking": "Speaking...",
+    "statusError": "Needs attention",
+    "missingRecord": "I couldn't find this information in your available medical records."
   }
 }

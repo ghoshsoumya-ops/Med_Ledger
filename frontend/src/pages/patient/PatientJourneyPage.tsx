@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Network, Search } from 'lucide-react';
 import { AppShell } from '../../components/layout/AppShell';
@@ -7,13 +8,23 @@ import { apiRequest } from '../../services/api';
 
 export const PatientJourneyPage: React.FC = () => {
   const { t } = useTranslation();
+  const [searchParams] = useSearchParams();
   const [events, setEvents] = useState<any[]>([]);
   const [graph, setGraph] = useState<any>(null);
   const [showGraph, setShowGraph] = useState(false);
-  const [eventType, setEventType] = useState('all');
-  const [hospitalFilter, setHospitalFilter] = useState('');
-  const [query, setQuery] = useState('');
+  const [eventType, setEventType] = useState(searchParams.get('event_type') || 'all');
+  const [hospitalFilter, setHospitalFilter] = useState(searchParams.get('hospital') || '');
+  const [query, setQuery] = useState(searchParams.get('q') || '');
   const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const pq = searchParams.get('q');
+    const pt = searchParams.get('event_type');
+    const ph = searchParams.get('hospital');
+    if (pq !== null) setQuery(pq);
+    if (pt !== null) setEventType(pt);
+    if (ph !== null) setHospitalFilter(ph);
+  }, [searchParams]);
 
   const loadJourney = useCallback(async () => {
     setLoading(true);

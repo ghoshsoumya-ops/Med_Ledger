@@ -26,7 +26,7 @@ export const FloatingQuickAction: React.FC = () => {
   }, []);
 
   return (
-    <div ref={containerRef} className="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-2.5">
+    <div ref={containerRef} className="fixed bottom-5 left-5 z-40 flex flex-col items-start gap-2.5">
       {open && (
         <div
           role="menu"

@@ -170,3 +170,35 @@ def delete_private_file(object_path: str) -> bool:
     except Exception as exc:
         logger.error("Supabase storage delete failed: %s", exc)
     return False
+
+
+def create_signed_download_url(object_path: str, expires_in: int = 300) -> Optional[str]:
+    """Generate a short-lived signed URL for a private Supabase Storage object (default 5 min)."""
+    settings = get_settings()
+    if not settings.is_supabase_storage_live:
+        return None
+    base_url = settings.supabase_url_clean
+    bucket = settings.SUPABASE_STORAGE_BUCKET
+    clean_path = object_path.removeprefix(f"{bucket}/")
+    safe_ttl = max(60, min(int(expires_in), 900))
+    try:
+        with httpx.Client(timeout=10.0) as client:
+            r = client.post(
+                f"{base_url}/storage/v1/object/sign/{bucket}/{clean_path}",
+                headers={**_auth_headers(secret=True), "Content-Type": "application/json"},
+                json={"expiresIn": safe_ttl},
+            )
+            if r.status_code == 200:
+                payload = r.json()
+                signed_rel = payload.get("signedURL") or payload.get("signedUrl")
+                if signed_rel:
+                    if str(signed_rel).startswith("http"):
+                        return str(signed_rel)
+                    rel = str(signed_rel)
+                    if not rel.startswith("/storage/v1"):
+                        rel = f"/storage/v1{rel if rel.startswith('/') else '/' + rel}"
+                    return f"{base_url}{rel}"
+            logger.warning("Supabase signed URL failed status=%s", r.status_code)
+    except Exception as exc:
+        logger.error("Supabase signed URL exception: %s", exc)
+    return None

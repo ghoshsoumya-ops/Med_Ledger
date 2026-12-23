@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Camera, CheckCircle2, FileText, Mic, Pause, Play, Plus, Square, Trash2, Upload } from 'lucide-react';
 import { AppShell } from '../../components/layout/AppShell';
@@ -18,6 +18,8 @@ interface MedDraft {
 export const AddMedicalRecordPage: React.FC<{ initialMode?: InputMode }> = ({ initialMode = 'text' }) => {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
+  const location = useLocation();
+  const [nexaPrefillBanner, setNexaPrefillBanner] = useState(false);
 
   const [mode, setMode] = useState<InputMode>(initialMode);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
@@ -74,6 +76,31 @@ export const AddMedicalRecordPage: React.FC<{ initialMode?: InputMode }> = ({ in
       if (audioUrl) URL.revokeObjectURL(audioUrl);
     };
   }, [docPreviewUrl, audioUrl]);
+
+  // Safe prefill from Nexa assistant (review & manual confirmation strictly required!)
+  useEffect(() => {
+    const pf = (location.state as any)?.nexaPrefill;
+    if (!pf || typeof pf !== 'object') return;
+    if (pf.hospital_name) setHospitalName(String(pf.hospital_name));
+    if (pf.doctor_name) setDoctorName(String(pf.doctor_name));
+    if (pf.visit_date) setVisitDate(String(pf.visit_date));
+    if (pf.diagnosis) setDiagnosis(String(pf.diagnosis));
+    if (pf.notes) setNotes(String(pf.notes));
+    if (pf.allergy_name) setAllergyName(String(pf.allergy_name));
+    if (pf.test_name) setTestName(String(pf.test_name));
+    if (pf.medicine_name) {
+      setMedicines([
+        {
+          name: String(pf.medicine_name),
+          dosage: String(pf.dosage || ''),
+          frequency: String(pf.frequency || ''),
+          duration: String(pf.duration || ''),
+        },
+      ]);
+      setReason((prev) => prev || `Add medicine: ${pf.medicine_name}`);
+    }
+    setNexaPrefillBanner(true);
+  }, [location.state]);
 
   // ── Text Handlers ──
   const handleParseText = async () => {
@@ -411,6 +438,12 @@ export const AddMedicalRecordPage: React.FC<{ initialMode?: InputMode }> = ({ in
             All three input methods preserve source provenance and require your confirmation before becoming medical memory.
           </p>
         </div>
+
+        {nexaPrefillBanner && (
+          <div className="rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 text-xs font-medium text-teal-900 dark:border-teal-900 dark:bg-[#0E2B2E] dark:text-teal-200">
+            <strong>Pre-filled by Nexa:</strong> Please review every field carefully and click Save yourself. Nothing is saved automatically.
+          </div>
+        )}
 
         {/* 3 Mode Selector */}
         <div className="grid gap-2 sm:grid-cols-3">

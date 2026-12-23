@@ -3,6 +3,8 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { ThemeProvider } from './contexts/ThemeContext';
+import { NexaProvider } from './contexts/NexaContext';
+import { NexaWidget } from './components/nexa/NexaWidget';
 import { LandingPage } from './pages/public/LandingPage';
 import {
   AboutPage,
@@ -116,7 +118,10 @@ export default function App() {
       <ThemeProvider>
         <AuthProvider>
           <BrowserRouter>
-            <AppRoutes />
+            <NexaProvider>
+              <AppRoutes />
+              <NexaWidget />
+            </NexaProvider>
           </BrowserRouter>
         </AuthProvider>
       </ThemeProvider>

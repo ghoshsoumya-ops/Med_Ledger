@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { CheckCircle2, FileText, Trash2 } from 'lucide-react';
 import { AppShell } from '../../components/layout/AppShell';
@@ -412,8 +412,14 @@ export const FollowupsPage: React.FC = () => {
 
 export const DocumentsPage: React.FC = () => {
   const { t } = useTranslation();
+  const [searchParams] = useSearchParams();
   const [docs, setDocs] = useState<any[]>([]);
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(searchParams.get('q') || '');
+
+  useEffect(() => {
+    const pq = searchParams.get('q');
+    if (pq !== null) setQuery(pq);
+  }, [searchParams]);
 
   const load = useCallback(() => {
     apiRequest('/documents').then(setDocs);

@@ -223,5 +223,18 @@
     "teamName": "noKomments!! | Buildathon 2026",
     "copyright": "© 2026 MedLedger. All Rights Reserved.",
     "builtBy": "Created and Developed by Soumya Ghosh and Priyangsi Dutta."
+  },
+  "nexa": {
+    "name": "নেক্সা (Nexa)",
+    "openAssistant": "নেক্সা এআই সহকারী খুলুন",
+    "welcome": "নমস্কার! আমি নেক্সা (Nexa), আপনার MedLedger এআই সহকারী। আমি আপনার মেডিকেল রেকর্ড খুঁজতে, স্বাস্থ্য ইতিহাস বুঝতে, রিপোর্ট খুঁজে পেতে এবং MedLedger-এর বিভিন্ন কাজে সাহায্য করতে পারি। আজ আপনাকে কীভাবে সাহায্য করতে পারি?",
+    "disclaimer": "নেক্সা একটি এআই সহকারী, ডাক্তার নয়। এটি রোগ নির্ণয়, ওষুধ নির্ধারণ বা ডোজ পরিবর্তন করতে পারে না।",
+    "statusIdle": "সহায়তার জন্য প্রস্তুত",
+    "statusListening": "শুনছি...",
+    "statusThinking": "ভাবছি...",
+    "statusSearching": "রেকর্ড খুঁজছি...",
+    "statusSpeaking": "বলছি...",
+    "statusError": "সমস্যা হয়েছে",
+    "missingRecord": "আপনার উপলব্ধ মেডিকেল রেকর্ডে আমি এই তথ্যটি খুঁজে পাইনি।"
   }
 }

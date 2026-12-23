@@ -1,7 +1,8 @@
 from collections.abc import Generator
 import logging
+import re
 import socket
-from urllib.parse import urlparse
+from urllib.parse import quote, urlparse
 
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
@@ -14,9 +15,42 @@ settings = get_settings()
 
 def _normalize_postgres_driver(url: str) -> str:
     if url.startswith("postgres://"):
-        return "postgresql+psycopg://" + url[len("postgres://"):]
-    if url.startswith("postgresql://"):
-        return "postgresql+psycopg://" + url[len("postgresql://"):]
+        url = "postgresql+psycopg://" + url[len("postgres://"):]
+    elif url.startswith("postgresql://"):
+        url = "postgresql+psycopg://" + url[len("postgresql://"):]
+
+    if not url.startswith("postgresql"):
+        return url
+
+    # Safely handle passwords containing raw special characters (@, #, ?, :, /, %)
+    # without double-encoding already percent-encoded URLs.
+    scheme, rest = url.split("://", 1)
+    # Split off query string only when it follows the path slash (avoid splitting on '?' inside password)
+    if "/" in rest:
+        # Locate the last '@' before the path slash if authority contains raw '@'
+        first_slash = rest.find("/")
+        prefix = rest[:first_slash]
+        if "@" in prefix:
+            authority_end = first_slash
+        else:
+            # Handle rare case where password itself contains '/'
+            last_at = rest.rfind("@")
+            authority_end = rest.find("/", last_at) if last_at != -1 else first_slash
+        authority = rest[:authority_end]
+        tail = rest[authority_end:]
+    else:
+        authority = rest
+        tail = ""
+
+    if "@" in authority:
+        userinfo, hostport = authority.rsplit("@", 1)
+        if ":" in userinfo:
+            user, password = userinfo.split(":", 1)
+            raw_user = re.sub(r"%(?![0-9A-Fa-f]{2})", "%25", user)
+            raw_password = re.sub(r"%(?![0-9A-Fa-f]{2})", "%25", password)
+            safe_user = quote(raw_user, safe="%-._~")
+            safe_password = quote(raw_password, safe="%-._~")
+            url = f"{scheme}://{safe_user}:{safe_password}@{hostport}{tail}"
     return url
 
 

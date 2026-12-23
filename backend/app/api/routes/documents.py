@@ -189,6 +189,40 @@ def download_document_file(
     return FileResponse(path=str(p), media_type=doc.mime_type, filename=doc.file_name)
 
 
+@router.get("/{document_id}/signed-url")
+def get_document_signed_url(
+    document_id: uuid.UUID,
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Return a short-lived signed URL for private Supabase Storage objects, or proxy hint in local dev."""
+    doc = db.query(Document).filter(Document.id == document_id).first()
+    if not doc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Document not found.")
+    _authorize_document_access(db, doc, user)
+    if doc.storage_backend == "supabase":
+        ttl = 300
+        signed = supabase_service.create_signed_download_url(doc.storage_path, expires_in=ttl)
+        if signed:
+            return {
+                "document_id": str(doc.id),
+                "file_name": doc.file_name,
+                "mime_type": doc.mime_type,
+                "mode": "signed",
+                "url": signed,
+                "expires_in": ttl,
+            }
+    return {
+        "document_id": str(doc.id),
+        "file_name": doc.file_name,
+        "mime_type": doc.mime_type,
+        "mode": "proxy",
+        "url": None,
+        "proxy_path": f"/documents/{doc.id}/file",
+        "expires_in": None,
+    }
+
+
 @router.post("/{document_id}/extract")
 def extract_document(
     document_id: uuid.UUID,
