@@ -4,8 +4,10 @@ export type NexaOrbState = 'idle' | 'listening' | 'thinking' | 'searching' | 'sp
 
 interface NexaOrbProps {
   state?: NexaOrbState;
-  size?: 'sm' | 'md' | 'lg' | 'fab';
+  size?: 'sm' | 'md' | 'lg' | 'hero' | 'fab';
   paused?: boolean;
+  /** Live normalized microphone amplitude (0..1) while listening. Strictly 0 when inactive. */
+  audioLevel?: number;
   className?: string;
 }
 
@@ -13,18 +15,20 @@ const SIZE_MAP: Record<NonNullable<NexaOrbProps['size']>, string> = {
   sm: 'h-9 w-9',
   md: 'h-12 w-12',
   lg: 'h-20 w-20',
+  hero: 'h-24 w-24',
   fab: 'h-14 w-14',
 };
 
 /**
- * Dynamic luminous AI Orb identity for NEXA (MedLedger 2.0).
- * Built with lightweight layered SVG gradients and GPU-composited CSS animations.
- * Distinct states: idle, listening, thinking, searching, speaking, error.
+ * Dynamic luminous AI Orb identity for NEXA (MedLedger 2.0 — Round 2).
+ * Harmonized with MedLedger's ivory, sage, moss green & soft warm-orange palette.
+ * Supports real microphone amplitude pulsing via audioLevel (0..1).
  */
 export const NexaOrb: React.FC<NexaOrbProps> = ({
   state = 'idle',
   size = 'md',
   paused = false,
+  audioLevel = 0,
   className = '',
 }) => {
   const uid = useId().replace(/:/g, '');
@@ -34,14 +38,13 @@ export const NexaOrb: React.FC<NexaOrbProps> = ({
   const isSearching = state === 'searching';
   const isSpeaking = state === 'speaking';
 
-  const outerRingClass =
-    isThinking
-      ? 'nexa-ring-fast'
-      : isSearching
-        ? 'nexa-ring-search'
-        : isListening
-          ? 'nexa-ring-fast'
-          : 'nexa-ring-slow';
+  const outerRingClass = isThinking
+    ? 'nexa-ring-fast'
+    : isSearching
+      ? 'nexa-ring-search'
+      : isListening
+        ? 'nexa-ring-fast'
+        : 'nexa-ring-slow';
 
   const innerRingClass =
     isThinking || isSearching ? 'nexa-ring-fast-rev' : 'nexa-ring-rev';
@@ -52,21 +55,26 @@ export const NexaOrb: React.FC<NexaOrbProps> = ({
       ? 'nexa-halo-pulse'
       : 'nexa-core-idle';
 
+  // Warm organic healthcare palette: ivory core, sage/teal glow, moss depth, soft peach highlight
   const haloStops = isError
-    ? { a: '#FDBA74', b: '#FB7185', c: '#9F1239' }
+    ? { a: '#FDE6D2', b: '#FB7185', c: '#881337', accent: '#FDBA74' }
     : isListening
-      ? { a: '#99F6E4', b: '#0EA5E9', c: '#0D9488' }
+      ? { a: '#FFF5EB', b: '#5AA48B', c: '#234B3A', accent: '#F5CCA8' }
       : isSearching
-        ? { a: '#A7F3D0', b: '#38BDF8', c: '#1D4ED8' }
+        ? { a: '#ECFDF5', b: '#4C9A84', c: '#1E4636', accent: '#FBE6D4' }
         : isSpeaking
-          ? { a: '#FDE68A', b: '#2DD4BF', c: '#0F766E' }
-          : { a: '#99F6E4', b: '#0D9488', c: '#1E40AF' };
+          ? { a: '#FFF4E6', b: '#E8B58A', c: '#2F4F3E', accent: '#DCE7DB' }
+          : { a: '#F4F8F3', b: '#4E866F', c: '#244132', accent: '#F5CCA8' };
+
+  const clampedLevel = isListening ? Math.max(0, Math.min(1, audioLevel)) : 0;
+  const dynamicScale = isListening ? 1 + clampedLevel * 0.14 : 1;
 
   return (
     <div
-      className={`relative inline-flex shrink-0 items-center justify-center rounded-full ${SIZE_MAP[size]} ${
+      className={`relative inline-flex shrink-0 items-center justify-center rounded-full transition-transform duration-100 ${SIZE_MAP[size]} ${
         paused ? 'nexa-paused' : ''
       } ${className}`}
+      style={{ transform: dynamicScale !== 1 ? `scale(${dynamicScale.toFixed(3)})` : undefined }}
       data-nexa-state={state}
       aria-hidden="true"
     >
@@ -78,42 +86,42 @@ export const NexaOrb: React.FC<NexaOrbProps> = ({
       >
         <defs>
           <radialGradient id={`nexa-atmo-${uid}`} cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor={haloStops.a} stopOpacity={isListening || isSpeaking ? '0.68' : '0.45'} />
-            <stop offset="55%" stopColor={haloStops.b} stopOpacity="0.28" />
+            <stop offset="0%" stopColor={haloStops.accent} stopOpacity={isListening || isSpeaking ? '0.68' : '0.48'} />
+            <stop offset="52%" stopColor={haloStops.b} stopOpacity="0.34" />
             <stop offset="100%" stopColor={haloStops.c} stopOpacity="0" />
           </radialGradient>
 
-          <radialGradient id={`nexa-sphere-${uid}`} cx="38%" cy="32%" r="65%">
+          <radialGradient id={`nexa-sphere-${uid}`} cx="36%" cy="30%" r="68%">
             <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.98" />
-            <stop offset="22%" stopColor={haloStops.a} stopOpacity="0.95" />
-            <stop offset="58%" stopColor={haloStops.b} stopOpacity="0.92" />
+            <stop offset="22%" stopColor={haloStops.a} stopOpacity="0.96" />
+            <stop offset="56%" stopColor={haloStops.b} stopOpacity="0.94" />
             <stop offset="100%" stopColor={haloStops.c} stopOpacity="0.98" />
           </radialGradient>
 
           <linearGradient id={`nexa-orbit-a-${uid}`} x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.95" />
-            <stop offset="50%" stopColor={haloStops.a} stopOpacity="0.7" />
-            <stop offset="100%" stopColor={haloStops.b} stopOpacity="0.05" />
+            <stop offset="0%" stopColor="#FAF8F3" stopOpacity="0.96" />
+            <stop offset="50%" stopColor={haloStops.accent} stopOpacity="0.82" />
+            <stop offset="100%" stopColor={haloStops.b} stopOpacity="0.08" />
           </linearGradient>
 
           <linearGradient id={`nexa-orbit-b-${uid}`} x1="120" y1="0" x2="0" y2="120" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor={isError ? '#FED7AA' : '#FDE68A'} stopOpacity="0.88" />
-            <stop offset="55%" stopColor={haloStops.b} stopOpacity="0.6" />
-            <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.08" />
+            <stop offset="0%" stopColor={haloStops.accent} stopOpacity="0.92" />
+            <stop offset="55%" stopColor="#DCE7DB" stopOpacity="0.62" />
+            <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0.1" />
           </linearGradient>
 
           <radialGradient id={`nexa-core-${uid}`} cx="50%" cy="50%" r="50%">
             <stop offset="0%" stopColor="#FFFFFF" stopOpacity="1" />
-            <stop offset="45%" stopColor={haloStops.a} stopOpacity="0.85" />
+            <stop offset="46%" stopColor={haloStops.accent} stopOpacity="0.72" />
             <stop offset="100%" stopColor={haloStops.b} stopOpacity="0" />
           </radialGradient>
         </defs>
 
-        {/* Outer glowing atmosphere */}
+        {/* Outer luminous atmosphere */}
         <circle
           cx="60"
           cy="60"
-          r="56"
+          r="57"
           fill={`url(#nexa-atmo-${uid})`}
           className={isListening || isSpeaking || isThinking ? 'nexa-halo-pulse' : ''}
         />
@@ -123,72 +131,65 @@ export const NexaOrb: React.FC<NexaOrbProps> = ({
           <ellipse
             cx="60"
             cy="60"
-            rx="46"
+            rx="47"
             ry="20"
             transform="rotate(-24 60 60)"
             stroke={`url(#nexa-orbit-a-${uid})`}
-            strokeWidth={isThinking || isSearching ? '2.8' : '2.1'}
+            strokeWidth={isThinking || isSearching ? '2.9' : '2.1'}
             strokeLinecap="round"
-            strokeDasharray={isSearching ? '32 16 14 18' : '90 36'}
+            strokeDasharray={isSearching ? '30 16 14 18' : '94 34'}
           />
-          <circle cx="102" cy="42" r="3.4" fill="#FFFFFF" opacity="0.95" />
+          <circle cx="103" cy="42" r="3.4" fill="#FAF8F3" opacity="0.96" />
         </g>
 
-        {/* Orbital Ring 2 + Particle */}
+        {/* Orbital Ring 2 + Soft Peach Particle */}
         <g className={innerRingClass}>
           <ellipse
             cx="60"
             cy="60"
-            rx="44"
+            rx="45"
             ry="18"
             transform="rotate(34 60 60)"
             stroke={`url(#nexa-orbit-b-${uid})`}
-            strokeWidth={isThinking ? '2.5' : '1.8'}
+            strokeWidth={isThinking ? '2.5' : '1.9'}
             strokeLinecap="round"
-            strokeDasharray="72 40"
+            strokeDasharray="76 38"
           />
-          <circle cx="22" cy="46" r="2.7" fill={isError ? '#FED7AA' : '#FEF08A'} opacity="0.92" />
+          <circle cx="21" cy="46" r="2.9" fill={haloStops.accent} opacity="0.95" />
         </g>
 
         {/* Searching Scanner Arc */}
         {isSearching && (
           <g className="nexa-ring-fast">
             <path
-              d="M 60 12 A 48 48 0 0 1 108 60"
-              stroke="#FFFFFF"
-              strokeWidth="2.6"
+              d="M 60 11 A 49 49 0 0 1 109 60"
+              stroke="#FBE6D4"
+              strokeWidth="2.8"
               strokeLinecap="round"
-              opacity="0.85"
+              opacity="0.9"
             />
           </g>
         )}
 
         {/* Spherical Luminous Body */}
-        <circle cx="60" cy="60" r="31" fill={`url(#nexa-sphere-${uid})`} />
+        <circle cx="60" cy="60" r="31.5" fill={`url(#nexa-sphere-${uid})`} />
 
         {/* Subtle Inner Light Rim */}
-        <circle
-          cx="60"
-          cy="60"
-          r="30.5"
-          stroke="#FFFFFF"
-          strokeOpacity="0.45"
-          strokeWidth="1.2"
-        />
+        <circle cx="60" cy="60" r="31" stroke="#FAF8F3" strokeOpacity="0.5" strokeWidth="1.2" />
 
         {/* Luminous Central Light Spot */}
-        <circle cx="58" cy="56" r="18" fill={`url(#nexa-core-${uid})`} className={coreClass} />
+        <circle cx="58" cy="56" r="18.5" fill={`url(#nexa-core-${uid})`} className={coreClass} />
 
         {/* Subtle Specular Glint */}
-        <ellipse cx="48" cy="44" rx="8.5" ry="4.5" transform="rotate(-28 48 44)" fill="#FFFFFF" fillOpacity="0.58" />
+        <ellipse cx="47.5" cy="43.5" rx="8.5" ry="4.5" transform="rotate(-28 47.5 43.5)" fill="#FFFFFF" fillOpacity="0.62" />
 
         {/* Listening / Speaking Waveform Bars */}
         {(isListening || isSpeaking) && (
           <g fill="#FFFFFF">
-            <rect x="47" y="53" width="3.2" height="14" rx="1.6" className="nexa-wave-1" />
-            <rect x="54.2" y="49" width="3.2" height="22" rx="1.6" className="nexa-wave-2" />
-            <rect x="61.4" y="51" width="3.2" height="18" rx="1.6" className="nexa-wave-3" />
-            <rect x="68.6" y="54" width="3.2" height="12" rx="1.6" className="nexa-wave-4" />
+            <rect x="46.5" y="53" width="3.3" height="14" rx="1.65" className="nexa-wave-1" />
+            <rect x="54" y="49" width="3.3" height="22" rx="1.65" className="nexa-wave-2" />
+            <rect x="61.5" y="51" width="3.3" height="18" rx="1.65" className="nexa-wave-3" />
+            <rect x="69" y="54" width="3.3" height="12" rx="1.65" className="nexa-wave-4" />
           </g>
         )}
       </svg>

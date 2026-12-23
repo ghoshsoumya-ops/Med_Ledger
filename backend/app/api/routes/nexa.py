@@ -6,6 +6,7 @@ from typing import Optional
 import uuid
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, status
+from fastapi.responses import Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
@@ -14,10 +15,16 @@ from app.core.database import get_db
 from app.core.security import decode_access_token
 from app.dependencies.auth import get_current_patient, get_current_user
 from app.models import Consultation, PatientProfile, User
-from app.services import gemini_service, memory, nexa_service
+from app.services import gemini_service, memory, nexa_service, nexa_tts
 
 router = APIRouter(prefix="/nexa", tags=["Nexa AI Assistant"])
 optional_bearer = HTTPBearer(auto_error=False)
+
+
+class NexaTTSRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=2400)
+    language: Optional[str] = Field(default=None, max_length=8)
+    speed: float = Field(default=1.0, ge=0.75, le=1.4)
 
 
 class NexaChatRequest(BaseModel):
@@ -167,3 +174,50 @@ def transcribe_voice_fallback(
         "language": lang,
         "engine": "gemini_audio",
     }
+
+
+@router.get("/voices")
+async def list_nexa_voices():
+    """Return verified Bengali & Indian English female neural voices available through Edge TTS."""
+    try:
+        return await nexa_tts.get_available_nexa_voices()
+    except Exception as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=f"Unable to fetch Edge TTS voice list right now ({type(exc).__name__}).",
+        )
+
+
+@router.post("/tts")
+async def synthesize_nexa_speech(
+    payload: NexaTTSRequest,
+):
+    """Synthesize natural neural Bengali/English female speech in-memory (MP3) via Microsoft Edge TTS.
+
+    Zero permanent storage of spoken medical text; never substitutes English for Bengali.
+    """
+    try:
+        audio_bytes, meta_headers = await nexa_tts.synthesize_speech(
+            payload.text,
+            language=payload.language,
+            speed=payload.speed,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
+    except RuntimeError as exc:
+        raise HTTPException(status_code=status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(exc))
+    except Exception as exc:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=f"Speech synthesis failed ({type(exc).__name__}). Text response remains available.",
+        )
+
+    return Response(
+        content=audio_bytes,
+        media_type="audio/mpeg",
+        headers={
+            **meta_headers,
+            "Cache-Control": "no-store, max-age=0",
+            "Access-Control-Expose-Headers": "X-Nexa-Voice, X-Nexa-Lang, X-Nexa-TTS-Ms",
+        },
+    )

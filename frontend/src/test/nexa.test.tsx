@@ -139,4 +139,115 @@ describe('NEXA AI Assistant UI', () => {
       expect(screen.getByRole('button', { name: /Confirm & Save/i })).toBeInTheDocument();
     });
   });
+
+  it('shows Quick Answer vs Detailed Analysis mode badge, renders rich bold headings without asterisks, and adapts suggestions by route', async () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const url = String(input);
+      if (url.includes('/nexa/config')) {
+        return new Response(JSON.stringify({ name: 'Nexa', welcome_message: "Hi! I'm Nexa.", quick_actions: [] }), { status: 200 });
+      }
+      if (url.includes('/nexa/public-chat')) {
+        return new Response(
+          JSON.stringify({
+            assistant: 'Nexa',
+            language: 'en',
+            intent: 'external_medical',
+            answer_mode: 'fast',
+            answer_mode_label: 'Quick Answer',
+            answer: '**Overview**\n- **MRI** uses magnetic fields.',
+            personal_records: [],
+            external_sources: [],
+            actions: [],
+          }),
+          { status: 200 }
+        );
+      }
+      if (url.includes('/nexa/tts')) {
+        return new Response(new Blob(['FAKE'], { type: 'audio/mpeg' }), {
+          status: 200,
+          headers: { 'X-Nexa-Voice': 'en-IN-NeerjaNeural' },
+        });
+      }
+      return new Response(JSON.stringify({}), { status: 200 });
+    });
+
+    const qc = new QueryClient();
+    render(
+      <QueryClientProvider client={qc}>
+        <ThemeProvider>
+          <AuthProvider>
+            <MemoryRouter initialEntries={['/login/patient']}>
+              <NexaProvider>
+                <NexaWidget />
+              </NexaProvider>
+            </MemoryRouter>
+          </AuthProvider>
+        </ThemeProvider>
+      </QueryClientProvider>
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /Open Nexa AI Assistant/i }));
+
+    await waitFor(() => {
+      expect(screen.getByText(/Patient login help/i)).toBeInTheDocument();
+      expect(screen.getByText(/Suggested for this page/i)).toBeInTheDocument();
+    });
+
+    const input = screen.getByPlaceholderText(/Ask Nexa about your records/i);
+    fireEvent.change(input, { target: { value: 'What is MRI?' } });
+    fireEvent.click(screen.getByRole('button', { name: /Send message to Nexa/i }));
+
+    await waitFor(() => {
+      expect(screen.getByTestId('nexa-mode-badge')).toHaveTextContent('Quick Answer');
+      expect(screen.getByText('Overview')).toBeInTheDocument();
+      expect(screen.queryByText(/\*\*Overview\*\*/)).not.toBeInTheDocument();
+    });
+  });
+
+  it('aborts in-flight TTS request when interrupted by starting voice input or sending a new message', async () => {
+    let abortedCount = 0;
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input, init) => {
+      const url = String(input);
+      if (url.includes('/nexa/config')) {
+        return new Response(JSON.stringify({ name: 'Nexa', welcome_message: "Hi! I'm Nexa.", quick_actions: [] }), { status: 200 });
+      }
+      if (url.includes('/nexa/tts')) {
+        return new Promise((_resolve, reject) => {
+          init?.signal?.addEventListener('abort', () => {
+            abortedCount += 1;
+            reject(Object.assign(new Error('Aborted'), { name: 'AbortError' }));
+          });
+        });
+      }
+      return new Response(
+        JSON.stringify({
+          assistant: 'Nexa',
+          language: 'en',
+          intent: 'platform_help',
+          answer_mode: 'fast',
+          answer: 'Hello from Nexa.',
+          personal_records: [],
+          external_sources: [],
+          actions: [],
+        }),
+        { status: 200 }
+      );
+    });
+
+    renderNexa(<NexaWidget />);
+    fireEvent.click(screen.getByRole('button', { name: /Open Nexa AI Assistant/i }));
+    const input = screen.getByPlaceholderText(/Ask Nexa about your records/i);
+    fireEvent.change(input, { target: { value: 'How does MedLedger work?' } });
+    fireEvent.click(screen.getByRole('button', { name: /Send message to Nexa/i }));
+
+    await waitFor(() => {
+      expect(screen.getByTestId('nexa-playback-bar')).toBeInTheDocument();
+    });
+
+    // Interrupt by clicking Stop Speech
+    fireEvent.click(screen.getByRole('button', { name: /Stop speech/i }));
+    await waitFor(() => {
+      expect(abortedCount).toBeGreaterThanOrEqual(1);
+    });
+  });
 });

@@ -17,6 +17,7 @@ from app.api.routes import (
     nexa,
     patients,
     records,
+    smart_share,
 )
 from app.core.config import _clean_secret, get_settings
 from app.core.database import Base, SessionLocal, engine
@@ -89,4 +90,5 @@ app.include_router(memory.router, prefix=prefix)
 app.include_router(documents.router, prefix=prefix)
 app.include_router(audio.router, prefix=prefix)
 app.include_router(nexa.router, prefix=prefix)
+app.include_router(smart_share.router, prefix=prefix)
 app.include_router(admin.router, prefix=prefix)

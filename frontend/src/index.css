@@ -697,7 +697,66 @@ html.dark .ml-pointer-glow {
   animation-play-state: paused !important;
 }
 
+/* Round 2 — Warm Ivory / Sage / Moss / Light-Orange Glassmorphic Nexa Panel */
+.nexa-glass-panel {
+  background: linear-gradient(
+    165deg,
+    rgba(250, 248, 243, 0.96) 0%,
+    rgba(235, 241, 234, 0.93) 56%,
+    rgba(253, 245, 238, 0.95) 100%
+  );
+  backdrop-filter: blur(22px) saturate(135%);
+  -webkit-backdrop-filter: blur(22px) saturate(135%);
+  border: 1px solid rgba(47, 79, 62, 0.16);
+  box-shadow:
+    0 28px 72px -20px rgba(47, 79, 62, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+html.dark .nexa-glass-panel {
+  background: linear-gradient(
+    165deg,
+    rgba(20, 34, 27, 0.96) 0%,
+    rgba(26, 46, 35, 0.95) 56%,
+    rgba(19, 32, 26, 0.97) 100%
+  );
+  border-color: rgba(198, 216, 197, 0.18);
+  box-shadow:
+    0 28px 72px -18px rgba(0, 0, 0, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.nexa-hero-stage {
+  background:
+    radial-gradient(62% 72% at 50% 42%, rgba(251, 230, 212, 0.56) 0%, rgba(220, 231, 219, 0.38) 54%, transparent 82%),
+    linear-gradient(180deg, #2F4F3E 0%, #3B624D 68%, #2F4F3E 100%);
+}
+
+html.dark .nexa-hero-stage {
+  background:
+    radial-gradient(62% 72% at 50% 42%, rgba(245, 204, 168, 0.16) 0%, rgba(59, 98, 77, 0.32) 55%, transparent 85%),
+    linear-gradient(180deg, #16261E 0%, #1F382B 70%, #14221B 100%);
+}
+
+@keyframes nexaBubbleIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-nexa-bubble {
+  animation: nexaBubbleIn 0.38s var(--ml-ease) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .animate-nexa-bubble {
+    animation: none !important;
+  }
   .nexa-ring-slow,
   .nexa-ring-rev,
   .nexa-ring-fast,
@@ -711,5 +770,31 @@ html.dark .ml-pointer-glow {
   .nexa-wave-3,
   .nexa-wave-4 {
     animation: none !important;
+  }
+}
+
+/* Clean print layout for MedLedger Smart Share (hides dashboard chrome, nav & Nexa FAB) */
+@media print {
+  header,
+  aside,
+  nav,
+  [role="dialog"],
+  .no-print {
+    display: none !important;
+  }
+  main {
+    padding: 0 !important;
+  }
+  .smart-share-print-area {
+    display: block !important;
+    background: #FFFFFF !important;
+    color: #1F2D25 !important;
+    box-shadow: none !important;
+    border: none !important;
+    padding: 0 !important;
+  }
+  body {
+    background: #FFFFFF !important;
+    color: #1F2D25 !important;
   }
 }

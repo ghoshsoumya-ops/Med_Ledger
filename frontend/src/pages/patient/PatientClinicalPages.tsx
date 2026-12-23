@@ -8,7 +8,9 @@ import { apiRequest, getAuthToken, getDocumentFileUrl } from '../../services/api
 
 export const MedicinesPage: React.FC = () => {
   const { t } = useTranslation();
+  const [searchParams] = useSearchParams();
   const [meds, setMeds] = useState<any[]>([]);
+  const [filterQuery, setFilterQuery] = useState(searchParams.get('q') || '');
   const [name, setName] = useState('');
   const [dosage, setDosage] = useState('');
   const [frequency, setFrequency] = useState('');
@@ -17,6 +19,11 @@ export const MedicinesPage: React.FC = () => {
   const [reason, setReason] = useState('');
   const [sideEffects, setSideEffects] = useState('');
 
+  useEffect(() => {
+    const pq = searchParams.get('q');
+    if (pq !== null) setFilterQuery(pq);
+  }, [searchParams]);
+
   const load = useCallback(() => {
     apiRequest('/patients/me/medicines').then(setMeds);
   }, []);
@@ -24,6 +31,14 @@ export const MedicinesPage: React.FC = () => {
   useEffect(() => {
     load();
   }, [load]);
+
+  const visibleMeds = meds.filter((m) => {
+    const q = filterQuery.trim().toLowerCase();
+    if (!q) return true;
+    return [m.name, m.generic_name, m.dosage, m.hospital_name, m.status].some((v) =>
+      String(v || '').toLowerCase().includes(q)
+    );
+  });
 
   const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -62,11 +77,18 @@ export const MedicinesPage: React.FC = () => {
           <button type="submit" className="btn-primary">Add Medicine</button>
         </form>
 
+        <input
+          placeholder="Search medicines by name, hospital, or status..."
+          value={filterQuery}
+          onChange={(e) => setFilterQuery(e.target.value)}
+          className="input-field max-w-sm"
+        />
+
         <div className="space-y-3">
-          {meds.length === 0 ? (
+          {visibleMeds.length === 0 ? (
             <div className="card-surface p-6 text-sm text-slate-500">{t('common.noRecords')}</div>
           ) : (
-            meds.map((m) => (
+            visibleMeds.map((m) => (
               <div key={m.id} className="card-surface space-y-2 p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
@@ -128,15 +150,30 @@ export const MedicinesPage: React.FC = () => {
 
 export const AllergiesPage: React.FC = () => {
   const { t } = useTranslation();
+  const [searchParams] = useSearchParams();
   const [allergies, setAllergies] = useState<any[]>([]);
+  const [filterQuery, setFilterQuery] = useState(searchParams.get('q') || '');
   const [allergen, setAllergen] = useState('');
   const [reaction, setReaction] = useState('');
   const [severity, setSeverity] = useState('unknown');
+
+  useEffect(() => {
+    const pq = searchParams.get('q');
+    if (pq !== null) setFilterQuery(pq);
+  }, [searchParams]);
 
   const load = useCallback(() => {
     apiRequest('/patients/me/allergies').then(setAllergies);
   }, []);
   useEffect(() => { load(); }, [load]);
+
+  const visibleAllergies = allergies.filter((a) => {
+    const q = filterQuery.trim().toLowerCase();
+    if (!q) return true;
+    return [a.allergen, a.reaction, a.severity].some((v) =>
+      String(v || '').toLowerCase().includes(q)
+    );
+  });
 
   const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -167,10 +204,10 @@ export const AllergiesPage: React.FC = () => {
         </form>
 
         <div className="space-y-3">
-          {allergies.length === 0 ? (
+          {visibleAllergies.length === 0 ? (
             <div className="card-surface p-6 text-sm text-slate-500">{t('common.noRecords')}</div>
           ) : (
-            allergies.map((a) => (
+            visibleAllergies.map((a) => (
               <div key={a.id} className="card-surface flex flex-wrap items-center justify-between gap-2 border-l-4 border-l-red-600 p-4">
                 <div>
                   <div className="font-bold text-red-800 dark:text-red-300">{a.allergen}</div>
@@ -193,16 +230,31 @@ export const AllergiesPage: React.FC = () => {
 
 export const InvestigationsPage: React.FC = () => {
   const { t } = useTranslation();
+  const [searchParams] = useSearchParams();
   const [items, setItems] = useState<any[]>([]);
+  const [filterQuery, setFilterQuery] = useState(searchParams.get('q') || '');
   const [testName, setTestName] = useState('');
   const [lab, setLab] = useState('');
   const [paramName, setParamName] = useState('');
   const [paramVal, setParamVal] = useState('');
 
+  useEffect(() => {
+    const pq = searchParams.get('q');
+    if (pq !== null) setFilterQuery(pq);
+  }, [searchParams]);
+
   const load = useCallback(() => {
     apiRequest('/patients/me/investigations').then(setItems);
   }, []);
   useEffect(() => { load(); }, [load]);
+
+  const visibleItems = items.filter((inv) => {
+    const q = filterQuery.trim().toLowerCase();
+    if (!q) return true;
+    return [inv.test_name, inv.test_category, inv.hospital_or_lab, inv.notes].some((v) =>
+      String(v || '').toLowerCase().includes(q)
+    );
+  });
 
   const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -234,11 +286,18 @@ export const InvestigationsPage: React.FC = () => {
           <button type="submit" className="btn-primary">Add Investigation</button>
         </form>
 
+        <input
+          placeholder="Search investigations by test or lab..."
+          value={filterQuery}
+          onChange={(e) => setFilterQuery(e.target.value)}
+          className="input-field max-w-sm"
+        />
+
         <div className="space-y-3">
-          {items.length === 0 ? (
+          {visibleItems.length === 0 ? (
             <div className="card-surface p-6 text-sm text-slate-500">{t('common.noRecords')}</div>
           ) : (
-            items.map((inv) => (
+            visibleItems.map((inv) => (
               <div key={inv.id} className="card-surface space-y-2 p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="font-bold">{inv.test_name}</div>

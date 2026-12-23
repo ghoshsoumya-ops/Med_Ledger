@@ -31,6 +31,7 @@ import {
   MemoryCentrePage,
   SettingsForgetMePage,
 } from './pages/patient/PatientControlPages';
+import { SmartSharePage } from './pages/patient/SmartSharePage';
 import {
   DoctorAccessHistoryPage,
   DoctorDashboard,
@@ -88,6 +89,7 @@ export const AppRoutes: React.FC = () => (
     <Route path="/patient/outcomes" element={<ProtectedRoute role="patient"><TreatmentOutcomesPage /></ProtectedRoute>} />
     <Route path="/patient/followups" element={<ProtectedRoute role="patient"><FollowupsPage /></ProtectedRoute>} />
     <Route path="/patient/documents" element={<ProtectedRoute role="patient"><DocumentsPage /></ProtectedRoute>} />
+    <Route path="/patient/smart-share" element={<ProtectedRoute role="patient"><SmartSharePage /></ProtectedRoute>} />
     <Route path="/patient/consent" element={<ProtectedRoute role="patient"><ConsentManagementPage /></ProtectedRoute>} />
     <Route path="/patient/memory" element={<ProtectedRoute role="patient"><MemoryCentrePage /></ProtectedRoute>} />
     <Route path="/patient/passport" element={<ProtectedRoute role="patient"><EmergencyPassportPage /></ProtectedRoute>} />

@@ -26,6 +26,7 @@
     "outcomes": "Treatment Response",
     "followups": "Follow-ups",
     "documents": "Documents",
+    "smartShare": "Smart Share",
     "consent": "Consent & Access",
     "passport": "Emergency Passport",
     "memoryCentre": "Memory Centre",
@@ -235,6 +236,30 @@
     "statusSearching": "Searching records...",
     "statusSpeaking": "Speaking...",
     "statusError": "Needs attention",
-    "missingRecord": "I couldn't find this information in your available medical records."
+    "missingRecord": "I couldn't find this information in your available medical records.",
+    "quickAnswer": "Quick Answer",
+    "detailedAnalysis": "Detailed Analysis",
+    "greetingLanding": "Hi, I'm Nexa. Want a quick tour of MedLedger or help signing in?",
+    "greetingLogin": "Hi, I'm Nexa. Need help accessing your MedLedger account?",
+    "greetingDashboard": "Hi, I'm Nexa. Ask me about your reports, visits, or medicines!",
+    "play": "Play",
+    "pause": "Pause",
+    "resume": "Resume",
+    "stop": "Stop",
+    "replay": "Replay",
+    "speed": "Speed"
+  },
+  "smartShare": {
+    "title": "MedLedger Smart Share",
+    "tagline": "Your Medical History. The Right Details. Shared Securely.",
+    "subtitle": "Find the medical information you need and share a clear, organised medical summary with your doctor.",
+    "dashboardSubtitle": "Find, prepare and securely share the medical records your doctor needs.",
+    "openBtn": "Share Your Medical History",
+    "searchTab": "Search My Medical History",
+    "nexaTab": "Ask Nexa AI",
+    "exportPdf": "Export as PDF",
+    "downloadPdf": "Download PDF",
+    "print": "Print",
+    "shareDoctor": "Share with Doctor"
   }
 }

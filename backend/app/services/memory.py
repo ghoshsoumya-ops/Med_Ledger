@@ -271,6 +271,70 @@ def remember(
     }
 
 
+def recall_geniffy_only(
+    *,
+    patient_id: uuid.UUID,
+    query: str = "",
+    limit: int = 8,
+) -> dict[str, Any]:
+    """Thread-safe pure Geniffy HTTP recall (touches zero SQLAlchemy Session objects)."""
+    space_id = space_for(patient_id)
+    client = _get_geniffy_client()
+    if client is None:
+        return {
+            "space_id": space_id,
+            "mode": "mock",
+            "mock_notice": "Development mock mode active (GENIFFY_API_KEY not configured). Retrieving from PostgreSQL patient memory ledger.",
+            "memories": [],
+        }
+    try:
+        mem = client.space(space_id)
+        if query.strip():
+            search_res = mem.search_full(query.strip(), limit=limit)
+            raw_list = search_res.get("memories", [])
+        else:
+            raw_list = mem.memories.list(limit=limit).memories
+        memories = [
+            {
+                "id": m.id,
+                "text": m.text,
+                "kind": m.kind,
+                "status": m.status,
+                "said_at": m.said_at,
+                "learned_at": m.learned_at,
+                "source": {
+                    "id": m.source.id if m.source else None,
+                    "title": m.source.title if m.source else None,
+                    "labels": m.source.labels if m.source else {},
+                },
+            }
+            for m in raw_list
+        ]
+        return {
+            "space_id": space_id,
+            "mode": "live",
+            "mock_notice": None,
+            "memories": memories,
+        }
+    except GeniffyError as exc:
+        logger.error("Geniffy async recall failed space=%s status=%s request_id=%s", space_id, exc.status, exc.request_id)
+        return {
+            "space_id": space_id,
+            "mode": "live_degraded",
+            "mock_notice": f"Geniffy retrieval failed (request_id={exc.request_id}); showing PostgreSQL records.",
+            "memories": [],
+            "request_id": exc.request_id,
+        }
+    except Exception as exc:
+        logger.error("Geniffy async recall unexpected error space=%s: %s", space_id, type(exc).__name__)
+        return {
+            "space_id": space_id,
+            "mode": "live_degraded",
+            "mock_notice": "Geniffy memory service is temporarily unreachable; showing PostgreSQL records.",
+            "memories": [],
+        }
+
+
 def recall(
     db: Session,
     *,

@@ -69,3 +69,11 @@ export async function apiRequest<T = any>(
 export function getDocumentFileUrl(documentId: string): string {
   return `${API_BASE}/documents/${documentId}/file`;
 }
+
+export function getNexaTtsUrl(): string {
+  return `${API_BASE}/nexa/tts`;
+}
+
+export function getSmartSharePdfUrl(): string {
+  return `${API_BASE}/smart-share/export-pdf`;
+}

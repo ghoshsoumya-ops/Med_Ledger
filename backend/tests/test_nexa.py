@@ -339,7 +339,7 @@ def test_nexa_personal_vs_external_and_missing_honesty(setup_ctx, monkeypatch):
     )
     assert rp.status_code == 200
     assert rp.json()["external_sources"] == []
-    assert "couldn't find this information" in rp.json()["answer"].lower()
+    assert "couldn't find a matching mri scan record" in rp.json()["answer"].lower()
 
     # 2. General medical query -> external authoritative sources with clickable URL
     rext = client.post(
@@ -432,3 +432,157 @@ def test_nexa_strict_patient_isolation_and_doc_signed_url_auth(setup_ctx):
         headers=_hdr(setup_ctx["pb_token"]),
     )
     assert rd.status_code == 403
+
+
+def test_nexa_round2_precision_modes_comparison_and_tts(setup_ctx, monkeypatch):
+    """Comprehensive Round 2 tests: FAST/INTELLIGENT routing, headache/CT/current-meds/dashboard/compare, TTS sanitizer."""
+    from app.services import nexa_tts
+
+    client = setup_ctx["client"]
+    hdr = _hdr(setup_ctx["pa_token"])
+
+    # Seed extra synthetic records for Round 2 cases on Patient A
+    import uuid as _uuid
+    db = TestingSessionLocal()
+    pat_a = db.query(PatientProfile).filter(PatientProfile.id == _uuid.UUID(setup_ctx["pat_a_id"])).first()
+
+    # Add headache consultation (must NOT leak into knee search and vice versa)
+    db.add(Consultation(
+        patient_id=pat_a.id,
+        hospital_name="Green Life Multispeciality Hospital",
+        doctor_name="Dr. Kavita Das",
+        visit_date=date.today() - timedelta(days=15),
+        reason_for_visit="Recurring headache and migraine review",
+        clinical_notes="Advised sinus CT scan. [SYNTHETIC DEMO DATA]",
+        source_type="doctor_entry",
+        author_name="Dr. Kavita Das",
+        verification_status="verified",
+    ))
+    # Add CT scan investigation
+    db.add(Investigation(
+        patient_id=pat_a.id,
+        test_name="CT Scan — Brain & Paranasal Sinuses",
+        test_category="radiology",
+        ordered_date=date.today() - timedelta(days=14),
+        hospital_or_lab="Sunrise Medical Centre",
+        status="completed",
+        source_type="pdf",
+        author_name="Sunrise Medical Centre",
+        verification_status="verified",
+        notes="Normal brain CT; mild left maxillary sinusitis.",
+    ))
+    # Add discontinued medicine (must be EXCLUDED from current medications!)
+    db.add(Medicine(
+        patient_id=pat_a.id,
+        name="Aceclofenac",
+        dosage="100 mg",
+        frequency="BD",
+        prescribed_date=date.today() - timedelta(days=25),
+        hospital_name="City Care Hospital",
+        status="discontinued_by_doctor",
+        source_type="doctor_entry",
+        author_name="Dr. Banerjee",
+        verification_status="verified",
+    ))
+    # Ensure older CBC also has matching Hemoglobin result for comparison
+    old_cbc = db.query(Investigation).filter(Investigation.patient_id == pat_a.id, Investigation.test_name == "CBC Blood Panel").first()
+    if old_cbc and not old_cbc.results:
+        db.add(InvestigationResult(
+            investigation_id=old_cbc.id,
+            patient_id=pat_a.id,
+            parameter_name="Hemoglobin",
+            result_value="12.0",
+            unit="g/dL",
+            reference_range="13.0-17.0",
+            result_date=date.today() - timedelta(days=60),
+        ))
+    db.commit()
+    db.close()
+
+    # 1. Headache query returns ONLY headache/migraine, NOT fever/knee
+    rh = client.post("/api/v1/nexa/chat", headers=hdr, json={"message": "Show my headache history."})
+    assert rh.status_code == 200
+    assert rh.json()["answer_mode"] == "fast"
+    htext = " ".join((x["title"] + " " + x["summary"]).lower() for x in rh.json()["personal_records"])
+    assert "headache" in htext
+    assert "knee" not in htext
+    assert "fever" not in htext
+
+    # 2. Fever query returns ONLY fever, NOT knee/headache
+    rf = client.post("/api/v1/nexa/chat", headers=hdr, json={"message": "Show my fever history."})
+    assert rf.status_code == 200
+    ftext = " ".join((x["title"] + " " + x["summary"]).lower() for x in rf.json()["personal_records"])
+    assert "fever" in ftext
+    assert "knee" not in ftext
+
+    # 3. CT scan query ranks the CT Scan investigation #1 and only returns records mentioning CT scan
+    rct = client.post("/api/v1/nexa/chat", headers=hdr, json={"message": "Show my CT scan."})
+    assert rct.status_code == 200
+    ct_recs = rct.json()["personal_records"]
+    assert len(ct_recs) >= 1
+    assert "CT Scan" in ct_recs[0]["title"]
+    assert all("ct" in (x["title"] + " " + x["summary"]).lower() for x in ct_recs)
+    assert all("knee" not in (x["title"] + " " + x["summary"]).lower() for x in ct_recs)
+
+    # 4. Current medications EXCLUDES discontinued Aceclofenac
+    rcm = client.post("/api/v1/nexa/chat", headers=hdr, json={"message": "Show my current medications."})
+    assert rcm.status_code == 200
+    assert rcm.json()["answer_mode"] == "fast"
+    assert rcm.json()["intent_category"] == "GET_CURRENT_MEDICATIONS"
+    med_titles = " ".join(x["title"] for x in rcm.json()["personal_records"])
+    assert "Azithromycin" in med_titles
+    assert "Aceclofenac" not in med_titles
+    assert "excluded from current medications" in rcm.json()["answer"].lower()
+
+    # 5. Previous hospital visits
+    rv = client.post("/api/v1/nexa/chat", headers=hdr, json={"message": "Show my previous hospital visits."})
+    assert rv.status_code == 200
+    assert len(rv.json()["personal_records"]) >= 3
+
+    # 6. Dashboard summary -> FAST mode with aggregate counts
+    rdash = client.post("/api/v1/nexa/chat", headers=hdr, json={"message": "Give me a quick dashboard summary."})
+    assert rdash.status_code == 200
+    assert rdash.json()["intent_category"] == "DASHBOARD_SUMMARY"
+    assert rdash.json()["answer_mode"] == "fast"
+    assert "Hospital visits" in rdash.json()["answer"]
+
+    # 7. Compare blood reports -> INTELLIGENT mode with numeric delta
+    rcmp = client.post("/api/v1/nexa/chat", headers=hdr, json={"message": "Compare my previous and latest blood reports."})
+    assert rcmp.status_code == 200
+    assert rcmp.json()["intent_category"] == "COMPARE_REPORTS"
+    assert rcmp.json()["answer_mode"] == "intelligent"
+    rows = rcmp.json().get("comparison_table") or []
+    hb_row = next((r for r in rows if r["parameter"] == "Hemoglobin"), None)
+    assert hb_row is not None
+    assert hb_row["previous_value"] == "12.0"
+    assert hb_row["latest_value"] == "13.2"
+    assert hb_row["direction"] == "up"
+
+    # 8. Missing record returns subject-specific honest message
+    rmiss = client.post("/api/v1/nexa/chat", headers=hdr, json={"message": "Show my ultrasound USG report."})
+    assert rmiss.status_code == 200
+    assert rmiss.json()["personal_records"] == []
+    assert "ultrasound" in rmiss.json()["answer"].lower()
+
+    # 9. Bengali Unicode TTS sanitizer strips markdown while preserving Bengali chars + danda + drug name
+    cleaned_bn = nexa_tts.sanitize_text_for_speech(
+        "**সর্বশেষ রিপোর্ট**\n- Paracetamol 650 mg। দেখুন https://example.com/a",
+        lang="bn",
+    )
+    assert "সর্বশেষ রিপোর্ট" in cleaned_bn
+    assert "Paracetamol 650 mg" in cleaned_bn
+    assert "।" in cleaned_bn
+    assert "**" not in cleaned_bn
+    assert "https://" not in cleaned_bn
+
+    # 10. TTS endpoint returns mocked audio/mpeg + X-Nexa-Voice header for Bengali
+    async def fake_synth(text: str, *, language: str | None = None, speed: float = 1.0):
+        return b"ID3FAKEAUDIO", {"X-Nexa-Voice": "bn-IN-TanishaaNeural", "X-Nexa-Lang": "bn", "X-Nexa-TTS-Ms": "12.0"}
+
+    monkeypatch.setattr(nexa_tts, "synthesize_speech", fake_synth)
+    rtts = client.post("/api/v1/nexa/tts", json={"text": "নমস্কার! আমি নেক্সা।", "language": "bn", "speed": 1.0})
+    assert rtts.status_code == 200
+    assert rtts.headers["content-type"] == "audio/mpeg"
+    assert rtts.headers["x-nexa-voice"] == "bn-IN-TanishaaNeural"
+    assert rtts.content == b"ID3FAKEAUDIO"
+

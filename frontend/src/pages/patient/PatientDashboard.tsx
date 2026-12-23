@@ -12,6 +12,7 @@ import {
   Pill,
   PlusCircle,
   QrCode,
+  Share2,
   ShieldCheck,
 } from 'lucide-react';
 import {
@@ -127,6 +128,35 @@ export const PatientDashboard: React.FC = () => {
             </div>
           </div>
         </div>
+
+        {/* MedLedger Smart Share — Prominent Patient-Controlled Sharing Shortcut */}
+        <Link
+          to="/patient/smart-share"
+          className="group relative flex flex-col justify-between gap-4 overflow-hidden rounded-3xl border border-[#2F4F3E]/15 bg-gradient-to-r from-[#FAF8F3] via-[#EBF1EA] to-[#FDF5EE] p-5 shadow-soft transition-all duration-200 hover:-translate-y-0.5 hover:border-[#3B624D]/35 hover:shadow-elevated sm:flex-row sm:items-center dark:border-[#C6D8C5]/20 dark:from-[#16261E] dark:via-[#1C3327] dark:to-[#27201A]"
+        >
+          <div className="flex items-start gap-4 sm:items-center">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#2F4F3E] text-[#FBE6D4] shadow-sm transition-transform duration-200 group-hover:scale-105">
+              <Share2 className="h-5 w-5" />
+            </div>
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <h2 className="text-base font-extrabold text-[#2F4F3E] dark:text-[#FBE6D4]">
+                  MedLedger Smart Share
+                </h2>
+                <span className="rounded-full border border-[#E6B88F]/70 bg-[#FDF5EE] px-2 py-0.5 text-[10px] font-bold text-[#8E4B23] dark:bg-[#3A271B] dark:text-[#F5CCA8]">
+                  No doctor login needed
+                </span>
+              </div>
+              <p className="mt-0.5 text-xs text-[#425548] dark:text-[#D5E2D4]">
+                {t('smartShare.dashboardSubtitle', 'Find, prepare and securely share the medical records your doctor needs.')}
+              </p>
+            </div>
+          </div>
+          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#2F4F3E] px-4 py-2.5 text-xs font-bold text-[#FAF8F3] transition group-hover:bg-[#233C2F] dark:bg-[#3B624D]">
+            <span>{t('smartShare.openBtn', 'Share Your Medical History')}</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </span>
+        </Link>
 
         {/* Next Important Action */}
         {data.next_important_action && (
