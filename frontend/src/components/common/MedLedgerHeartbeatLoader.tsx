@@ -3,17 +3,19 @@ import React from 'react';
 interface MedLedgerHeartbeatLoaderProps {
   message?: string;
   variant?: 'inline' | 'card' | 'fullscreen';
+  percentage?: number;
   className?: string;
 }
 
 /**
  * Reusable ECG-inspired horizontal heartbeat waveform loader for MedLedger.
- * Replaces generic rotating circles across auth, dashboard, upload, and Smart Share operations.
+ * Supports optional staged percentage readout and translucent backdrop blur.
  * Respects prefers-reduced-motion automatically via CSS.
  */
 export const MedLedgerHeartbeatLoader: React.FC<MedLedgerHeartbeatLoaderProps> = ({
   message = 'Connecting securely to MedLedger...',
   variant = 'card',
+  percentage,
   className = '',
 }) => {
   const waveform = (
@@ -22,6 +24,11 @@ export const MedLedgerHeartbeatLoader: React.FC<MedLedgerHeartbeatLoaderProps> =
       aria-live="polite"
       className={`flex flex-col items-center justify-center gap-3 text-center ${className}`}
     >
+      {typeof percentage === 'number' && (
+        <span className="font-display text-xs font-extrabold tracking-[0.2em] text-[#344B3D] tabular-nums dark:text-[#F4DCC7]">
+          {Math.max(0, Math.min(100, Math.round(percentage)))}%
+        </span>
+      )}
       <div
         className={`relative flex items-center justify-center overflow-hidden rounded-2xl ${
           variant === 'inline' ? 'h-9 w-28' : 'h-16 w-60 sm:w-72'

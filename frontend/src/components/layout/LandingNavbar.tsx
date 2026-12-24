@@ -1,20 +1,23 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowRight, Menu, X } from 'lucide-react';
+import { ArrowRight, ChevronDown, Hospital, Menu, Stethoscope, X } from 'lucide-react';
 import { LandingBrandLogo } from '../common/LandingBrandLogo';
 import { LanguageThemeControls } from '../common/LanguageThemeControls';
+import { MagneticLink } from '../ui/MagneticButton';
 import { useAuth } from '../../contexts/AuthContext';
 
 /**
- * Floating translucent glassmorphic navigation bar tailored specifically
- * to the MedLedger landing page (warm ivory, soft sage, moss green & cream accents).
+ * Floating 3D glassmorphic navbar with individual mini raised jelly nav chips,
+ * Login dropdown (Patient / Doctor), magnetic Get Started CTA, and responsive mobile drawer.
  */
 export const LandingNavbar: React.FC = () => {
   const { t } = useTranslation();
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
+  const [loginOpen, setLoginOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const loginRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 18);
@@ -22,13 +25,31 @@ export const LandingNavbar: React.FC = () => {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  useEffect(() => {
+    const onOutside = (e: MouseEvent) => {
+      if (loginRef.current && !loginRef.current.contains(e.target as Node)) setLoginOpen(false);
+    };
+    const onEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setLoginOpen(false);
+        setOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', onOutside);
+    window.addEventListener('keydown', onEsc);
+    return () => {
+      document.removeEventListener('mousedown', onOutside);
+      window.removeEventListener('keydown', onEsc);
+    };
+  }, []);
+
   const dashPath = user?.role === 'doctor' ? '/doctor' : user?.role === 'admin' ? '/admin' : '/patient';
 
   const navItems = [
     { label: t('nav.home'), href: '#hero-top' },
+    { label: 'Nexa AI', href: '#nexa-showcase' },
+    { label: 'Features', href: '#features-gallery' },
     { label: t('nav.about'), href: '#about' },
-    { label: t('nav.howItWorks'), href: '#how-it-works' },
-    { label: t('nav.benefits'), href: '#benefits' },
     { label: t('nav.security'), href: '#security' },
   ];
 
@@ -53,13 +74,13 @@ export const LandingNavbar: React.FC = () => {
 
           <nav
             aria-label="Landing Navigation"
-            className="hidden items-center gap-1 text-sm font-medium text-moss-800/80 lg:flex dark:text-sage-200"
+            className="hidden items-center gap-2 text-xs font-semibold text-moss-800 lg:flex dark:text-ivory"
           >
             {navItems.map((item) => (
               <a
                 key={item.href}
                 href={item.href}
-                className="rounded-xl px-3 py-1.5 transition hover:bg-sage-100/90 hover:text-moss-800 dark:hover:bg-moss-800/70 dark:hover:text-ivory"
+                className="ml-nav-chip rounded-xl px-3.5 py-2"
               >
                 {item.label}
               </a>
@@ -70,28 +91,53 @@ export const LandingNavbar: React.FC = () => {
             <LanguageThemeControls />
             <div className="hidden items-center gap-2 xl:flex">
               {user ? (
-                <Link to={dashPath} className="ml-btn-moss px-4 py-2 text-xs">
+                <MagneticLink to={dashPath} className="ml-btn-moss rounded-xl px-4 py-2 text-xs">
                   <span>{t('nav.dashboard')}</span>
                   <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
+                </MagneticLink>
               ) : (
                 <>
-                  <Link
-                    to="/login/patient"
-                    className="rounded-xl border border-moss-700/15 bg-ivory-50/90 px-3.5 py-2 text-xs font-semibold text-moss-800 transition hover:-translate-y-0.5 hover:border-moss-600/35 hover:bg-sage-100 dark:border-sage-300/20 dark:bg-moss-800 dark:text-ivory"
-                  >
-                    {t('nav.patientLogin')}
-                  </Link>
-                  <Link
-                    to="/login/doctor"
-                    className="rounded-xl border border-peach-200/80 bg-peach-50/90 px-3.5 py-2 text-xs font-semibold text-[#8C401B] transition hover:-translate-y-0.5 hover:bg-peach-100/80 dark:border-peach-200/25 dark:bg-moss-800/90 dark:text-peach-200"
-                  >
-                    {t('nav.doctorLogin')}
-                  </Link>
-                  <Link to="/get-started" className="ml-btn-moss px-4 py-2 text-xs">
+                  <div ref={loginRef} className="relative">
+                    <button
+                      type="button"
+                      onClick={() => setLoginOpen((v) => !v)}
+                      aria-haspopup="menu"
+                      aria-expanded={loginOpen}
+                      className="ml-nav-chip inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold text-moss-800 dark:text-ivory"
+                    >
+                      <span>Login</span>
+                      <ChevronDown className={`h-3.5 w-3.5 transition-transform ${loginOpen ? 'rotate-180' : ''}`} />
+                    </button>
+                    {loginOpen && (
+                      <div
+                        role="menu"
+                        className="ml-editorial-glass animate-ml-pop absolute right-0 z-50 mt-2 w-48 rounded-2xl border border-moss-700/15 bg-[#F5F1E8]/96 p-1.5 shadow-elevated dark:border-sage-200/15 dark:bg-[#14221B]/96"
+                      >
+                        <Link
+                          to="/login/patient"
+                          role="menuitem"
+                          onClick={() => setLoginOpen(false)}
+                          className="flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-moss-800 transition hover:bg-sage-100 dark:text-ivory dark:hover:bg-moss-800"
+                        >
+                          <Hospital className="h-3.5 w-3.5 text-moss-600 dark:text-peach-100" />
+                          <span>{t('nav.patientLogin')}</span>
+                        </Link>
+                        <Link
+                          to="/login/doctor"
+                          role="menuitem"
+                          onClick={() => setLoginOpen(false)}
+                          className="flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-moss-800 transition hover:bg-peach-50 dark:text-ivory dark:hover:bg-moss-800"
+                        >
+                          <Stethoscope className="h-3.5 w-3.5 text-[#8C401B] dark:text-peach-100" />
+                          <span>{t('nav.doctorLogin')}</span>
+                        </Link>
+                      </div>
+                    )}
+                  </div>
+                  <MagneticLink to="/get-started" className="ml-btn-moss rounded-xl px-4 py-2 text-xs">
                     <span>{t('nav.getStarted')}</span>
                     <ArrowRight className="h-3.5 w-3.5" />
-                  </Link>
+                  </MagneticLink>
                 </>
               )}
             </div>
@@ -99,7 +145,7 @@ export const LandingNavbar: React.FC = () => {
             <button
               type="button"
               onClick={() => setOpen((prev) => !prev)}
-              className="rounded-xl border border-moss-700/15 bg-ivory-50/90 p-2 text-moss-800 hover:bg-sage-100 xl:hidden dark:border-sage-300/20 dark:bg-moss-800 dark:text-ivory"
+              className="ml-nav-chip rounded-xl p-2 text-moss-800 xl:hidden dark:text-ivory"
               aria-label="Toggle menu"
               aria-expanded={open}
             >
@@ -122,7 +168,7 @@ export const LandingNavbar: React.FC = () => {
                 </a>
               ))}
 
-              <div className="mt-2 grid grid-cols-1 gap-2 pt-2 border-t border-moss-700/10 sm:grid-cols-3 dark:border-sage-300/15">
+              <div className="mt-2 grid grid-cols-1 gap-2 border-t border-moss-700/10 pt-2 sm:grid-cols-3 dark:border-sage-300/15">
                 {user ? (
                   <Link
                     to={dashPath}

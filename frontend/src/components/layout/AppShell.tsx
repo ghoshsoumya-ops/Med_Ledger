@@ -26,9 +26,10 @@ import {
   X,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
-import { BrandLogo } from '../common/BrandLogo';
+import { LandingBrandLogo } from '../common/LandingBrandLogo';
 import { LanguageThemeControls } from '../common/LanguageThemeControls';
 import { ProfileDropdown } from '../common/ProfileDropdown';
+import { NotificationBell } from '../ui/NotificationBell';
 
 interface NavItem {
   to: string;
@@ -94,8 +95,8 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
           className={({ isActive }) =>
             `group flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium transition-all duration-150 ${
               isActive
-                ? 'bg-gradient-to-r from-[#102A43] to-[#1D4ED8] text-white shadow-sm dark:from-[#0D9488] dark:to-[#1D4ED8]'
-                : 'text-slate-600 hover:bg-[#EFF6FF] hover:text-[#102A43] dark:text-slate-300 dark:hover:bg-[#13263B] dark:hover:text-white'
+                ? 'bg-gradient-to-r from-moss-700 to-moss-500 text-ivory shadow-sm dark:from-moss-600 dark:to-[#8C5B3D]'
+                : 'text-moss-800/75 hover:bg-sage-100/90 hover:text-moss-900 dark:text-sage-200 dark:hover:bg-moss-800/70 dark:hover:text-ivory'
             }`
           }
         >
@@ -106,36 +107,55 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
     </nav>
   );
 
+  const settingsPath =
+    user?.role === 'doctor' ? '/doctor/profile' : user?.role === 'admin' ? '/admin/demo' : '/patient/settings';
+
   return (
-    <div className="min-h-screen bg-[#F7F9FC] text-slate-900 dark:bg-[#07111D] dark:text-slate-100">
-      <header className="sticky top-0 z-30 border-b border-slate-200/90 bg-white/95 backdrop-blur-md dark:border-[#1E3248] dark:bg-[#0B1928]/95">
+    <div className="ml-dashboard-shell min-h-screen text-moss-900 dark:text-ivory">
+      <header className="sticky top-0 z-30 border-b border-moss-700/12 bg-[#F5F1E8]/82 backdrop-blur-xl dark:border-sage-200/12 dark:bg-[#101C16]/88">
         <div className="flex h-16 items-center justify-between px-4 lg:px-6">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileOpen(!mobileOpen)}
-              className="rounded-xl p-2 text-[#102A43] hover:bg-[#EFF6FF] lg:hidden dark:text-white dark:hover:bg-[#13263B]"
+              className="ml-nav-chip rounded-xl p-2 text-moss-800 lg:hidden dark:text-ivory"
               aria-label="Toggle Menu"
             >
               {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
             <Link to="/">
-              <BrandLogo />
+              <LandingBrandLogo />
             </Link>
           </div>
 
-          <div className="flex items-center gap-2.5">
-            {user ? <ProfileDropdown /> : <LanguageThemeControls />}
+          <div className="flex items-center gap-2">
+            {user && (
+              <>
+                <NotificationBell />
+                <Link
+                  to={settingsPath}
+                  aria-label="Settings"
+                  title="Settings"
+                  className="ml-nav-chip hidden h-9 w-9 items-center justify-center rounded-xl text-moss-800 sm:inline-flex dark:text-ivory"
+                >
+                  <Settings className="h-4 w-4" />
+                </Link>
+              </>
+            )}
+            <div className="hidden md:flex">
+              <LanguageThemeControls />
+            </div>
+            {user && <ProfileDropdown />}
           </div>
         </div>
       </header>
 
       <div className="flex">
-        <aside className="hidden w-64 shrink-0 border-r border-slate-200/90 bg-white lg:block dark:border-[#1E3248] dark:bg-[#0B1928]">
+        <aside className="hidden w-64 shrink-0 border-r border-moss-700/10 bg-[#F5F1E8]/72 backdrop-blur-md lg:block dark:border-sage-200/10 dark:bg-[#0F1A14]/78">
           <div className="sticky top-16 flex h-[calc(100vh-4rem)] flex-col justify-between overflow-y-auto">
             {renderLinks()}
-            <div className="border-t border-slate-200/80 p-4 text-xs text-slate-500 dark:border-[#1E3248] dark:text-slate-400">
-              <div className="font-bold text-[#102A43] dark:text-[#5EEAD4]">MedLedger</div>
+            <div className="border-t border-moss-700/10 p-4 text-xs text-moss-700/75 dark:border-sage-200/10 dark:text-sage-300">
+              <div className="font-display font-bold text-moss-800 dark:text-peach-100">MedLedger</div>
               <div className="mt-0.5">{t('brand.tagline')}</div>
             </div>
           </div>
@@ -143,19 +163,19 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
 
         {mobileOpen && (
           <div className="fixed inset-0 z-40 flex lg:hidden">
-            <div className="fixed inset-0 bg-slate-950/50 backdrop-blur-sm" onClick={() => setMobileOpen(false)} />
-            <div className="relative z-50 flex w-72 flex-col justify-between bg-white shadow-elevated dark:bg-[#0B1928]">
+            <div className="fixed inset-0 bg-moss-900/55 backdrop-blur-sm" onClick={() => setMobileOpen(false)} />
+            <div className="relative z-50 flex w-72 flex-col justify-between bg-[#F5F1E8] shadow-elevated dark:bg-[#101C16]">
               <div className="overflow-y-auto">
-                <div className="flex items-center justify-between border-b border-slate-200 px-4 py-3 dark:border-[#1E3248]">
-                  <BrandLogo />
-                  <button type="button" onClick={() => setMobileOpen(false)} className="rounded-lg p-1 hover:bg-slate-100 dark:hover:bg-[#13263B]" aria-label="Close Menu">
+                <div className="flex items-center justify-between border-b border-moss-700/12 px-4 py-3 dark:border-sage-200/12">
+                  <LandingBrandLogo />
+                  <button type="button" onClick={() => setMobileOpen(false)} className="rounded-lg p-1 hover:bg-sage-100 dark:hover:bg-moss-800" aria-label="Close Menu">
                     <X className="h-5 w-5" />
                   </button>
                 </div>
                 {renderLinks()}
               </div>
-              <div className="border-t border-slate-200 p-4 dark:border-[#1E3248]">
-                <button type="button" onClick={handleLogout} className="btn-secondary w-full">
+              <div className="border-t border-moss-700/12 p-4 dark:border-sage-200/12">
+                <button type="button" onClick={handleLogout} className="ml-btn-cream w-full py-2.5 text-xs">
                   <LogOut className="h-4 w-4" />
                   <span>{t('nav.logout')}</span>
                 </button>

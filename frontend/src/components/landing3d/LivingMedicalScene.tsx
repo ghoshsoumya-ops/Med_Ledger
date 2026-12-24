@@ -787,17 +787,17 @@ const LivingMedicalScene: React.FC<LivingMedicalSceneProps> = ({
         docMesh.instanceMatrix.needsUpdate = true;
       }
 
-      // ── Nexa AI Showcase: 3D Breathing GLSL Orb (reacts to preview state chips) ──
+      // ── Nexa AI Showcase: 3D Breathing GLSL Orb (positioned cleanly left, never overlapping right copy) ──
       nexaGroup.visible = nexa > 0.02;
       if (nexaGroup.visible) {
         const mode = nexaModeRef.current;
         const rate = mode === 'Thinking' ? 2.4 : mode === 'Speaking' ? 1.9 : mode === 'Listening' ? 1.45 : 1.0;
         const scaleBoost = mode === 'Speaking' ? 1.06 + 0.05 * Math.sin(elapsed * 8.0) : mode === 'Listening' ? 1.04 : 1.0;
         nexaMat.uniforms.uTime.value = elapsed * rate;
-        nexaGroup.scale.setScalar((0.62 + 0.38 * nexa) * scaleBoost);
-        nexaGroup.position.x = isMobile ? 0 : -2.1 + ptrX * 0.18;
-        nexaGroup.position.y = Math.sin(elapsed * 0.8) * 0.14;
-        nexaRingMat.opacity = nexa * (state.darkMode > 0.5 ? 0.36 : 0.24) * (mode === 'Idle' ? 1.0 : 1.3);
+        nexaGroup.scale.setScalar((0.54 + 0.34 * nexa) * scaleBoost);
+        nexaGroup.position.x = isMobile ? 0 : -2.95 + ptrX * 0.14;
+        nexaGroup.position.y = (isMobile ? 1.15 : 0.08) + Math.sin(elapsed * 0.8) * 0.12;
+        nexaRingMat.opacity = nexa * (state.darkMode > 0.5 ? 0.3 : 0.2) * (mode === 'Idle' ? 1.0 : 1.25);
         nexaRing1.rotation.z = elapsed * 0.28 * rate;
         nexaRing2.rotation.z = -elapsed * 0.19 * rate;
       }

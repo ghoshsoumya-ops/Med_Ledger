@@ -103,14 +103,26 @@ export const ProfileDropdown: React.FC = () => {
           role="menu"
           className="animate-ml-pop absolute right-0 z-50 mt-2 w-72 rounded-2xl border border-slate-200 bg-white p-2 shadow-elevated dark:border-[#1E3248] dark:bg-[#0F1E2E]"
         >
-          <div className="border-b border-slate-100 px-3 py-2.5 dark:border-[#1E3248]">
-            <div className="truncate text-sm font-bold text-[#102A43] dark:text-white">
+          <div className="border-b border-moss-700/10 px-3 py-2.5 dark:border-sage-200/12">
+            <div className="truncate font-display text-sm font-bold text-moss-900 dark:text-white">
               {user.full_name}
             </div>
-            <div className="truncate text-xs text-slate-500 dark:text-slate-400">{user.email}</div>
-            <span className="mt-1.5 inline-block rounded-full bg-[#EFF6FF] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#1D4ED8] dark:bg-[#18314A] dark:text-[#60A5FA]">
-              {user.role}
-            </span>
+            <div className="truncate text-xs text-moss-700/75 dark:text-sage-300">{user.email}</div>
+            <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
+              <span className="inline-block rounded-full bg-sage-200/80 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-moss-800 dark:bg-moss-800 dark:text-peach-100">
+                {user.role}
+              </span>
+              {user.patient_profile?.medledger_patient_code && (
+                <span className="rounded-full bg-peach-100/85 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#8C401B] dark:bg-[#3A271B] dark:text-peach-100">
+                  {user.patient_profile.medledger_patient_code}
+                </span>
+              )}
+              {user.doctor_profile?.medical_registration_number && (
+                <span className="rounded-full bg-peach-100/85 px-2 py-0.5 font-mono text-[10px] font-semibold text-[#8C401B] dark:bg-[#3A271B] dark:text-peach-100">
+                  {user.doctor_profile.medical_registration_number}
+                </span>
+              )}
+            </div>
           </div>
 
           <div className="py-1.5">
@@ -185,11 +197,14 @@ export const ProfileDropdown: React.FC = () => {
                   <button
                     key={val}
                     type="button"
-                    onClick={() => setMode(val)}
+                    onClick={(e) => {
+                      const rect = e.currentTarget.getBoundingClientRect();
+                      setMode(val, { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 });
+                    }}
                     className={`flex items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-semibold transition ${
                       active
-                        ? 'bg-[#102A43] text-white dark:bg-[#0D9488]'
-                        : 'bg-slate-50 text-slate-700 hover:bg-[#EFF6FF] dark:bg-[#13263B] dark:text-slate-200'
+                        ? 'bg-moss-700 text-ivory dark:bg-peach-100 dark:text-moss-900'
+                        : 'bg-sage-50 text-moss-800 hover:bg-sage-100 dark:bg-moss-800/60 dark:text-sage-200'
                     }`}
                   >
                     {icon}

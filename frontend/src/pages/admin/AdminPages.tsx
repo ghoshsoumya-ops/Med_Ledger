@@ -16,8 +16,11 @@ export const AdminDashboardPage: React.FC = () => {
   return (
     <AppShell>
       <div className="space-y-6">
-        <h1 className="text-2xl font-bold text-[#102A43] dark:text-white">{t('admin.title')}</h1>
-        <div className="rounded-xl border border-blue-200 bg-blue-50 p-4 text-xs text-blue-900 dark:border-blue-900 dark:bg-blue-950/40 dark:text-blue-200">
+        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#192920] via-[#2F4F3E] to-[#496E58] p-6 text-ivory shadow-elevated">
+          <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-peach-100">Governance &amp; Audit</div>
+          <h1 className="mt-1 font-display text-2xl font-extrabold">{t('admin.title')}</h1>
+        </div>
+        <div className="rounded-2xl border border-moss-700/15 bg-sage-100/80 p-4 text-xs text-moss-800 dark:border-sage-200/15 dark:bg-moss-900/60 dark:text-sage-200">
           {t('admin.restrictedNotice')}
         </div>
 

@@ -1,11 +1,17 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
 
 export type ThemeMode = 'light' | 'dark' | 'system';
+
+export interface ThemeOrigin {
+  x: number;
+  y: number;
+}
 
 interface ThemeContextValue {
   mode: ThemeMode;
   resolvedTheme: 'light' | 'dark';
-  setMode: (mode: ThemeMode) => void;
+  setMode: (mode: ThemeMode, origin?: ThemeOrigin) => void;
 }
 
 const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
@@ -42,9 +48,39 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     }
   }, [resolvedTheme]);
 
-  const setMode = (next: ThemeMode) => {
-    setModeState(next);
-    localStorage.setItem('medledger-theme', next);
+  const setMode = (next: ThemeMode, origin?: ThemeOrigin) => {
+    const apply = () => {
+      const nextResolved: 'light' | 'dark' = next === 'system' ? getSystemTheme() : next;
+      document.documentElement.classList.toggle('dark', nextResolved === 'dark');
+      setModeState(next);
+      localStorage.setItem('medledger-theme', next);
+    };
+
+    const doc = document as Document & {
+      startViewTransition?: (cb: () => void) => { ready: Promise<void> };
+    };
+    const reduced =
+      typeof window !== 'undefined' &&
+      Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+
+    if (origin && typeof doc.startViewTransition === 'function' && !reduced) {
+      const x = Math.round(origin.x);
+      const y = Math.round(origin.y);
+      const maxR = Math.hypot(
+        Math.max(x, window.innerWidth - x),
+        Math.max(y, window.innerHeight - y)
+      );
+      const root = document.documentElement;
+      root.style.setProperty('--ml-theme-x', `${x}px`);
+      root.style.setProperty('--ml-theme-y', `${y}px`);
+      root.style.setProperty('--ml-theme-r', `${Math.ceil(maxR)}px`);
+      doc.startViewTransition(() => {
+        flushSync(apply);
+      });
+      return;
+    }
+
+    apply();
   };
 
   return (

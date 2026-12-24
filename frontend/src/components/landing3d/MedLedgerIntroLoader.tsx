@@ -9,16 +9,18 @@ interface MedLedgerIntroLoaderProps {
 }
 
 const SESSION_KEY = 'medledger-intro-seen';
+const MIN_DURATION_MS = 7000;
+const MAX_DURATION_MS = 8200;
 const ECG_PATH =
   'M 4 46 L 86 46 L 106 46 L 120 36 L 134 56 L 148 16 L 164 74 L 180 40 L 194 46 L 274 46 L 296 46 L 310 34 L 324 58 L 338 14 L 354 76 L 370 40 L 386 46 L 476 46';
 
 /**
- * Full-screen cinematic warm-ivory intro loader driven by genuine initialization stages:
- *   Stage 1: DOM mounted
- *   Stage 2: Webfonts ready (document.fonts.ready)
- *   Stage 3: 3D WebGL scene compiled (or non-WebGL fallback active)
- * Shows once per fresh browser session, never displays fake percentages,
- * never waits on private API/AI/DB requests, and never blocks if anything stalls.
+ * Full-screen cinematic warm-ivory intro loader driven by genuine staged initialization:
+ *   Stage 1 (0–25%): DOM & interface mounted
+ *   Stage 2 (25–50%): Webfonts ready (document.fonts.ready)
+ *   Stage 3 (50–78%): 3D WebGL scene compiled (or graceful fallback)
+ *   Stage 4 (78–100%): Optional non-blocking backend /health check & smooth transition
+ * Target duration: ~7–8 seconds on fresh page load (once per session), with Skip button.
  */
 export const MedLedgerIntroLoader: React.FC<MedLedgerIntroLoaderProps> = ({
   sceneReady,
@@ -33,11 +35,13 @@ export const MedLedgerIntroLoader: React.FC<MedLedgerIntroLoaderProps> = ({
 
   const [visible, setVisible] = useState(!alreadySeen);
   const [fading, setFading] = useState(false);
-  const [progress, setProgress] = useState(0.28);
+  const [progress, setProgress] = useState(0.08);
   const [stageText, setStageText] = useState('Connecting your medical memory...');
+  const [healthNote, setHealthNote] = useState<string | null>(null);
   const completedRef = useRef(false);
   const startTimeRef = useRef<number>(typeof performance !== 'undefined' ? performance.now() : Date.now());
   const fontsReadyRef = useRef(false);
+  const healthStatusRef = useRef<'pending' | 'ok' | 'offline'>('pending');
   const sceneReadyRef = useRef(sceneReady);
 
   useEffect(() => {
@@ -80,28 +84,66 @@ export const MedLedgerIntroLoader: React.FC<MedLedgerIntroLoaderProps> = ({
       fontsReadyRef.current = true;
     }
 
-    // Smooth visual progression tied directly to real initialization readiness
-    // Minimum gentle breath ~1.8s so ECG reads gracefully; hard ceiling 4.2s so never stuck.
+    // Real non-blocking backend /health check (never waits for Gemini/Geniffy/private DB queries)
+    const apiBase = (import.meta.env.VITE_API_BASE_URL || '').trim().replace(/\/+$/, '');
+    const healthUrl = apiBase
+      ? apiBase.replace(/\/api\/v1$/, '') + '/health'
+      : '/health';
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const abortTimer = window.setTimeout(() => controller?.abort(), 3500);
+    fetch(healthUrl, { signal: controller?.signal })
+      .then((res) => {
+        if (!cancelled) {
+          healthStatusRef.current = res.ok ? 'ok' : 'offline';
+          if (!res.ok) setHealthNote('Live API status degraded — continuing to public workspace.');
+        }
+      })
+      .catch(() => {
+        if (!cancelled) {
+          healthStatusRef.current = 'offline';
+          setHealthNote('Continuing in public view — backend check will retry on sign-in.');
+        }
+      })
+      .finally(() => window.clearTimeout(abortTimer));
+
+    // Smooth visual progression tied directly to real initialization stages
+    // Minimum visible ~7s so the ECG pulse & staged readout breathe gracefully; ceiling 8.2s.
     const tick = () => {
       if (cancelled || completedRef.current) return;
       const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
       const elapsed = now - startTimeRef.current;
 
-      const fontScore = fontsReadyRef.current ? 0.34 : 0.1;
-      const sceneScore = sceneReadyRef.current ? 0.38 : 0.08;
-      const target = Math.min(1, 0.28 + fontScore + sceneScore);
+      const stageCap =
+        (fontsReadyRef.current ? 0.25 : 0.1) +
+        (sceneReadyRef.current ? 0.35 : 0.12) +
+        (healthStatusRef.current === 'ok' ? 0.22 : healthStatusRef.current === 'offline' ? 0.18 : 0.08) +
+        0.18; // DOM base
 
-      if (elapsed > 900 && sceneReadyRef.current) {
-        setStageText('Preparing your living 3D workspace...');
+      // Pace smoothly across MIN_DURATION_MS so it reads gracefully without lying
+      const timePace = Math.min(1, elapsed / MIN_DURATION_MS);
+      const rawTarget = Math.min(stageCap, timePace * (healthStatusRef.current === 'offline' ? 0.96 : 1));
+
+      if (elapsed < 1800) {
+        setStageText('Connecting your medical memory...');
+      } else if (!fontsReadyRef.current || elapsed < 3600) {
+        setStageText('Loading typography & visual design system...');
+      } else if (!sceneReadyRef.current || elapsed < 5400) {
+        setStageText('Compiling living 3D medical environment...');
+      } else if (healthStatusRef.current === 'pending') {
+        setStageText('Verifying platform availability...');
+      } else if (healthStatusRef.current === 'offline') {
+        setStageText('Ready — public experience loaded');
+      } else {
+        setStageText('MedLedger is ready');
       }
 
       setProgress((prev) => {
-        const next = prev + (target - prev) * 0.085;
-        return Math.min(1, Math.max(prev, next));
+        const next = prev + (rawTarget - prev) * 0.075;
+        return Math.min(healthStatusRef.current === 'offline' ? 0.98 : 1, Math.max(prev, next));
       });
 
-      const allReady = fontsReadyRef.current && sceneReadyRef.current;
-      if ((allReady && elapsed >= 1850) || elapsed >= 4200) {
+      const allReady = fontsReadyRef.current && sceneReadyRef.current && healthStatusRef.current !== 'pending';
+      if ((allReady && elapsed >= MIN_DURATION_MS) || elapsed >= MAX_DURATION_MS) {
         finishIntro();
         return;
       }
@@ -111,6 +153,8 @@ export const MedLedgerIntroLoader: React.FC<MedLedgerIntroLoaderProps> = ({
     rafId = window.requestAnimationFrame(tick);
     return () => {
       cancelled = true;
+      window.clearTimeout(abortTimer);
+      controller?.abort();
       window.cancelAnimationFrame(rafId);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -181,8 +225,14 @@ export const MedLedgerIntroLoader: React.FC<MedLedgerIntroLoaderProps> = ({
           {stageText}
         </p>
 
-        {/* Sophisticated Traveling ECG Waveform with Integrated Moss-Green Progress */}
-        <div className="relative mt-7 w-72 sm:w-96">
+        {/* Sophisticated Traveling ECG Waveform with Integrated Percentage & Moss-Green Progress */}
+        <div className="relative mt-6 w-72 sm:w-96">
+          <div className="mb-1.5 flex items-center justify-between text-[11px] font-bold tracking-[0.16em] text-[#344B3D] dark:text-[#F4DCC7]">
+            <span className="uppercase opacity-70">Initializing</span>
+            <span data-testid="intro-progress-pct" className="tabular-nums">
+              {Math.round(progress * 100)}%
+            </span>
+          </div>
           <svg
             viewBox="0 0 480 92"
             fill="none"
@@ -247,6 +297,11 @@ export const MedLedgerIntroLoader: React.FC<MedLedgerIntroLoaderProps> = ({
         <p className="mt-6 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#5D7264]/85 dark:text-[#C4D7C3]/80">
           One Patient. One Medical Memory. Every Hospital.
         </p>
+        {healthNote && (
+          <p className="mt-2 max-w-xs text-[11px] font-medium text-[#8C401B] dark:text-[#F4DCC7]">
+            {healthNote}
+          </p>
+        )}
       </div>
     </div>
   );

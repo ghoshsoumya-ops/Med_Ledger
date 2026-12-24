@@ -12,6 +12,7 @@ import {
   FlaskConical,
   Globe,
   History,
+  Hospital,
   Lock,
   Mic,
   Pill,
@@ -30,6 +31,11 @@ import { FloatingQuickAction } from '../../components/common/FloatingQuickAction
 import { ScrollReveal } from '../../components/common/ScrollReveal';
 import { MedLedgerIntroLoader } from '../../components/landing3d/MedLedgerIntroLoader';
 import { MedicalFallbackVisual } from '../../components/landing3d/MedicalFallbackVisual';
+import { StatsDeckSection } from '../../components/landing3d/StatsDeckSection';
+import { ScrollTimelineThread } from '../../components/landing3d/ScrollTimelineThread';
+import { TiltGlassCard } from '../../components/ui/TiltGlassCard';
+import { MagneticLink } from '../../components/ui/MagneticButton';
+import { TypewriterText } from '../../components/ui/TypewriterText';
 
 const LivingMedicalScene = React.lazy(
   () => import('../../components/landing3d/LivingMedicalScene')
@@ -68,8 +74,17 @@ interface GalleryFeature {
   route: string;
   span: string;
   accentClass: string;
+  bgClass: string;
+  tint: string;
   icon: React.ReactNode;
 }
+
+const HERO_TYPEWRITER_PHRASES = [
+  'Wherever Your Care Takes You.',
+  'Across Every Hospital.',
+  'For Every Stage of Life.',
+  'Always Within Your Reach.',
+];
 
 export const LandingPage: React.FC = () => {
   const { t, i18n } = useTranslation();
@@ -99,7 +114,7 @@ export const LandingPage: React.FC = () => {
       num: '03',
       label: 'UNDERSTAND',
       title: 'Retrieve context in seconds',
-      desc: 'Surface allergy alerts, discontinued medicines, recent repeated tests, and concise <30s consultation briefings.',
+      desc: 'Surface allergy alerts, discontinued medicines, recent repeated tests, and concise target <30s consultation briefings.',
     },
     {
       num: '04',
@@ -199,7 +214,9 @@ export const LandingPage: React.FC = () => {
       description: 'Isolated, patient-owned memory recall for reason-specific doctor consultations.',
       route: '/patient/memory',
       span: 'md:col-span-2',
-      accentClass: 'text-moss-700 bg-sage-200/80 dark:text-peach-100 dark:bg-moss-700/70',
+      accentClass: 'text-ivory bg-moss-700 dark:text-moss-900 dark:bg-peach-100',
+      bgClass: 'from-[#E4EEE3]/90 via-[#F5F1E8]/85 to-[#DCE8DC]/60 dark:from-[#1B3025]/90 dark:to-[#13221A]/85',
+      tint: 'radial-gradient(380px circle at var(--gx,50%) var(--gy,40%), rgba(86,117,98,0.28), rgba(244,220,199,0.28) 48%, transparent 74%)',
       icon: <Brain className="h-5 w-5" />,
     },
     {
@@ -210,16 +227,20 @@ export const LandingPage: React.FC = () => {
       route: '/patient/journey',
       span: 'md:col-span-1',
       accentClass: 'text-moss-700 bg-ivory-200/90 dark:text-sage-100 dark:bg-moss-800',
+      bgClass: 'from-[#F5F1E8]/92 to-[#E8EFE7]/75 dark:from-[#18271F]/88 dark:to-[#132119]/85',
+      tint: 'radial-gradient(300px circle at var(--gx,50%) var(--gy,40%), rgba(244,220,199,0.45), transparent 72%)',
       icon: <History className="h-5 w-5" />,
     },
     {
       id: 'documents',
-      title: 'Document Records',
+      title: 'Source Verification',
       subtitle: 'Text, Photo, PDF & Voice',
       description: 'Capture handwritten prescriptions and Bengali audio notes with human confirmation.',
       route: '/patient/documents',
       span: 'md:col-span-1',
       accentClass: 'text-moss-700 bg-sage-100 dark:text-peach-100 dark:bg-moss-800',
+      bgClass: 'from-[#EDF4EC]/92 to-[#FCF3EA]/65 dark:from-[#192A21]/88 dark:to-[#241E18]/80',
+      tint: 'radial-gradient(300px circle at var(--gx,50%) var(--gy,40%), rgba(220,232,220,0.58), transparent 72%)',
       icon: <FileText className="h-5 w-5" />,
     },
     {
@@ -230,6 +251,8 @@ export const LandingPage: React.FC = () => {
       route: '/patient/allergies',
       span: 'md:col-span-1',
       accentClass: 'text-[#8C401B] bg-peach-100/90 dark:text-peach-200 dark:bg-[#3A271B]',
+      bgClass: 'from-[#FCF3EA]/90 to-[#F5F1E8]/85 dark:from-[#2C2018]/88 dark:to-[#18231D]/85',
+      tint: 'radial-gradient(300px circle at var(--gx,50%) var(--gy,40%), rgba(235,176,128,0.42), transparent 72%)',
       icon: <ShieldAlert className="h-5 w-5" />,
     },
     {
@@ -240,6 +263,8 @@ export const LandingPage: React.FC = () => {
       route: '/patient/investigations',
       span: 'md:col-span-1',
       accentClass: 'text-moss-700 bg-sage-200/70 dark:text-sage-100 dark:bg-moss-800',
+      bgClass: 'from-[#F1F5F0]/92 to-[#DCE8DC]/55 dark:from-[#172820]/88 dark:to-[#13221A]/85',
+      tint: 'radial-gradient(300px circle at var(--gx,50%) var(--gy,40%), rgba(154,179,155,0.42), transparent 72%)',
       icon: <FlaskConical className="h-5 w-5" />,
     },
     {
@@ -250,6 +275,8 @@ export const LandingPage: React.FC = () => {
       route: '/patient/outcomes',
       span: 'md:col-span-1',
       accentClass: 'text-moss-700 bg-ivory-200/80 dark:text-peach-100 dark:bg-moss-800',
+      bgClass: 'from-[#F5F1E8]/92 to-[#F4DCC7]/40 dark:from-[#1C2821]/88 dark:to-[#272018]/82',
+      tint: 'radial-gradient(300px circle at var(--gx,50%) var(--gy,40%), rgba(244,220,199,0.52), transparent 72%)',
       icon: <Pill className="h-5 w-5" />,
     },
     {
@@ -260,7 +287,9 @@ export const LandingPage: React.FC = () => {
         'Your medical history, ready when your doctor needs it. Find specific reports, prepare customised medical summaries and securely share them through WhatsApp, email or your device sharing options. No MedLedger account is required for the receiving doctor.',
       route: '/patient/smart-share',
       span: 'md:col-span-2',
-      accentClass: 'text-ivory bg-moss-700 dark:text-moss-900 dark:bg-peach-100',
+      accentClass: 'text-ivory bg-gradient-to-br from-moss-700 to-[#8C401B]',
+      bgClass: 'from-[#E4EEE3]/92 via-[#F5F1E8]/85 to-[#FCF3EA]/80 dark:from-[#1C3226]/90 dark:via-[#17271E]/85 dark:to-[#2C2018]/82',
+      tint: 'radial-gradient(400px circle at var(--gx,50%) var(--gy,40%), rgba(244,220,199,0.55), rgba(86,117,98,0.2) 52%, transparent 74%)',
       icon: <Share2 className="h-5 w-5" />,
     },
     {
@@ -271,6 +300,8 @@ export const LandingPage: React.FC = () => {
       route: '/patient/passport',
       span: 'md:col-span-1',
       accentClass: 'text-[#8C401B] bg-peach-100/85 dark:text-peach-100 dark:bg-[#3A271B]',
+      bgClass: 'from-[#FCF3EA]/88 to-[#DCE8DC]/52 dark:from-[#2B2018]/88 dark:to-[#182920]/84',
+      tint: 'radial-gradient(300px circle at var(--gx,50%) var(--gy,40%), rgba(244,220,199,0.55), transparent 72%)',
       icon: <QrCode className="h-5 w-5" />,
     },
   ];
@@ -280,10 +311,10 @@ export const LandingPage: React.FC = () => {
 
   return (
     <div className="ml-living-shell relative flex min-h-screen flex-col overflow-x-clip">
-      {/* Phase 1 — Cinematic ECG Warm-Ivory Intro Loader (once per fresh session) */}
+      {/* Phase 2 — Refined 7–8s ECG Intro Loader with Percentage (once per fresh session) */}
       <MedLedgerIntroLoader sceneReady={sceneReady} onComplete={handleIntroComplete} />
 
-      {/* Continuous Single-Canvas Real-Time 3D WebGL Environment */}
+      {/* Preserved Continuous Single-Canvas Real-Time 3D WebGL DNA Environment */}
       <SceneErrorBoundary onFallback={handleSceneReady}>
         <Suspense fallback={null}>
           <LivingMedicalScene
@@ -297,22 +328,25 @@ export const LandingPage: React.FC = () => {
       <div className="relative z-10 flex min-h-screen flex-col">
         <LandingNavbar />
 
+        {/* Phase 7 — Continuous Alternating Left/Right Curved Scroll Timeline Thread */}
+        <ScrollTimelineThread />
+
         {/* ============================================================
-            PHASE 2 — HERO: Open Editorial Left + 3D Living DNA Right
+            PHASE 5 — HERO: Preserved 3D DNA + Typewriter Headline + Magnetic CTA
+            (NO redundant Patient Login / Doctor Login buttons inside hero!)
             ============================================================ */}
         <section
           id="hero-top"
           className="relative flex min-h-[calc(100svh-5rem)] items-center px-4 pb-16 pt-10 sm:px-6 lg:px-10 lg:pb-24 lg:pt-12"
         >
           <div className="mx-auto grid w-full max-w-7xl items-center gap-12 lg:grid-cols-12">
-            {/* Left Side — Clean Open Typography (NO rectangular box around text) */}
             <div className="space-y-6 lg:col-span-6">
               <div className="inline-flex items-center gap-2.5 text-[11px] font-bold uppercase tracking-[0.22em] text-moss-700/85 dark:text-peach-100/90">
                 <span className="h-[1px] w-7 bg-moss-700/50 dark:bg-peach-100/60" />
                 <span>Intelligent Healthcare · Patient First</span>
               </div>
 
-              <h1 className="font-display text-4xl font-extrabold leading-[1.06] tracking-[-0.03em] text-moss-900 sm:text-5xl lg:text-[3.75rem] dark:text-ivory">
+              <h1 className="font-display text-4xl font-extrabold leading-[1.08] tracking-[-0.03em] text-moss-900 sm:text-5xl lg:text-[3.65rem] dark:text-ivory">
                 {isBengali ? (
                   t('brand.headline')
                 ) : (
@@ -320,7 +354,7 @@ export const LandingPage: React.FC = () => {
                     Your Medical History.
                     <br />
                     <span className="text-moss-600 dark:text-peach-100">
-                      Wherever Your Care Takes You.
+                      <TypewriterText phrases={HERO_TYPEWRITER_PHRASES} />
                     </span>
                   </>
                 )}
@@ -332,73 +366,64 @@ export const LandingPage: React.FC = () => {
                   : 'One intelligent medical memory connecting your health records, hospitals and healthcare journey — securely in one place.'}
               </p>
 
-              {/* Primary & Secondary CTAs */}
+              {/* Magnetic Jelly Get Started CTA + Explore MedLedger */}
               <div className="flex flex-wrap items-center gap-3.5 pt-2">
-                <Link
+                <MagneticLink
                   to="/get-started"
                   className="ml-btn-moss rounded-full px-7 py-3.5 text-sm font-bold tracking-wide"
                 >
                   <span>{t('landing.ctaPrimary')}</span>
                   <ArrowRight className="h-4 w-4" />
-                </Link>
+                </MagneticLink>
                 <a
                   href="#how-it-works"
-                  className="ml-btn-cream rounded-full px-7 py-3.5 text-sm font-semibold"
+                  className="ml-nav-chip inline-flex items-center gap-2 rounded-full px-7 py-3.5 text-sm font-semibold text-moss-800 dark:text-ivory"
                 >
                   <span>Explore MedLedger</span>
                 </a>
               </div>
 
-              {/* Subtle direct login links */}
-              <div className="flex flex-wrap items-center gap-5 pt-2 text-xs font-semibold text-moss-700/85 dark:text-sage-200/85">
-                <Link
-                  to="/login/patient"
-                  className="transition hover:text-moss-900 hover:underline dark:hover:text-peach-100"
-                >
-                  {t('nav.patientLogin')} →
-                </Link>
-                <Link
-                  to="/login/doctor"
-                  className="transition hover:text-moss-900 hover:underline dark:hover:text-peach-100"
-                >
-                  {t('nav.doctorLogin')} →
-                </Link>
-              </div>
-
-              <div className="pt-5 text-xs font-medium tracking-[0.06em] text-moss-700/70 dark:text-sage-300/75">
+              <div className="pt-4 text-xs font-medium tracking-[0.06em] text-moss-700/70 dark:text-sage-300/75">
                 {t('brand.tagline')}
               </div>
             </div>
 
-            {/* Right Side — Open Spatial Window for the Live 3D DNA Double Helix */}
             <div className="relative flex min-h-[260px] flex-col items-center justify-end lg:col-span-6 lg:min-h-[540px]">
               <div
                 role="img"
                 aria-label="MedLedger connected medical memory ecosystem"
                 className="relative h-full w-full flex-1"
               />
-              {/* Delicate minimal captions only — zero heavy card */}
               <div className="pointer-events-none flex w-full max-w-md items-center justify-between border-t border-moss-700/12 pt-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-moss-700/65 dark:border-sage-200/15 dark:text-sage-200/65">
                 <span className="inline-flex items-center gap-1.5">
                   <span className="h-1.5 w-1.5 rounded-full bg-moss-600 dark:bg-peach-100" />
                   The Living Medical Memory
                 </span>
                 <span className="inline-flex items-center gap-1">
-                  Scroll to disassemble <ArrowDown className="h-3 w-3" />
+                  Scroll to explore <ArrowDown className="h-3 w-3" />
                 </span>
               </div>
             </div>
           </div>
         </section>
 
+        {/* PHASE 6 — STACKED-TO-SPREAD 3D GLASS STATISTICS DECK */}
+        <StatsDeckSection />
+
         {/* ============================================================
-            SECTION 1 — ABOUT: Connected Hospital Memory Constellation
+            SECTION 01 — ABOUT MEDLEDGER (Text Left, Constellation Visual Right)
             ============================================================ */}
         <section
           id="about"
-          className="relative border-t border-moss-700/10 py-24 lg:py-32 dark:border-sage-200/10"
+          className="relative overflow-hidden border-t border-moss-700/10 py-24 lg:py-32 dark:border-sage-200/10"
         >
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-4 left-6 select-none font-display text-[8rem] font-extrabold leading-none text-moss-700/[0.06] sm:text-[11rem] dark:text-sage-200/[0.05]"
+          >
+            01
+          </span>
+          <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
             <ScrollReveal>
               <div className="grid items-center gap-12 lg:grid-cols-12">
                 <div className="space-y-5 lg:col-span-5">
@@ -426,17 +451,17 @@ export const LandingPage: React.FC = () => {
                   </div>
                 </div>
 
-                {/* Right negative space letting 3D Connected Hospital Network shine */}
-                <div className="grid gap-3 sm:grid-cols-2 lg:col-span-6 lg:col-start-7">
+                <div className="grid gap-3.5 sm:grid-cols-2 lg:col-span-6 lg:col-start-7">
                   {[
                     { k: 'Local Clinic', v: 'Rural visit & handwritten notes' },
                     { k: 'Diagnostic Lab', v: 'CBC, imaging & lab PDFs' },
                     { k: 'Pharmacy Trail', v: 'Active & stopped medications' },
                     { k: 'Referral Hospital', v: 'Consent-gated <30s briefing' },
                   ].map((node, i) => (
-                    <div
+                    <TiltGlassCard
                       key={node.k}
-                      className="ml-editorial-glass rounded-2xl p-5 transition duration-300 hover:-translate-y-1"
+                      maxTilt={6}
+                      className="ml-editorial-glass rounded-2xl p-5"
                     >
                       <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-moss-600/80 dark:text-peach-100/80">
                         Node 0{i + 1}
@@ -445,7 +470,7 @@ export const LandingPage: React.FC = () => {
                         {node.k}
                       </div>
                       <p className="mt-1 text-xs text-moss-800/75 dark:text-sage-200/80">{node.v}</p>
-                    </div>
+                    </TiltGlassCard>
                   ))}
                 </div>
               </div>
@@ -454,87 +479,95 @@ export const LandingPage: React.FC = () => {
         </section>
 
         {/* ============================================================
-            SECTION 2 — HOW IT WORKS: 01 COLLECT -> 02 ORGANISE -> 03 UNDERSTAND -> 04 SHARE
+            SECTION 02 — HOW IT WORKS (Alternating: Pipeline Left, Narrative Right)
             ============================================================ */}
         <section
           id="how-it-works"
-          className="relative border-t border-moss-700/10 py-24 lg:py-32 dark:border-sage-200/10"
+          className="relative overflow-hidden border-t border-moss-700/10 py-24 lg:py-32 dark:border-sage-200/10"
         >
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-4 right-8 select-none font-display text-[8rem] font-extrabold leading-none text-moss-700/[0.06] sm:text-[11rem] dark:text-sage-200/[0.05]"
+          >
+            02
+          </span>
+          <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
             <ScrollReveal>
-              <div className="max-w-2xl">
-                <div className="text-[11px] font-bold uppercase tracking-[0.22em] text-moss-600 dark:text-peach-100">
-                  02 · How It Works
-                </div>
-                <h2 className="mt-3 font-display text-3xl font-extrabold tracking-[-0.025em] text-moss-900 sm:text-4xl dark:text-ivory">
-                  One continuous flow from fragmented paper to living memory.
-                </h2>
-              </div>
-
-              {/* 4-Stage Editorial Ribbon (separated by hairlines, no repetitive boxes) */}
-              <div className="mt-12 grid gap-8 border-t border-moss-700/12 pt-10 sm:grid-cols-2 lg:grid-cols-4 dark:border-sage-200/15">
-                {fourStages.map((s) => (
-                  <div key={s.num} className="space-y-3">
-                    <div className="font-display text-xs font-extrabold tracking-[0.22em] text-moss-600 dark:text-peach-100">
-                      {s.num} — {s.label}
-                    </div>
-                    <h3 className="font-display text-lg font-bold text-moss-900 dark:text-ivory">
-                      {s.title}
-                    </h3>
-                    <p className="text-xs leading-relaxed text-moss-800/75 dark:text-sage-200/80">
-                      {s.desc}
-                    </p>
-                  </div>
-                ))}
-              </div>
-
-              {/* Interactive 6-Step Deep Pipeline Strip */}
-              <div className="ml-editorial-glass mt-16 rounded-3xl p-6 sm:p-8">
-                <div className="flex flex-wrap items-end justify-between gap-4 border-b border-moss-700/10 pb-5 dark:border-sage-200/12">
-                  <div>
+              <div className="grid items-start gap-12 lg:grid-cols-12">
+                {/* Left: Interactive 6-Step Deep Pipeline Card */}
+                <div className="ml-editorial-glass rounded-3xl p-6 sm:p-8 lg:col-span-6">
+                  <div className="border-b border-moss-700/10 pb-5 dark:border-sage-200/12">
                     <div className="text-[11px] font-bold uppercase tracking-[0.2em] text-moss-600 dark:text-peach-100">
                       Step {activeStep.num} — {activeStep.badge}
                     </div>
                     <div className="mt-1 font-display text-xl font-bold text-moss-900 dark:text-ivory">
                       {activeStep.title}
                     </div>
+                    <p className="mt-2 text-xs leading-relaxed text-moss-800/80 dark:text-sage-200/85">
+                      {activeStep.detail}
+                    </p>
                   </div>
-                  <p className="max-w-md text-xs leading-relaxed text-moss-800/80 dark:text-sage-200/85">
-                    {activeStep.detail}
-                  </p>
-                </div>
 
-                <div className="mt-5 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-                  {workflowSteps.map((step, idx) => {
-                    const isActive = idx === activeStepIndex;
-                    return (
-                      <button
-                        key={step.num}
-                        type="button"
-                        onClick={() => setActiveStepIndex(idx)}
-                        onMouseEnter={() => setActiveStepIndex(idx)}
-                        className={`flex items-start gap-3 rounded-2xl px-4 py-3.5 text-left transition ${
-                          isActive
-                            ? 'bg-moss-700 text-ivory shadow-sm dark:bg-peach-100 dark:text-moss-900'
-                            : 'hover:bg-sage-100/70 dark:hover:bg-moss-800/60'
-                        }`}
-                      >
-                        <span
-                          className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${
-                            isActive ? 'bg-white/15 dark:bg-moss-900/10' : 'bg-sage-200/70 dark:bg-moss-800'
+                  <div className="mt-5 grid gap-2 sm:grid-cols-2">
+                    {workflowSteps.map((step, idx) => {
+                      const isActive = idx === activeStepIndex;
+                      return (
+                        <button
+                          key={step.num}
+                          type="button"
+                          onClick={() => setActiveStepIndex(idx)}
+                          onMouseEnter={() => setActiveStepIndex(idx)}
+                          className={`flex items-start gap-2.5 rounded-2xl px-3.5 py-3 text-left transition ${
+                            isActive
+                              ? 'bg-moss-700 text-ivory shadow-sm dark:bg-peach-100 dark:text-moss-900'
+                              : 'hover:bg-sage-100/70 dark:hover:bg-moss-800/60'
                           }`}
                         >
-                          {step.icon}
-                        </span>
-                        <div>
-                          <div className="text-[10px] font-bold uppercase tracking-wider opacity-75">
-                            Step {step.num}
+                          <span
+                            className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-xl ${
+                              isActive ? 'bg-white/15 dark:bg-moss-900/10' : 'bg-sage-200/70 dark:bg-moss-800'
+                            }`}
+                          >
+                            {step.icon}
+                          </span>
+                          <div>
+                            <div className="text-[9px] font-bold uppercase tracking-wider opacity-75">
+                              Step {step.num}
+                            </div>
+                            <div className="text-xs font-bold leading-snug">{step.title}</div>
                           </div>
-                          <div className="text-xs font-bold leading-snug">{step.title}</div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Right: 4-Stage Editorial Ribbon */}
+                <div className="space-y-8 lg:col-span-6 lg:pl-4">
+                  <div>
+                    <div className="text-[11px] font-bold uppercase tracking-[0.22em] text-moss-600 dark:text-peach-100">
+                      02 · How It Works
+                    </div>
+                    <h2 className="mt-3 font-display text-3xl font-extrabold tracking-[-0.025em] text-moss-900 sm:text-4xl dark:text-ivory">
+                      One continuous flow from fragmented paper to living memory.
+                    </h2>
+                  </div>
+
+                  <div className="grid gap-6 border-t border-moss-700/12 pt-8 sm:grid-cols-2 dark:border-sage-200/15">
+                    {fourStages.map((s) => (
+                      <div key={s.num} className="space-y-2">
+                        <div className="font-display text-xs font-extrabold tracking-[0.22em] text-moss-600 dark:text-peach-100">
+                          {s.num} — {s.label}
                         </div>
-                      </button>
-                    );
-                  })}
+                        <h3 className="font-display text-base font-bold text-moss-900 dark:text-ivory">
+                          {s.title}
+                        </h3>
+                        <p className="text-xs leading-relaxed text-moss-800/75 dark:text-sage-200/80">
+                          {s.desc}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
             </ScrollReveal>
@@ -542,15 +575,67 @@ export const LandingPage: React.FC = () => {
         </section>
 
         {/* ============================================================
-            SECTION 3 — FEATURES & BENEFITS (Selective Glass Bento)
+            SECTION 03 — CORE FEATURES & BENEFITS (3D Tilt Glass Bento)
             ============================================================ */}
         <section
           id="benefits"
-          className="relative border-t border-moss-700/10 py-24 lg:py-32 dark:border-sage-200/10"
+          className="relative overflow-hidden border-t border-moss-700/10 py-24 lg:py-32 dark:border-sage-200/10"
         >
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-4 left-6 select-none font-display text-[8rem] font-extrabold leading-none text-moss-700/[0.06] sm:text-[11rem] dark:text-sage-200/[0.05]"
+          >
+            03
+          </span>
+          <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
             <ScrollReveal>
-              <div className="grid gap-12 border-b border-moss-700/12 pb-16 lg:grid-cols-2 dark:border-sage-200/12">
+              <div id="features-gallery" className="pb-16">
+                <div className="flex flex-wrap items-end justify-between gap-4">
+                  <div>
+                    <div className="text-[11px] font-bold uppercase tracking-[0.22em] text-moss-600 dark:text-peach-100">
+                      03 · Core Features
+                    </div>
+                    <h2 className="mt-2 font-display text-3xl font-extrabold text-moss-900 sm:text-4xl dark:text-ivory">
+                      Explore Core MedLedger Capabilities
+                    </h2>
+                  </div>
+                  <p className="max-w-xs text-xs text-moss-700/75 dark:text-sage-200/75">
+                    Tilt, hover, and select any module to preview details and open its workspace.
+                  </p>
+                </div>
+
+                <div className="mt-10 grid gap-4 md:grid-cols-3">
+                  {galleryFeatures.map((feat) => (
+                    <TiltGlassCard
+                      key={feat.id}
+                      as="button"
+                      maxTilt={7}
+                      hoverScale={1.024}
+                      tintGradient={feat.tint}
+                      onClick={() => setSelectedFeature(feat)}
+                      className={`group flex flex-col justify-between rounded-3xl border border-moss-700/14 bg-gradient-to-br ${feat.bgClass} p-6 text-left backdrop-blur-xl dark:border-sage-200/15 ${feat.span}`}
+                    >
+                      <div className={`flex h-11 w-11 items-center justify-center rounded-2xl shadow-sm transition-transform group-hover:scale-110 ${feat.accentClass}`}>
+                        {feat.icon}
+                      </div>
+                      <div className="mt-8">
+                        <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-moss-600/85 dark:text-peach-100/85">
+                          {feat.subtitle}
+                        </div>
+                        <h3 className="mt-1 font-display text-lg font-bold text-moss-900 dark:text-ivory">
+                          {feat.title}
+                        </h3>
+                        <p className="mt-1.5 text-xs leading-relaxed text-moss-800/75 dark:text-sage-200/80">
+                          {feat.description}
+                        </p>
+                      </div>
+                    </TiltGlassCard>
+                  ))}
+                </div>
+              </div>
+
+              {/* Concise Patient & Doctor Value Comparison */}
+              <div className="grid gap-10 border-t border-moss-700/12 pt-14 lg:grid-cols-2 dark:border-sage-200/12">
                 <div className="space-y-4">
                   <div className="text-[11px] font-bold uppercase tracking-[0.22em] text-moss-600 dark:text-peach-100">
                     For Patients
@@ -558,9 +643,7 @@ export const LandingPage: React.FC = () => {
                   <h2 className="font-display text-2xl font-extrabold text-moss-900 sm:text-3xl dark:text-ivory">
                     {t('benefits.patientHeading')}
                   </h2>
-                  <p className="text-sm text-moss-800/75 dark:text-sage-200/85">
-                    {t('benefits.patientSub')}
-                  </p>
+                  <p className="text-sm text-moss-800/75 dark:text-sage-200/85">{t('benefits.patientSub')}</p>
                   <ul className="space-y-2.5 pt-2 text-sm text-moss-800/90 dark:text-sage-100">
                     {[
                       'Portable medical history across hospitals & clinics',
@@ -583,15 +666,13 @@ export const LandingPage: React.FC = () => {
                   <h2 className="font-display text-2xl font-extrabold text-moss-900 sm:text-3xl dark:text-ivory">
                     {t('benefits.doctorHeading')}
                   </h2>
-                  <p className="text-sm text-moss-800/75 dark:text-sage-200/85">
-                    {t('benefits.doctorSub')}
-                  </p>
+                  <p className="text-sm text-moss-800/75 dark:text-sage-200/85">{t('benefits.doctorSub')}</p>
                   <ul className="space-y-2.5 pt-2 text-sm text-moss-800/90 dark:text-sage-100">
                     {[
                       'Reason-specific history before starting short OPD consultations',
                       'Prior medication changes, side effects & recorded outcomes',
                       'Recent duplicate investigation flags to reduce wasted tests',
-                      'Concise <30-second consultation briefing after explicit consent',
+                      'Concise target <30-second consultation briefing after explicit consent',
                     ].map((item) => (
                       <li key={item} className="flex items-start gap-2.5">
                         <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#9A5B30] dark:text-peach-100" />
@@ -601,109 +682,80 @@ export const LandingPage: React.FC = () => {
                   </ul>
                 </div>
               </div>
-
-              <div id="features-gallery" className="pt-16">
-                <div className="flex flex-wrap items-end justify-between gap-4">
-                  <div>
-                    <div className="text-[11px] font-bold uppercase tracking-[0.22em] text-moss-600 dark:text-peach-100">
-                      Platform Modules
-                    </div>
-                    <h2 className="mt-2 font-display text-2xl font-extrabold text-moss-900 sm:text-3xl dark:text-ivory">
-                      Explore Core MedLedger Capabilities
-                    </h2>
-                  </div>
-                  <p className="max-w-xs text-xs text-moss-700/75 dark:text-sage-200/75">
-                    Select any module to preview details and open its workspace.
-                  </p>
-                </div>
-
-                <div className="mt-9 grid gap-4 md:grid-cols-3">
-                  {galleryFeatures.map((feat) => (
-                    <button
-                      key={feat.id}
-                      type="button"
-                      onClick={() => setSelectedFeature(feat)}
-                      className={`ml-editorial-glass group flex flex-col justify-between rounded-3xl p-6 text-left transition duration-300 hover:-translate-y-1 hover:border-moss-700/30 ${feat.span}`}
-                    >
-                      <div className={`flex h-10 w-10 items-center justify-center rounded-xl transition-transform group-hover:scale-105 ${feat.accentClass}`}>
-                        {feat.icon}
-                      </div>
-                      <div className="mt-7">
-                        <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-moss-600/80 dark:text-peach-100/80">
-                          {feat.subtitle}
-                        </div>
-                        <h3 className="mt-1 font-display text-lg font-bold text-moss-900 dark:text-ivory">
-                          {feat.title}
-                        </h3>
-                        <p className="mt-1.5 text-xs leading-relaxed text-moss-800/75 dark:text-sage-200/80">
-                          {feat.description}
-                        </p>
-                      </div>
-                    </button>
-                  ))}
-                </div>
-              </div>
             </ScrollReveal>
           </div>
         </section>
 
         {/* ============================================================
-            SECTION 4 — NEXA AI SHOWCASE: 3D Spherical Orb Left, Editorial Copy Right
+            SECTION 04 — NEXA AI SHOWCASE (Fixed Layering: Clear Orb Left, Glass Copy Right)
             ============================================================ */}
         <section
           id="nexa-showcase"
-          className="relative flex min-h-[78svh] items-center border-t border-moss-700/10 py-24 lg:py-32 dark:border-sage-200/10"
+          className="relative flex min-h-[82svh] items-center overflow-hidden border-t border-moss-700/10 py-24 lg:py-32 dark:border-sage-200/10"
         >
-          <div className="mx-auto grid w-full max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:px-10">
-            {/* Left empty breathing stage for the 3D GLSL Nexa Spherical Orb */}
-            <div className="min-h-[240px] lg:col-span-6 lg:min-h-[420px]" aria-hidden="true" />
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-4 right-8 select-none font-display text-[8rem] font-extrabold leading-none text-moss-700/[0.06] sm:text-[11rem] dark:text-sage-200/[0.05]"
+          >
+            04
+          </span>
+          <div className="relative z-20 mx-auto grid w-full max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:px-10">
+            {/* Dedicated breathing window for 3D GLSL Nexa orb — zero overlap with text */}
+            <div className="min-h-[260px] lg:col-span-6 lg:min-h-[430px]" aria-hidden="true" />
 
-            <ScrollReveal className="space-y-6 lg:col-span-6">
-              <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.22em] text-moss-600 dark:text-peach-100">
-                <Sparkles className="h-3.5 w-3.5" />
-                <span>04 · Nexa AI Showcase</span>
-              </div>
-              <h2 className="font-display text-3xl font-extrabold leading-tight tracking-[-0.025em] text-moss-900 sm:text-4xl dark:text-ivory">
-                Calm, bilingual intelligence over your own medical history.
-              </h2>
-              <p className="max-w-lg text-sm leading-relaxed text-moss-800/80 sm:text-base dark:text-sage-200/85">
-                Nexa pairs instant record retrieval with grounded general medical education and natural English &amp; Bengali neural voice — without acting as an independent doctor or guessing missing clinical facts.
-              </p>
-
-              {/* Controlled Public Visual Preview Controls (no patient data exposed) */}
-              <div className="space-y-3 pt-2">
-                <div className="flex flex-wrap gap-2">
-                  {(['Idle', 'Listening', 'Thinking', 'Speaking'] as const).map((st) => (
-                    <button
-                      key={st}
-                      type="button"
-                      onClick={() => setNexaPreviewState(st)}
-                      className={`rounded-full px-4 py-1.5 text-xs font-semibold transition ${
-                        nexaPreviewState === st
-                          ? 'bg-moss-700 text-ivory dark:bg-peach-100 dark:text-moss-900'
-                          : 'border border-moss-700/20 bg-white/55 text-moss-800 hover:bg-sage-100 dark:border-sage-200/20 dark:bg-moss-800/50 dark:text-sage-200'
-                      }`}
-                    >
-                      {st}
-                    </button>
-                  ))}
+            <ScrollReveal className="lg:col-span-6">
+              <div className="ml-editorial-glass space-y-6 rounded-[2rem] p-7 sm:p-9">
+                <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.22em] text-moss-600 dark:text-peach-100">
+                  <Sparkles className="h-3.5 w-3.5" />
+                  <span>04 · Nexa AI Showcase</span>
                 </div>
-                <p className="text-[11px] font-medium text-moss-700/70 dark:text-sage-300/75">
-                  Preview state: <strong className="text-moss-900 dark:text-peach-100">{nexaPreviewState}</strong> · Illustrative public demonstration — no private patient records loaded.
+                <h2 className="font-display text-3xl font-extrabold leading-tight tracking-[-0.025em] text-moss-900 sm:text-4xl dark:text-ivory">
+                  Calm, bilingual intelligence over your own medical history.
+                </h2>
+                <p className="max-w-lg text-sm leading-relaxed text-moss-800/85 sm:text-base dark:text-sage-200/90">
+                  Nexa pairs instant record retrieval with grounded general medical education and natural English &amp; Bengali neural voice — without acting as an independent doctor or guessing missing clinical facts.
                 </p>
+
+                <div className="space-y-3 pt-1">
+                  <div className="flex flex-wrap gap-2">
+                    {(['Idle', 'Listening', 'Thinking', 'Speaking'] as const).map((st) => (
+                      <button
+                        key={st}
+                        type="button"
+                        onClick={() => setNexaPreviewState(st)}
+                        className={`ml-nav-chip rounded-full px-4 py-1.5 text-xs font-semibold ${
+                          nexaPreviewState === st
+                            ? '!border-moss-700 !bg-moss-700 !bg-none !text-ivory dark:!bg-peach-100 dark:!text-moss-900'
+                            : 'text-moss-800 dark:text-sage-200'
+                        }`}
+                      >
+                        {st}
+                      </button>
+                    ))}
+                  </div>
+                  <p className="text-[11px] font-medium text-moss-700/75 dark:text-sage-300/80">
+                    Preview state: <strong className="text-moss-900 dark:text-peach-100">{nexaPreviewState}</strong> · Illustrative public demonstration — no private patient records loaded.
+                  </p>
+                </div>
               </div>
             </ScrollReveal>
           </div>
         </section>
 
         {/* ============================================================
-            SECTION 5 — MEDICAL JOURNEY: Spatial Chronological Timeline
+            SECTION 05 — MEDICAL JOURNEY (Alternating 3D Spatial Timeline Cards)
             ============================================================ */}
         <section
           id="medical-journey"
-          className="relative border-t border-moss-700/10 py-24 lg:py-32 dark:border-sage-200/10"
+          className="relative overflow-hidden border-t border-moss-700/10 py-24 lg:py-32 dark:border-sage-200/10"
         >
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-4 left-6 select-none font-display text-[8rem] font-extrabold leading-none text-moss-700/[0.06] sm:text-[11rem] dark:text-sage-200/[0.05]"
+          >
+            05
+          </span>
+          <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-10">
             <ScrollReveal>
               <div className="flex flex-wrap items-end justify-between gap-4">
                 <div className="max-w-xl">
@@ -721,9 +773,12 @@ export const LandingPage: React.FC = () => {
 
               <div className="mt-14 grid gap-6 md:grid-cols-4">
                 {journeyEvents.map((ev, idx) => (
-                  <div
+                  <TiltGlassCard
                     key={ev.title}
-                    className="ml-editorial-glass flex flex-col justify-between rounded-3xl p-5 transition duration-300 hover:-translate-y-1"
+                    maxTilt={6}
+                    className={`ml-editorial-glass flex flex-col justify-between rounded-3xl p-5 ${
+                      idx % 2 === 1 ? 'md:translate-y-6' : ''
+                    }`}
                   >
                     <div>
                       <div className="flex items-center justify-between text-[11px] font-bold text-moss-600 dark:text-peach-100">
@@ -740,10 +795,10 @@ export const LandingPage: React.FC = () => {
                         {ev.detail}
                       </p>
                     </div>
-                    <div className="mt-4 pt-3 text-[10px] font-bold uppercase tracking-[0.2em] text-moss-600/75 border-t border-moss-700/10 dark:border-sage-200/12 dark:text-peach-100/80">
+                    <div className="mt-4 border-t border-moss-700/10 pt-3 text-[10px] font-bold uppercase tracking-[0.2em] text-moss-600/75 dark:border-sage-200/12 dark:text-peach-100/80">
                       {ev.tag}
                     </div>
-                  </div>
+                  </TiltGlassCard>
                 ))}
               </div>
             </ScrollReveal>
@@ -751,14 +806,19 @@ export const LandingPage: React.FC = () => {
         </section>
 
         {/* ============================================================
-            SECTION 6 — PRIVACY & SECURITY: 3D Protective Lattice Shield
+            SECTION 06 — PRIVACY & SECURITY (3D Lattice Shield Left, Controls Right)
             ============================================================ */}
         <section
           id="security"
-          className="relative flex min-h-[76svh] items-center border-t border-moss-700/10 py-24 lg:py-32 dark:border-sage-200/10"
+          className="relative flex min-h-[76svh] items-center overflow-hidden border-t border-moss-700/10 py-24 lg:py-32 dark:border-sage-200/10"
         >
-          <div className="mx-auto grid w-full max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:px-10">
-            {/* Open left window for 3D Protective Icosahedral Shield */}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-4 right-8 select-none font-display text-[8rem] font-extrabold leading-none text-moss-700/[0.06] sm:text-[11rem] dark:text-sage-200/[0.05]"
+          >
+            06
+          </span>
+          <div className="relative z-10 mx-auto grid w-full max-w-7xl items-center gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:px-10">
             <div className="min-h-[220px] lg:col-span-5 lg:min-h-[380px]" aria-hidden="true" />
 
             <ScrollReveal className="space-y-6 lg:col-span-7">
@@ -770,7 +830,7 @@ export const LandingPage: React.FC = () => {
                 Protected by consent, role isolation &amp; transparent audit logs.
               </h2>
               <p className="max-w-xl text-sm leading-relaxed text-moss-800/80 sm:text-base dark:text-sage-200/85">
-                Every clinical read checks active patient consent server-side. MedLedger makes no unsupported regulatory certification claims — instead it enforces verifiable architectural controls.
+                Every clinical read checks active patient consent server-side. MedLedger avoids unsupported certification or absolute-protection claims — instead it enforces verifiable architectural controls.
               </p>
 
               <div className="grid gap-5 border-t border-moss-700/12 pt-7 sm:grid-cols-2 dark:border-sage-200/15">
@@ -796,13 +856,105 @@ export const LandingPage: React.FC = () => {
         </section>
 
         {/* ============================================================
-            SECTION 7 — FINAL CTA: Calm Minimal Composition
+            SECTION 07 — PATIENT & DOCTOR LOGIN / EXPERIENCE CARDS
+            (Placed right AFTER Security & Privacy!)
+            ============================================================ */}
+        <section
+          id="experience-cards"
+          className="relative overflow-hidden border-t border-moss-700/10 py-24 lg:py-28 dark:border-sage-200/10"
+        >
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-4 left-6 select-none font-display text-[8rem] font-extrabold leading-none text-moss-700/[0.06] sm:text-[11rem] dark:text-sage-200/[0.05]"
+          >
+            07
+          </span>
+          <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6 lg:px-10">
+            <ScrollReveal>
+              <div className="mx-auto max-w-2xl text-center">
+                <div className="text-[11px] font-bold uppercase tracking-[0.22em] text-moss-600 dark:text-peach-100">
+                  07 · Patient &amp; Doctor Experience
+                </div>
+                <h2 className="mt-2 font-display text-3xl font-extrabold tracking-[-0.025em] text-moss-900 sm:text-4xl dark:text-ivory">
+                  Choose your secure MedLedger portal.
+                </h2>
+              </div>
+
+              <div className="mt-12 grid gap-7 md:grid-cols-2">
+                {/* Patient Card */}
+                <TiltGlassCard
+                  maxTilt={6}
+                  tintGradient="radial-gradient(420px circle at var(--gx,50%) var(--gy,40%), rgba(220,232,220,0.6), rgba(52,75,61,0.12) 52%, transparent 74%)"
+                  className="flex flex-col justify-between rounded-[2rem] border border-moss-700/18 bg-gradient-to-br from-[#F5F1E8]/94 via-[#E6EFE5]/88 to-white/90 p-8 backdrop-blur-xl dark:border-sage-200/16 dark:from-[#17291F]/92 dark:via-[#1C3327]/88 dark:to-[#111D17]/90"
+                >
+                  <div>
+                    <div className="flex h-13 w-13 items-center justify-center rounded-2xl bg-moss-700 p-3.5 text-peach-100 shadow-sm w-fit">
+                      <Hospital className="h-6 w-6" />
+                    </div>
+                    <div className="mt-5 text-[11px] font-bold uppercase tracking-[0.2em] text-moss-600 dark:text-peach-100">
+                      Patient Experience
+                    </div>
+                    <h3 className="mt-1 font-display text-2xl font-extrabold text-moss-900 dark:text-ivory">
+                      Own your medical memory.
+                    </h3>
+                    <p className="mt-2 text-xs leading-relaxed text-moss-800/80 dark:text-sage-200/85">
+                      Organise visits, reports, and prescriptions, ask Nexa AI in English or Bengali, track your medical journey, and share records selectively via consent or Smart Share PDF.
+                    </p>
+                  </div>
+                  <div className="mt-7 flex flex-wrap gap-3">
+                    <MagneticLink to="/login/patient" className="ml-btn-moss rounded-xl px-5 py-2.5 text-xs font-bold">
+                      <span>{t('nav.patientLogin')}</span>
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </MagneticLink>
+                    <Link to="/register/patient" className="ml-btn-cream rounded-xl px-5 py-2.5 text-xs font-semibold">
+                      Create Account
+                    </Link>
+                  </div>
+                </TiltGlassCard>
+
+                {/* Doctor Card */}
+                <TiltGlassCard
+                  maxTilt={6}
+                  tintGradient="radial-gradient(420px circle at var(--gx,50%) var(--gy,40%), rgba(244,220,199,0.62), rgba(152,100,74,0.12) 52%, transparent 74%)"
+                  className="flex flex-col justify-between rounded-[2rem] border border-[#E6B88F]/55 bg-gradient-to-br from-[#F5F1E8]/94 via-[#FCF3EA]/90 to-white/90 p-8 backdrop-blur-xl dark:border-peach-200/20 dark:from-[#261D17]/92 dark:via-[#2E2219]/88 dark:to-[#151D19]/90"
+                >
+                  <div>
+                    <div className="flex h-13 w-13 items-center justify-center rounded-2xl bg-[#98644A] p-3.5 text-ivory shadow-sm w-fit">
+                      <Stethoscope className="h-6 w-6" />
+                    </div>
+                    <div className="mt-5 text-[11px] font-bold uppercase tracking-[0.2em] text-[#8E4B23] dark:text-peach-100">
+                      Doctor Experience
+                    </div>
+                    <h3 className="mt-1 font-display text-2xl font-extrabold text-moss-900 dark:text-ivory">
+                      Focused clinical continuity.
+                    </h3>
+                    <p className="mt-2 text-xs leading-relaxed text-moss-800/80 dark:text-sage-200/85">
+                      Access patient-authorised medical information after explicit consent, review structured summaries, spot allergy alerts, and view relevant previous reports in seconds.
+                    </p>
+                  </div>
+                  <div className="mt-7 flex flex-wrap gap-3">
+                    <MagneticLink to="/login/doctor" className="inline-flex items-center gap-2 rounded-xl bg-[#98644A] px-5 py-2.5 text-xs font-bold text-ivory shadow-sm transition hover:bg-[#82533D]">
+                      <span>{t('nav.doctorLogin')}</span>
+                      <ArrowRight className="h-3.5 w-3.5" />
+                    </MagneticLink>
+                    <Link to="/register/doctor" className="ml-btn-cream rounded-xl px-5 py-2.5 text-xs font-semibold">
+                      Join as Doctor
+                    </Link>
+                  </div>
+                </TiltGlassCard>
+              </div>
+            </ScrollReveal>
+          </div>
+        </section>
+
+        {/* ============================================================
+            FINAL CTA — Calm Luminous Memory Composition
             ============================================================ */}
         <section
           id="final-cta"
-          className="relative flex min-h-[60svh] items-center justify-center border-t border-moss-700/10 px-4 py-28 text-center sm:px-6 dark:border-sage-200/10"
+          className="relative flex min-h-[58svh] items-center justify-center border-t border-moss-700/10 px-4 py-28 text-center sm:px-6 dark:border-sage-200/10"
         >
-          <ScrollReveal className="relative mx-auto max-w-2xl space-y-7">
+          <ScrollReveal className="relative z-10 mx-auto max-w-2xl space-y-7">
             <div className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.24em] text-moss-600 dark:text-peach-100">
               <span className="h-1.5 w-1.5 rounded-full bg-moss-600 dark:bg-peach-100" />
               <span>MedLedger</span>
@@ -814,15 +966,15 @@ export const LandingPage: React.FC = () => {
               One patient-controlled medical memory built for clarity across clinics, laboratories, and referral hospitals.
             </p>
             <div className="flex flex-wrap justify-center gap-3 pt-2">
-              <Link to="/get-started" className="ml-btn-moss rounded-full px-8 py-4 text-sm font-bold">
+              <MagneticLink to="/get-started" className="ml-btn-moss rounded-full px-8 py-4 text-sm font-bold">
                 <span>Get Started with MedLedger</span>
                 <ArrowRight className="h-4 w-4" />
-              </Link>
+              </MagneticLink>
             </div>
           </ScrollReveal>
         </section>
 
-        {/* Modal for Interactive Feature Gallery Tiles */}
+        {/* Interactive Feature Gallery Modal */}
         {selectedFeature && (
           <div
             role="dialog"
@@ -867,20 +1019,18 @@ export const LandingPage: React.FC = () => {
                 >
                   {t('common.close')}
                 </button>
-                <Link to={selectedFeature.route} className="ml-btn-moss px-4 py-2 text-xs">
+                <MagneticLink to={selectedFeature.route} className="ml-btn-moss px-4 py-2 text-xs">
                   <span>Open Feature</span>
                   <ArrowRight className="h-4 w-4" />
-                </Link>
+                </MagneticLink>
               </div>
             </div>
           </div>
         )}
 
-        {/* Section 8 — Deep Moss-Green Grounded Footer */}
         <LandingFooter />
       </div>
 
-      {/* Preserved Quick Help floating action on LEFT side (NexaWidget sits on RIGHT in App.tsx) */}
       <FloatingQuickAction />
     </div>
   );

@@ -3,6 +3,7 @@ import { CheckCircle2, ShieldCheck } from 'lucide-react';
 import { LandingNavbar } from '../layout/LandingNavbar';
 import { LandingFooter } from '../layout/LandingFooter';
 import { AuthHealthcareIllustration } from '../illustrations/MedIllustrations';
+import { MedicalFallbackVisual } from '../landing3d/MedicalFallbackVisual';
 
 interface AuthShellProps {
   badgeText?: string;
@@ -63,6 +64,9 @@ export const AuthShell: React.FC<AuthShellProps> = ({
       <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
         <div className="ml-ambient-orange-layer absolute -inset-16" />
         <div className="ml-ambient-sage-layer absolute -inset-12" />
+        <div className="absolute -right-24 top-1/2 h-[640px] w-[640px] -translate-y-1/2 opacity-[0.22] blur-[1px]">
+          <MedicalFallbackVisual />
+        </div>
         <div className="ml-pointer-glow absolute inset-0" />
       </div>
 

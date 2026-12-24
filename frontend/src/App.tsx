@@ -5,6 +5,7 @@ import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { ThemeProvider } from './contexts/ThemeContext';
 import { NexaProvider } from './contexts/NexaContext';
 import { NexaWidget } from './components/nexa/NexaWidget';
+import { GlobalCursorLight } from './components/ui/GlobalCursorLight';
 import { LandingPage } from './pages/public/LandingPage';
 import {
   AboutPage,
@@ -137,6 +138,7 @@ export default function App() {
         <AuthProvider>
           <BrowserRouter>
             <NexaProvider>
+              <GlobalCursorLight />
               <AppRoutes />
               <NexaWidget />
             </NexaProvider>

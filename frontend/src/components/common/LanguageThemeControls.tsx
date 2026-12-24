@@ -28,28 +28,33 @@ export const LanguageThemeControls: React.FC = () => {
   const nextLang = i18n.language === 'bn' ? 'en' : 'bn';
   const nextTheme: ThemeMode = mode === 'system' ? 'light' : mode === 'light' ? 'dark' : 'system';
 
+  const handleThemeClick = (e: React.MouseEvent<HTMLButtonElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    setMode(nextTheme, { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 });
+  };
+
   return (
     <div className="flex items-center gap-2">
       <button
         type="button"
         onClick={() => toggleLanguage(nextLang)}
         aria-label={t('common.language')}
-        className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+        className="ml-nav-chip inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-moss-800 dark:text-ivory"
       >
-        <Globe className="h-3.5 w-3.5 text-[#0D9488]" />
+        <Globe className="h-3.5 w-3.5 text-moss-600 dark:text-peach-100" />
         <span>{i18n.language === 'bn' ? 'বাংলা → EN' : 'EN → বাংলা'}</span>
       </button>
 
       <button
         type="button"
-        onClick={() => setMode(nextTheme)}
+        onClick={handleThemeClick}
         aria-label={t('common.theme')}
         title={`${t('common.theme')}: ${t(`common.${mode}`)}`}
-        className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+        className="ml-nav-chip inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-moss-800 dark:text-ivory"
       >
-        {mode === 'light' && <Sun className="h-3.5 w-3.5 text-amber-500" />}
-        {mode === 'dark' && <Moon className="h-3.5 w-3.5 text-blue-400" />}
-        {mode === 'system' && <Monitor className="h-3.5 w-3.5 text-[#0D9488]" />}
+        {mode === 'light' && <Sun className="h-3.5 w-3.5 text-[#C27848]" />}
+        {mode === 'dark' && <Moon className="h-3.5 w-3.5 text-peach-100" />}
+        {mode === 'system' && <Monitor className="h-3.5 w-3.5 text-moss-600 dark:text-sage-200" />}
         <span className="hidden sm:inline">{t(`common.${mode}`)}</span>
       </button>
     </div>

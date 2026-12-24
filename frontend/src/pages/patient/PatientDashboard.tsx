@@ -29,6 +29,8 @@ import {
 import { AppShell } from '../../components/layout/AppShell';
 import { StatusBadge } from '../../components/common/StatusBadge';
 import { MedLedgerHeartbeatLoader } from '../../components/common/MedLedgerHeartbeatLoader';
+import { TiltGlassCard } from '../../components/ui/TiltGlassCard';
+import { OdometerNumber } from '../../components/ui/OdometerNumber';
 import { apiRequest } from '../../services/api';
 
 export const PatientDashboard: React.FC = () => {
@@ -65,11 +67,11 @@ export const PatientDashboard: React.FC = () => {
   }
 
   const categoryData = [
-    { name: 'Visits', count: data.stats.visits_count || 0, color: '#2563EB' },
-    { name: 'Medicines', count: data.stats.active_medicines_count || 0, color: '#0D9488' },
-    { name: 'Allergies', count: data.stats.allergies_count || 0, color: '#DC2626' },
-    { name: 'Follow-ups', count: data.stats.pending_followups_count || 0, color: '#D97706' },
-    { name: 'Pending Labs', count: data.stats.pending_reports_count || 0, color: '#102A43' },
+    { name: 'Visits', count: data.stats.visits_count || 0, color: '#344B3D' },
+    { name: 'Medicines', count: data.stats.active_medicines_count || 0, color: '#567562' },
+    { name: 'Allergies', count: data.stats.allergies_count || 0, color: '#B45324' },
+    { name: 'Follow-ups', count: data.stats.pending_followups_count || 0, color: '#C88E65' },
+    { name: 'Pending Labs', count: data.stats.pending_reports_count || 0, color: '#7C9A84' },
   ];
   const hasCategoryData = categoryData.some((d) => d.count > 0);
 
@@ -81,7 +83,7 @@ export const PatientDashboard: React.FC = () => {
   const medChartData = Object.entries(medStatusCounts).map(([status, value]) => ({
     name: status.replace(/_/g, ' '),
     value,
-    color: status === 'active' ? '#0D9488' : status === 'patient_reported' ? '#2563EB' : '#D97706',
+    color: status === 'active' ? '#344B3D' : status === 'patient_reported' ? '#567562' : '#C88E65',
   }));
 
   return (
@@ -94,35 +96,35 @@ export const PatientDashboard: React.FC = () => {
           </div>
         )}
 
-        {/* Welcome Banner */}
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#102A43] via-[#173E66] to-[#0D9488] p-6 text-white shadow-elevated sm:p-7">
-          <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-10 h-44 w-44 rounded-full bg-white/10 blur-2xl" />
+        {/* Welcome Banner (Warm Moss / Sage / Peach Identity) */}
+        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#192920] via-[#344B3D] to-[#496E58] p-6 text-ivory shadow-elevated sm:p-7">
+          <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-10 h-44 w-44 rounded-full bg-[#F4DCC7]/20 blur-2xl" />
           <div className="relative flex flex-col justify-between gap-4 md:flex-row md:items-center">
             <div>
-              <div className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold text-[#5EEAD4] backdrop-blur">
+              <div className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold text-peach-100 backdrop-blur">
                 <span>{t('patient.patientCode')}: {data.patient.medledger_patient_code}</span>
               </div>
-              <h1 className="mt-2.5 text-2xl font-extrabold tracking-tight sm:text-3xl">
+              <h1 className="mt-2.5 font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
                 {t('patient.welcome')}, {data.patient.full_name}
               </h1>
-              <p className="mt-1 text-xs text-blue-100">
+              <p className="mt-1 text-xs text-sage-200">
                 {data.patient.district || t('common.notRecorded')} • Blood Group:{' '}
-                <strong className="text-white">{data.patient.blood_group || t('common.notRecorded')}</strong>
+                <strong className="text-ivory">{data.patient.blood_group || t('common.notRecorded')}</strong>
               </p>
             </div>
             <div className="flex flex-wrap gap-2.5">
               <Link
                 to="/patient/add-record"
-                className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-xs font-bold text-[#102A43] shadow-sm transition hover:-translate-y-0.5 hover:bg-[#EFF6FF]"
+                className="ml-nav-chip inline-flex items-center gap-2 rounded-xl !bg-ivory !bg-none px-4 py-2.5 text-xs font-bold !text-moss-900 shadow-sm"
               >
-                <PlusCircle className="h-4 w-4 text-[#2563EB]" />
+                <PlusCircle className="h-4 w-4 text-moss-700" />
                 <span>{t('patient.quickAdd')}</span>
               </Link>
               <Link
                 to="/patient/passport"
-                className="inline-flex items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-4 py-2.5 text-xs font-bold text-white backdrop-blur transition hover:-translate-y-0.5 hover:bg-white/20"
+                className="inline-flex items-center gap-2 rounded-xl border border-peach-100/35 bg-white/10 px-4 py-2.5 text-xs font-bold text-ivory backdrop-blur transition hover:-translate-y-0.5 hover:bg-white/20"
               >
-                <QrCode className="h-4 w-4 text-[#5EEAD4]" />
+                <QrCode className="h-4 w-4 text-peach-100" />
                 <span>{t('patient.emergencyCard')}</span>
               </Link>
             </div>
@@ -181,83 +183,107 @@ export const PatientDashboard: React.FC = () => {
           </Link>
         )}
 
-        {/* KPI Summary Cards */}
+        {/* 3D Tilt KPI Summary Cards with Odometer Numbers */}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="card-interactive p-5">
+          <TiltGlassCard maxTilt={6} className="card-surface rounded-2xl p-5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{t('patient.recentVisits')}</span>
-              <span className="rounded-lg bg-[#EFF6FF] p-2 text-[#2563EB] dark:bg-[#13263B] dark:text-[#60A5FA]">
+              <span className="text-xs font-medium text-moss-700/75 dark:text-sage-200/80">{t('patient.recentVisits')}</span>
+              <span className="rounded-xl bg-sage-100 p-2 text-moss-700 dark:bg-moss-800 dark:text-sage-200">
                 <Activity className="h-4 w-4" />
               </span>
             </div>
-            <div className="mt-2 text-3xl font-extrabold text-[#102A43] dark:text-white">{data.stats.visits_count}</div>
-          </div>
+            <div className="mt-2 font-display text-3xl font-extrabold text-moss-900 dark:text-ivory">
+              <OdometerNumber value={data.stats.visits_count || 0} />
+            </div>
+          </TiltGlassCard>
 
-          <div className="card-interactive p-5">
+          <TiltGlassCard maxTilt={6} className="card-surface rounded-2xl p-5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{t('patient.activeMedicines')}</span>
-              <span className="rounded-lg bg-[#F0FDFA] p-2 text-[#0D9488] dark:bg-[#0D2627] dark:text-[#2DD4BF]">
+              <span className="text-xs font-medium text-moss-700/75 dark:text-sage-200/80">{t('patient.activeMedicines')}</span>
+              <span className="rounded-xl bg-sage-200/70 p-2 text-moss-700 dark:bg-moss-800 dark:text-sage-200">
                 <Pill className="h-4 w-4" />
               </span>
             </div>
-            <div className="mt-2 text-3xl font-extrabold text-[#0D9488] dark:text-[#2DD4BF]">{data.stats.active_medicines_count}</div>
-          </div>
+            <div className="mt-2 font-display text-3xl font-extrabold text-moss-700 dark:text-peach-100">
+              <OdometerNumber value={data.stats.active_medicines_count || 0} />
+            </div>
+          </TiltGlassCard>
 
-          <div className="card-interactive p-5">
+          <TiltGlassCard maxTilt={6} className="card-surface rounded-2xl p-5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{t('patient.recordedAllergies')}</span>
-              <span className="rounded-lg bg-red-50 p-2 text-red-600 dark:bg-red-950/60 dark:text-red-400">
+              <span className="text-xs font-medium text-moss-700/75 dark:text-sage-200/80">{t('patient.recordedAllergies')}</span>
+              <span className="rounded-xl bg-peach-100/80 p-2 text-[#9F3A22] dark:bg-red-950/60 dark:text-red-300">
                 <AlertTriangle className="h-4 w-4" />
               </span>
             </div>
-            <div className="mt-2 text-3xl font-extrabold text-red-600 dark:text-red-400">{data.stats.allergies_count}</div>
-          </div>
+            <div className="mt-2 font-display text-3xl font-extrabold text-[#9F3A22] dark:text-red-300">
+              <OdometerNumber value={data.stats.allergies_count || 0} />
+            </div>
+          </TiltGlassCard>
 
-          <Link to="/patient/memory" className="card-interactive p-5">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-slate-500 dark:text-slate-400">{t('patient.memoryStatus')}</span>
-              <span className="rounded-lg bg-[#EFF6FF] p-2 text-[#1D4ED8] dark:bg-[#13263B] dark:text-[#60A5FA]">
-                <Brain className="h-4 w-4" />
-              </span>
-            </div>
-            <div className="mt-2 flex items-center gap-2">
-              <span className={`h-2.5 w-2.5 rounded-full ${data.memory_status.mode === 'live' ? 'bg-emerald-500' : 'bg-amber-500'}`} />
-              <span className="text-sm font-bold text-[#102A43] dark:text-white">
-                {data.memory_status.mode === 'live' ? t('common.liveModeBadge') : t('common.mockModeBadge')}
-              </span>
-            </div>
-            <div className="mt-1 truncate text-[11px] text-slate-500 dark:text-slate-400">
-              {data.memory_status.records_count} memories • {data.memory_status.space_id}
-            </div>
+          <Link to="/patient/memory" className="block">
+            <TiltGlassCard maxTilt={6} className="card-surface h-full rounded-2xl p-5">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-medium text-moss-700/75 dark:text-sage-200/80">{t('patient.memoryStatus')}</span>
+                <span className="rounded-xl bg-sage-100 p-2 text-moss-700 dark:bg-moss-800 dark:text-peach-100">
+                  <Brain className="h-4 w-4" />
+                </span>
+              </div>
+              <div className="mt-2 flex items-center gap-2">
+                <span className={`h-2.5 w-2.5 rounded-full ${data.memory_status.mode === 'live' ? 'bg-emerald-600' : 'bg-amber-500'}`} />
+                <span className="font-display text-sm font-bold text-moss-900 dark:text-ivory">
+                  {data.memory_status.mode === 'live' ? t('common.liveModeBadge') : t('common.mockModeBadge')}
+                </span>
+              </div>
+              <div className="mt-1 truncate text-[11px] text-moss-700/70 dark:text-sage-300">
+                {data.memory_status.records_count} memories • {data.memory_status.space_id}
+              </div>
+            </TiltGlassCard>
           </Link>
         </div>
 
-        {/* Real-Data Visualizations (Recharts) */}
+        {/* Animated Real-Data Visualizations (3D Depth Gradients + Smooth Growing Entry) */}
         <div className="grid gap-6 lg:grid-cols-12">
           <div className="card-surface p-5 lg:col-span-7">
             <div className="mb-4 flex items-center justify-between">
               <div>
-                <h2 className="text-sm font-bold text-[#102A43] dark:text-white">Medical Record Overview</h2>
-                <p className="text-[11px] text-slate-500">Live counts from your persisted patient ledger</p>
+                <h2 className="font-display text-sm font-bold text-moss-900 dark:text-ivory">Medical Record Overview</h2>
+                <p className="text-[11px] text-moss-700/70 dark:text-sage-300">Live counts from your persisted patient ledger</p>
               </div>
-              <span className="rounded-full bg-[#EFF6FF] px-2.5 py-0.5 text-[10px] font-bold uppercase text-[#1D4ED8] dark:bg-[#13263B] dark:text-[#60A5FA]">
+              <span className="rounded-full bg-sage-200/80 px-2.5 py-0.5 text-[10px] font-bold uppercase text-moss-800 dark:bg-moss-800 dark:text-peach-100">
                 Actual Data
               </span>
             </div>
             {hasCategoryData ? (
-              <div className="h-56 w-full">
+              <div className="h-60 w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={categoryData} margin={{ top: 8, right: 12, left: -18, bottom: 0 }}>
-                    <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#64748B' }} axisLine={false} tickLine={false} />
-                    <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#64748B' }} axisLine={false} tickLine={false} />
+                  <BarChart data={categoryData} margin={{ top: 14, right: 14, left: -18, bottom: 0 }}>
+                    <defs>
+                      <filter id="ml-bar-shadow" x="-20%" y="-20%" width="140%" height="150%">
+                        <feDropShadow dx="0" dy="6" stdDeviation="4" floodColor="#344B3D" floodOpacity="0.18" />
+                      </filter>
+                    </defs>
+                    <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#567562' }} axisLine={false} tickLine={false} />
+                    <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#567562' }} axisLine={false} tickLine={false} />
                     <Tooltip
+                      cursor={{ fill: 'rgba(220, 232, 220, 0.28)', radius: 8 }}
                       contentStyle={{
-                        borderRadius: '12px',
-                        border: '1px solid #E2E8F0',
+                        borderRadius: '14px',
+                        border: '1px solid rgba(52, 75, 61, 0.14)',
+                        background: 'rgba(245, 241, 232, 0.94)',
+                        backdropFilter: 'blur(10px)',
                         fontSize: '12px',
+                        color: '#192920',
                       }}
                     />
-                    <Bar dataKey="count" radius={[8, 8, 0, 0]}>
+                    <Bar
+                      dataKey="count"
+                      radius={[10, 10, 4, 4]}
+                      isAnimationActive
+                      animationDuration={1100}
+                      animationEasing="ease-out"
+                      style={{ filter: 'url(#ml-bar-shadow)' }}
+                    >
                       {categoryData.map((entry, idx) => (
                         <Cell key={idx} fill={entry.color} />
                       ))}
@@ -266,10 +292,10 @@ export const PatientDashboard: React.FC = () => {
                 </ResponsiveContainer>
               </div>
             ) : (
-              <div className="flex h-48 flex-col items-center justify-center rounded-xl bg-slate-50 text-center text-xs text-slate-500 dark:bg-[#0B1928]">
-                <FlaskConical className="mb-2 h-6 w-6 text-slate-400" />
+              <div className="flex h-48 flex-col items-center justify-center rounded-xl bg-sage-50 text-center text-xs text-moss-700/75 dark:bg-moss-900/50">
+                <FlaskConical className="mb-2 h-6 w-6 text-moss-500" />
                 <p>No medical records yet to visualize.</p>
-                <Link to="/patient/add-record" className="mt-2 font-semibold text-[#2563EB] hover:underline">
+                <Link to="/patient/add-record" className="mt-2 font-semibold text-moss-700 hover:underline dark:text-peach-100">
                   Add your first medical record →
                 </Link>
               </div>
@@ -279,44 +305,61 @@ export const PatientDashboard: React.FC = () => {
           <div className="card-surface p-5 lg:col-span-5">
             <div className="mb-4 flex items-center justify-between">
               <div>
-                <h2 className="text-sm font-bold text-[#102A43] dark:text-white">Medication Status Breakdown</h2>
-                <p className="text-[11px] text-slate-500">Current medicines by verification/status</p>
+                <h2 className="font-display text-sm font-bold text-moss-900 dark:text-ivory">Medication Status Breakdown</h2>
+                <p className="text-[11px] text-moss-700/70 dark:text-sage-300">Current medicines by verification/status</p>
               </div>
             </div>
             {medChartData.length > 0 ? (
               <div className="flex flex-col items-center gap-3 sm:flex-row">
-                <div className="h-44 w-44 shrink-0">
+                <div className="h-48 w-48 shrink-0">
                   <ResponsiveContainer width="100%" height="100%">
                     <PieChart>
+                      <defs>
+                        <filter id="ml-pie-depth" x="-20%" y="-20%" width="140%" height="150%">
+                          <feDropShadow dx="0" dy="8" stdDeviation="6" floodColor="#344B3D" floodOpacity="0.22" />
+                        </filter>
+                      </defs>
                       <Pie
                         data={medChartData}
                         dataKey="value"
                         nameKey="name"
-                        innerRadius={42}
-                        outerRadius={68}
-                        paddingAngle={3}
+                        innerRadius={44}
+                        outerRadius={72}
+                        paddingAngle={4}
+                        cornerRadius={6}
+                        isAnimationActive
+                        animationDuration={1150}
+                        animationEasing="ease-out"
+                        style={{ filter: 'url(#ml-pie-depth)' }}
                       >
                         {medChartData.map((entry, idx) => (
-                          <Cell key={idx} fill={entry.color} />
+                          <Cell key={idx} fill={entry.color} stroke="rgba(245,241,232,0.7)" strokeWidth={1.5} />
                         ))}
                       </Pie>
-                      <Tooltip />
+                      <Tooltip
+                        contentStyle={{
+                          borderRadius: '14px',
+                          border: '1px solid rgba(52, 75, 61, 0.14)',
+                          background: 'rgba(245, 241, 232, 0.94)',
+                          fontSize: '12px',
+                        }}
+                      />
                     </PieChart>
                   </ResponsiveContainer>
                 </div>
                 <div className="space-y-2 text-xs">
                   {medChartData.map((item) => (
                     <div key={item.name} className="flex items-center gap-2">
-                      <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: item.color }} />
-                      <span className="capitalize text-slate-600 dark:text-slate-300">{item.name}</span>
-                      <span className="font-bold text-[#102A43] dark:text-white">{item.value}</span>
+                      <span className="h-2.5 w-2.5 rounded-full shadow-sm" style={{ backgroundColor: item.color }} />
+                      <span className="capitalize text-moss-800/80 dark:text-sage-200">{item.name}</span>
+                      <span className="font-bold text-moss-900 dark:text-ivory">{item.value}</span>
                     </div>
                   ))}
                 </div>
               </div>
             ) : (
-              <div className="flex h-44 flex-col items-center justify-center rounded-xl bg-slate-50 text-center text-xs text-slate-500 dark:bg-[#0B1928]">
-                <Pill className="mb-2 h-6 w-6 text-slate-400" />
+              <div className="flex h-44 flex-col items-center justify-center rounded-xl bg-sage-50 text-center text-xs text-moss-700/75 dark:bg-moss-900/50">
+                <Pill className="mb-2 h-6 w-6 text-moss-500" />
                 <p>No active medicines recorded yet.</p>
               </div>
             )}

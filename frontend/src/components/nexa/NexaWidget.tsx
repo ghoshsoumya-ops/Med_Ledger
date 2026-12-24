@@ -329,6 +329,30 @@ export const NexaWidget: React.FC = () => {
     void sendMessage();
   };
 
+  const panelRef = useRef<HTMLElement>(null);
+
+  // Outside-click / outside-tap & Escape key minimize (preserves conversation & state!)
+  useEffect(() => {
+    if (!isOpen) return;
+    const onPointerDown = (e: PointerEvent) => {
+      const target = e.target as Node | null;
+      if (!target) return;
+      if (panelRef.current && panelRef.current.contains(target)) return;
+      setIsOpen(false);
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsOpen(false);
+      }
+    };
+    document.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [isOpen, setIsOpen]);
+
   const statusText = STATUS_LABEL[orbState]?.[language] || STATUS_LABEL.idle.en;
   const hasActiveAudio = isSpeaking || isPaused || isTtsLoading;
 
@@ -405,10 +429,11 @@ export const NexaWidget: React.FC = () => {
           ================================================================ */}
       {isOpen && (
         <aside
+          ref={panelRef}
           role="dialog"
           aria-modal="false"
           aria-label="Nexa AI Assistant"
-          className="nexa-glass-panel animate-ml-pop fixed bottom-3 right-3 z-50 flex h-[min(86vh,720px)] w-[calc(100vw-24px)] max-w-[445px] flex-col overflow-hidden rounded-[26px] text-[#1F2D25] sm:bottom-5 sm:right-5 dark:text-[#EFF4EE]"
+          className="nexa-glass-panel animate-ml-pop fixed bottom-3 right-3 z-50 flex h-[min(86vh,720px)] w-[calc(100vw-24px)] max-w-[445px] flex-col overflow-hidden rounded-[26px] text-[#1F2D25] shadow-[0_30px_80px_-20px_rgba(25,41,32,0.45)] sm:bottom-5 sm:right-5 dark:text-[#EFF4EE]"
         >
           {/* Compact Top Action Bar */}
           <div className="flex items-center justify-between bg-[#2F4F3E] px-4 py-2.5 text-[#FAF8F3] dark:bg-[#16261E]">
