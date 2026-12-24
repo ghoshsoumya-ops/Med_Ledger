@@ -33,7 +33,9 @@ describe('MedLedger Frontend Core Flows', () => {
 
   it('renders MedLedger branding and switches between English and Bengali', async () => {
     renderWithProviders(<LandingPage />);
-    expect(screen.getByText(/Your Medical History. Wherever Your Care Takes You./i)).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 1, name: /Your Medical History\.\s*Wherever Your Care Takes You\./i })
+    ).toBeInTheDocument();
 
     const langBtn = screen.getByRole('button', { name: /language/i });
     fireEvent.click(langBtn);
@@ -56,12 +58,22 @@ describe('MedLedger Frontend Core Flows', () => {
     expect(document.documentElement.classList.contains('dark')).toBe(true);
   });
 
-  it('supports login page and synthetic demo quick-fill', () => {
+  it('hides demo credentials on login page and gates Demo Access behind modal', async () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (url: any) => {
+      if (String(url).includes('/auth/providers')) {
+        return new Response(
+          JSON.stringify({ email_enabled: true, google_enabled: false, demo_access_enabled: true }),
+          { status: 200 }
+        );
+      }
+      return new Response(JSON.stringify({}), { status: 200 });
+    });
     renderWithProviders(<LoginPage defaultRole="patient" />);
-    const quickBtn = screen.getByRole('button', { name: /Patient \(Ramesh\)/i });
-    fireEvent.click(quickBtn);
-    const emailInput = screen.getByPlaceholderText('name@example.com') as HTMLInputElement;
-    expect(emailInput.value).toBe('ramesh.patient@medledger.demo');
+    expect(screen.queryByRole('button', { name: /Patient \(Ramesh\)/i })).not.toBeInTheDocument();
+    expect(screen.queryByText(/ramesh\.patient@medledger\.demo/i)).not.toBeInTheDocument();
+    const demoBtn = await screen.findByRole('button', { name: /Demo Access/i });
+    fireEvent.click(demoBtn);
+    expect(screen.getByRole('dialog', { name: /Demo Access/i })).toBeInTheDocument();
   });
 
   it('renders AddMedicalRecordPage with Text, Photo/PDF, and Audio modes', () => {
@@ -147,7 +159,7 @@ describe('MedLedger Frontend Core Flows', () => {
     expect(
       screen.getByRole('img', { name: /MedLedger connected medical memory ecosystem/i })
     ).toBeInTheDocument();
-    expect(screen.getAllByRole('link', { name: /Get Started/i })[0]).toHaveAttribute('href', '/register/patient');
+    expect(screen.getAllByRole('link', { name: /Get Started/i })[0]).toHaveAttribute('href', '/get-started');
     expect(screen.getAllByRole('link', { name: /Patient Login/i })[0]).toHaveAttribute('href', '/login/patient');
     expect(screen.getAllByRole('link', { name: /Doctor Login/i })[0]).toHaveAttribute('href', '/login/doctor');
 

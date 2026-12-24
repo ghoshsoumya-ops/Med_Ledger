@@ -34,6 +34,8 @@ class User(Base):
     role: Mapped[str] = mapped_column(String(32), nullable=False, index=True)  # patient | doctor | admin
     full_name: Mapped[str] = mapped_column(String(200), nullable=False)
     preferred_language: Mapped[str] = mapped_column(String(8), default="en", nullable=False)  # en | bn
+    avatar_url: Mapped[Optional[str]] = mapped_column(String(500), nullable=True)
+    auth_provider: Mapped[str] = mapped_column(String(32), default="email", nullable=False)  # email | google
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     reset_token_hash: Mapped[Optional[str]] = mapped_column(String(128), nullable=True)
     reset_token_expires_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
@@ -59,6 +61,7 @@ class PatientProfile(Base):
     blood_group: Mapped[Optional[str]] = mapped_column(String(16), nullable=True)
     blood_group_confirmed: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     address: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    state: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
     district: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
     emergency_contact_name: Mapped[Optional[str]] = mapped_column(String(150), nullable=True)
     emergency_contact_phone: Mapped[Optional[str]] = mapped_column(String(32), nullable=True)
@@ -78,10 +81,16 @@ class DoctorProfile(Base):
     user_id: Mapped[uuid.UUID] = mapped_column(Uuid, ForeignKey("users.id", ondelete="CASCADE"), unique=True, nullable=False)
     hospital_id: Mapped[Optional[uuid.UUID]] = mapped_column(Uuid, ForeignKey("hospitals.id", ondelete="SET NULL"), nullable=True)
     hospital_name: Mapped[str] = mapped_column(String(200), nullable=False)
+    state: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
+    district: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
     medical_registration_number: Mapped[str] = mapped_column(String(100), unique=True, nullable=False, index=True)
     speciality: Mapped[str] = mapped_column(String(120), nullable=False)
-    verification_status: Mapped[str] = mapped_column(String(32), default="pending", nullable=False, index=True)  # pending | verified | rejected
+    verification_status: Mapped[str] = mapped_column(String(32), default="pending", nullable=False, index=True)  # pending | verified | rejected | suspended | more_info_requested
     verification_notes: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    evidence_file_name: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
+    evidence_storage_path: Mapped[Optional[str]] = mapped_column(String(500), nullable=True)
+    evidence_storage_backend: Mapped[Optional[str]] = mapped_column(String(32), nullable=True)
+    evidence_mime_type: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
     verified_by_admin_id: Mapped[Optional[uuid.UUID]] = mapped_column(Uuid, ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
     verified_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)

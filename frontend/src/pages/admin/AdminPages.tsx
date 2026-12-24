@@ -2,7 +2,8 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AppShell } from '../../components/layout/AppShell';
 import { StatusBadge } from '../../components/common/StatusBadge';
-import { apiRequest } from '../../services/api';
+import { MedLedgerHeartbeatLoader } from '../../components/common/MedLedgerHeartbeatLoader';
+import { apiRequest, getAuthToken } from '../../services/api';
 
 export const AdminDashboardPage: React.FC = () => {
   const { t } = useTranslation();
@@ -37,46 +38,107 @@ export const AdminDashboardPage: React.FC = () => {
 export const AdminDoctorsPage: React.FC = () => {
   const { t } = useTranslation();
   const [doctors, setDoctors] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [notesMap, setNotesMap] = useState<Record<string, string>>({});
+  const [evidenceNotice, setEvidenceNotice] = useState<string | null>(null);
 
   const load = useCallback(() => {
-    apiRequest('/admin/doctors').then(setDoctors);
+    setLoading(true);
+    apiRequest('/admin/doctors')
+      .then(setDoctors)
+      .finally(() => setLoading(false));
   }, []);
 
   useEffect(() => { load(); }, [load]);
 
-  const setStatus = async (doctorId: string, status: 'verified' | 'rejected') => {
+  const setStatus = async (doctorId: string, status: 'verified' | 'rejected' | 'more_info_requested' | 'suspended') => {
+    setEvidenceNotice(null);
     await apiRequest(`/admin/doctors/${doctorId}/verify`, {
       method: 'POST',
-      body: JSON.stringify({ doctor_id: doctorId, status }),
+      body: JSON.stringify({ doctor_id: doctorId, status, notes: notesMap[doctorId] || null }),
     });
     load();
+  };
+
+  const viewEvidence = async (doctorId: string) => {
+    setEvidenceNotice(null);
+    try {
+      const token = getAuthToken();
+      const base = (import.meta.env.VITE_API_BASE_URL || '/api/v1').replace(/\/+$/, '');
+      const urlPath = base.endsWith('/api/v1') ? `${base}/admin/doctors/${doctorId}/evidence` : `${base}/api/v1/admin/doctors/${doctorId}/evidence`;
+      const res = await fetch(urlPath, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
+      if (!res.ok) throw new Error('Unable to retrieve verification document.');
+      const ctype = res.headers.get('content-type') || '';
+      if (ctype.includes('application/json')) {
+        const j = await res.json();
+        if (j.url) window.open(j.url, '_blank', 'noopener,noreferrer');
+      } else {
+        const blob = await res.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        window.open(blobUrl, '_blank', 'noopener,noreferrer');
+        window.setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+      }
+    } catch (err: any) {
+      setEvidenceNotice(err?.message || 'Unable to open uploaded evidence.');
+    }
   };
 
   return (
     <AppShell>
       <div className="space-y-4">
         <h1 className="text-2xl font-bold text-[#102A43] dark:text-white">{t('nav.doctorVerification')}</h1>
-        <div className="space-y-3">
-          {doctors.map((d) => (
-            <div key={d.id} className="card-surface flex flex-wrap items-center justify-between gap-3 p-4 text-xs">
-              <div>
-                <div className="text-sm font-bold">{d.full_name}</div>
-                <div className="text-slate-500">
-                  {d.hospital_name} • {d.speciality} • Reg: {d.medical_registration_number}
+        {evidenceNotice && (
+          <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900">{evidenceNotice}</div>
+        )}
+        {loading ? (
+          <MedLedgerHeartbeatLoader variant="card" message="Loading doctor verification queue..." />
+        ) : (
+          <div className="space-y-3">
+            {doctors.map((d) => (
+              <div key={d.id} className="card-surface space-y-3 p-4 text-xs">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="space-y-0.5">
+                    <div className="text-sm font-bold text-[#102A43] dark:text-white">{d.full_name}</div>
+                    <div className="text-slate-600 dark:text-slate-300">{d.email}{d.phone ? ` • ${d.phone}` : ''}</div>
+                    <div className="text-slate-500">
+                      {d.hospital_name}{d.district || d.state ? ` (${[d.district, d.state].filter(Boolean).join(', ')})` : ''} • {d.speciality}
+                    </div>
+                    <div className="font-mono text-[11px] text-[#2F4F3E] dark:text-[#F5CCA8]">
+                      Reg. No: {d.medical_registration_number}
+                    </div>
+                  </div>
+                  <StatusBadge status={d.verification_status} />
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-2.5 dark:border-slate-800">
+                  <input
+                    placeholder="Admin review note (optional)..."
+                    value={notesMap[d.id] ?? d.verification_notes ?? ''}
+                    onChange={(e) => setNotesMap((prev) => ({ ...prev, [d.id]: e.target.value }))}
+                    className="input-field max-w-xs py-1.5 text-xs"
+                  />
+                  {d.has_evidence && (
+                    <button type="button" onClick={() => void viewEvidence(d.id)} className="btn-secondary py-1 text-xs">
+                      View Evidence ({d.evidence_file_name || 'Document'})
+                    </button>
+                  )}
+                  <button type="button" onClick={() => void setStatus(d.id, 'verified')} className="btn-primary py-1 text-xs">
+                    {t('admin.verifyDoctor')}
+                  </button>
+                  <button type="button" onClick={() => void setStatus(d.id, 'more_info_requested')} className="btn-secondary py-1 text-xs">
+                    Request Info
+                  </button>
+                  <button type="button" onClick={() => void setStatus(d.id, 'rejected')} className="btn-danger py-1 text-xs">
+                    {t('admin.rejectDoctor')}
+                  </button>
+                  <button type="button" onClick={() => void setStatus(d.id, 'suspended')} className="btn-secondary py-1 text-xs text-red-600">
+                    Suspend
+                  </button>
                 </div>
               </div>
-              <div className="flex items-center gap-2">
-                <StatusBadge status={d.verification_status} />
-                <button type="button" onClick={() => setStatus(d.id, 'verified')} className="btn-primary py-1 text-xs">
-                  {t('admin.verifyDoctor')}
-                </button>
-                <button type="button" onClick={() => setStatus(d.id, 'rejected')} className="btn-danger py-1 text-xs">
-                  {t('admin.rejectDoctor')}
-                </button>
-              </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        )}
       </div>
     </AppShell>
   );

@@ -9,9 +9,14 @@ export interface AuthUser {
   role: 'patient' | 'doctor' | 'admin';
   full_name: string;
   preferred_language: 'en' | 'bn';
+  avatar_url?: string | null;
+  auth_provider?: 'email' | 'google';
+  needs_profile_completion?: boolean;
+  missing_profile_fields?: string[];
   patient_profile?: {
     id: string;
     medledger_patient_code: string;
+    state?: string | null;
     district?: string | null;
     blood_group?: string | null;
     blood_group_confirmed: boolean;
@@ -20,9 +25,13 @@ export interface AuthUser {
   doctor_profile?: {
     id: string;
     hospital_name: string;
+    state?: string | null;
+    district?: string | null;
     speciality: string;
     medical_registration_number: string;
-    verification_status: 'pending' | 'verified' | 'rejected';
+    verification_status: 'pending' | 'verified' | 'rejected' | 'more_info_requested' | 'suspended';
+    verification_notes?: string | null;
+    evidence_file_name?: string | null;
   };
 }
 
@@ -30,7 +39,7 @@ interface AuthContextValue {
   user: AuthUser | null;
   loading: boolean;
   loginWithToken: (token: string, user: AuthUser) => void;
-  refreshUser: () => Promise<void>;
+  refreshUser: () => Promise<AuthUser | null>;
   logout: () => void;
 }
 
@@ -41,12 +50,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [loading, setLoading] = useState(true);
   const { i18n } = useTranslation();
 
-  const refreshUser = useCallback(async () => {
+  const refreshUser = useCallback(async (): Promise<AuthUser | null> => {
     const token = localStorage.getItem('medledger-token');
     if (!token) {
       setUser(null);
       setLoading(false);
-      return;
+      return null;
     }
     try {
       const me = await apiRequest<AuthUser>('/auth/me');
@@ -54,9 +63,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (me.preferred_language && !localStorage.getItem('medledger-lang')) {
         i18n.changeLanguage(me.preferred_language);
       }
+      return me;
     } catch {
       localStorage.removeItem('medledger-token');
       setUser(null);
+      return null;
     } finally {
       setLoading(false);
     }
@@ -66,14 +77,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     refreshUser();
   }, [refreshUser]);
 
-  const loginWithToken = (token: string, nextUser: AuthUser) => {
+  const loginWithToken = useCallback((token: string, nextUser: AuthUser) => {
     localStorage.setItem('medledger-token', token);
     setUser(nextUser);
     if (nextUser.preferred_language && !localStorage.getItem('medledger-lang')) {
       i18n.changeLanguage(nextUser.preferred_language);
       localStorage.setItem('medledger-lang', nextUser.preferred_language);
     }
-  };
+  }, [i18n]);
 
   const logout = () => {
     localStorage.removeItem('medledger-token');

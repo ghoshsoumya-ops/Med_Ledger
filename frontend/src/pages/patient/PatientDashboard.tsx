@@ -28,7 +28,7 @@ import {
 } from 'recharts';
 import { AppShell } from '../../components/layout/AppShell';
 import { StatusBadge } from '../../components/common/StatusBadge';
-import { DashboardSkeleton } from '../../components/common/DashboardSkeleton';
+import { MedLedgerHeartbeatLoader } from '../../components/common/MedLedgerHeartbeatLoader';
 import { apiRequest } from '../../services/api';
 
 export const PatientDashboard: React.FC = () => {
@@ -49,7 +49,7 @@ export const PatientDashboard: React.FC = () => {
   if (loading) {
     return (
       <AppShell>
-        <DashboardSkeleton />
+        <MedLedgerHeartbeatLoader variant="card" message="Retrieving your medical records..." />
       </AppShell>
     );
   }

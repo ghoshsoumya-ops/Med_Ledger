@@ -11,8 +11,16 @@ export const LandingFooter: React.FC = () => {
   const { t } = useTranslation();
 
   return (
-    <footer className="border-t border-moss-700/60 bg-moss-900 text-ivory">
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
+    <footer className="relative overflow-hidden border-t border-moss-700/60 bg-gradient-to-b from-[#1E3126] to-[#16251C] text-ivory">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-40"
+        style={{
+          backgroundImage:
+            'radial-gradient(2px 2px at 14% 26%, rgba(244,220,199,0.55), transparent), radial-gradient(2px 2px at 42% 68%, rgba(220,232,220,0.45), transparent), radial-gradient(2px 2px at 78% 22%, rgba(244,220,199,0.42), transparent), radial-gradient(1.5px 1.5px at 88% 74%, rgba(220,232,220,0.5), transparent)',
+        }}
+      />
+      <div className="relative z-10 mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8">
         <div className="grid gap-10 md:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-3">
             <LandingBrandLogo variant="dark" />

@@ -13,6 +13,10 @@ import {
   SecurityPrivacyPage,
 } from './pages/public/InfoPages';
 import { LoginPage, RegisterPage } from './pages/public/AuthPages';
+import { GetStartedPage } from './pages/public/GetStartedPage';
+import { AuthCallbackPage } from './pages/public/AuthCallbackPage';
+import { DoctorPendingPage } from './pages/public/DoctorPendingPage';
+import { MedLedgerHeartbeatLoader } from './components/common/MedLedgerHeartbeatLoader';
 import { PatientDashboard } from './pages/patient/PatientDashboard';
 import { AddMedicalRecordPage } from './pages/patient/AddMedicalRecordPage';
 import { PatientJourneyPage } from './pages/patient/PatientJourneyPage';
@@ -48,16 +52,25 @@ import {
 
 const queryClient = new QueryClient();
 
-const ProtectedRoute: React.FC<{ role: 'patient' | 'doctor' | 'admin'; children: React.ReactNode }> = ({
-  role,
-  children,
-}) => {
+const ProtectedRoute: React.FC<{
+  role: 'patient' | 'doctor' | 'admin';
+  allowUnverifiedDoctor?: boolean;
+  children: React.ReactNode;
+}> = ({ role, allowUnverifiedDoctor = false, children }) => {
   const { user, loading } = useAuth();
-  if (loading) return <div className="p-8 text-sm">Loading session...</div>;
-  if (!user) return <Navigate to={`/login/${role === 'admin' ? 'patient' : role}`} replace />;
+  if (loading) return <MedLedgerHeartbeatLoader variant="fullscreen" message="Connecting securely to MedLedger..." />;
+  if (!user) return <Navigate to={`/login/${role === 'admin' ? 'admin' : role}`} replace />;
   if (user.role !== role) {
     const fallback = user.role === 'doctor' ? '/doctor' : user.role === 'admin' ? '/admin' : '/patient';
     return <Navigate to={fallback} replace />;
+  }
+  if (
+    role === 'doctor' &&
+    !allowUnverifiedDoctor &&
+    user.doctor_profile &&
+    user.doctor_profile.verification_status !== 'verified'
+  ) {
+    return <Navigate to="/doctor/pending" replace />;
   }
   return <>{children}</>;
 };
@@ -73,6 +86,8 @@ export const AppRoutes: React.FC = () => (
     <Route path="/login/patient" element={<LoginPage defaultRole="patient" />} />
     <Route path="/login/doctor" element={<LoginPage defaultRole="doctor" />} />
     <Route path="/login/admin" element={<LoginPage defaultRole="admin" />} />
+    <Route path="/get-started" element={<GetStartedPage />} />
+    <Route path="/auth/callback" element={<AuthCallbackPage />} />
     <Route path="/register/patient" element={<RegisterPage role="patient" />} />
     <Route path="/register/doctor" element={<RegisterPage role="doctor" />} />
 
@@ -97,6 +112,7 @@ export const AppRoutes: React.FC = () => (
     <Route path="/patient/settings" element={<ProtectedRoute role="patient"><SettingsForgetMePage /></ProtectedRoute>} />
 
     {/* Doctor Portal */}
+    <Route path="/doctor/pending" element={<ProtectedRoute role="doctor" allowUnverifiedDoctor><DoctorPendingPage /></ProtectedRoute>} />
     <Route path="/doctor" element={<ProtectedRoute role="doctor"><DoctorDashboard /></ProtectedRoute>} />
     <Route path="/doctor/search" element={<ProtectedRoute role="doctor"><DoctorSearchConsentPage /></ProtectedRoute>} />
     <Route path="/doctor/consent-requests" element={<ProtectedRoute role="doctor"><DoctorSearchConsentPage /></ProtectedRoute>} />

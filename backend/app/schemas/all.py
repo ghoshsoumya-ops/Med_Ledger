@@ -14,6 +14,7 @@ class PatientRegisterRequest(BaseModel):
     preferred_language: str = "en"
     date_of_birth: Optional[date] = None
     gender: Optional[str] = None
+    state: Optional[str] = "West Bengal"
     district: Optional[str] = "South 24 Parganas"
     blood_group: Optional[str] = None
     blood_group_confirmed: bool = False
@@ -28,8 +29,26 @@ class DoctorRegisterRequest(BaseModel):
     phone: Optional[str] = None
     preferred_language: str = "en"
     hospital_name: str = Field(min_length=2, max_length=200)
+    state: Optional[str] = "West Bengal"
+    district: Optional[str] = None
     medical_registration_number: str = Field(min_length=3, max_length=100)
     speciality: str = Field(min_length=2, max_length=120)
+
+
+class OAuthExchangeRequest(BaseModel):
+    supabase_access_token: str = Field(min_length=16, max_length=4096)
+    intended_role: Optional[str] = Field(default=None, pattern="^(patient|doctor)$")
+    preferred_language: str = "en"
+
+
+class PatientOnboardingCompleteRequest(BaseModel):
+    phone: str = Field(min_length=7, max_length=24)
+    state: str = Field(min_length=2, max_length=100)
+    district: str = Field(min_length=2, max_length=100)
+
+
+class DemoLoginRequest(BaseModel):
+    demo_role: str = Field(pattern="^(patient|doctor|admin)$")
 
 
 class LoginRequest(BaseModel):
@@ -59,6 +78,7 @@ class PatientProfileUpdate(BaseModel):
     blood_group: Optional[str] = None
     blood_group_confirmed: Optional[bool] = None
     address: Optional[str] = None
+    state: Optional[str] = None
     district: Optional[str] = None
     emergency_contact_name: Optional[str] = None
     emergency_contact_phone: Optional[str] = None
@@ -67,7 +87,7 @@ class PatientProfileUpdate(BaseModel):
 
 class DoctorVerifyRequest(BaseModel):
     doctor_id: uuid.UUID
-    status: str = Field(pattern="^(verified|rejected|pending)$")
+    status: str = Field(pattern="^(verified|rejected|pending|more_info_requested|suspended)$")
     notes: Optional[str] = None
 
 

@@ -88,7 +88,7 @@ export const LandingNavbar: React.FC = () => {
                   >
                     {t('nav.doctorLogin')}
                   </Link>
-                  <Link to="/register/patient" className="ml-btn-moss px-4 py-2 text-xs">
+                  <Link to="/get-started" className="ml-btn-moss px-4 py-2 text-xs">
                     <span>{t('nav.getStarted')}</span>
                     <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
@@ -148,7 +148,7 @@ export const LandingNavbar: React.FC = () => {
                       {t('nav.doctorLogin')}
                     </Link>
                     <Link
-                      to="/register/patient"
+                      to="/get-started"
                       onClick={() => setOpen(false)}
                       className="ml-btn-moss px-4 py-2.5 text-xs"
                     >

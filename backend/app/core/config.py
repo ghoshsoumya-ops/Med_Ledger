@@ -56,6 +56,16 @@ class Settings(BaseSettings):
     MAX_UPLOAD_SIZE_MB: int = 15
     CLINICAL_REPEAT_INVESTIGATION_DAYS: int = 30
 
+    # Demo Access (strictly gated: disabled in production unless explicitly enabled for a controlled event)
+    DEMO_ACCESS_ENABLED: bool = False
+    DEMO_PATIENT_EMAIL: str = "ramesh.patient@medledger.demo"
+    DEMO_DOCTOR_EMAIL: str = "dr.sen@medledger.demo"
+    DEMO_ADMIN_EMAIL: str = "admin@medledger.demo"
+
+    @property
+    def is_demo_access_allowed(self) -> bool:
+        return (not self.is_production) or bool(self.DEMO_ACCESS_ENABLED)
+
     @property
     def is_production(self) -> bool:
         return (self.APP_ENV or "").strip().lower() == "production"

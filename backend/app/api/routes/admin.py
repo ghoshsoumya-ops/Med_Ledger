@@ -1,7 +1,9 @@
 from datetime import datetime, timezone
+from pathlib import Path
 import uuid
 
 from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi.responses import Response
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
@@ -48,16 +50,63 @@ def list_doctors_for_admin(
             "id": str(doc.id),
             "full_name": u.full_name,
             "email": u.email,
+            "phone": u.phone,
             "hospital_name": doc.hospital_name,
+            "state": getattr(doc, "state", None),
+            "district": getattr(doc, "district", None),
             "speciality": doc.speciality,
             "medical_registration_number": doc.medical_registration_number,
             "verification_status": doc.verification_status,
             "verification_notes": doc.verification_notes,
+            "has_evidence": bool(getattr(doc, "evidence_storage_path", None)),
+            "evidence_file_name": getattr(doc, "evidence_file_name", None),
             "verified_at": doc.verified_at.isoformat() if doc.verified_at else None,
             "created_at": doc.created_at.isoformat(),
         }
         for doc, u in rows
     ]
+
+
+@router.get("/doctors/{doctor_id}/evidence")
+def admin_view_doctor_evidence(
+    doctor_id: uuid.UUID,
+    admin: User = Depends(require_roles("admin")),
+    db: Session = Depends(get_db),
+):
+    """Return a short-lived signed URL (or authenticated bytes) for doctor verification evidence. Admin only."""
+    doc = db.query(DoctorProfile).filter(DoctorProfile.id == doctor_id).first()
+    if not doc or not getattr(doc, "evidence_storage_path", None):
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="No verification evidence uploaded.")
+
+    log_audit_event(
+        db,
+        actor_user_id=admin.id,
+        actor_role="admin",
+        event_type="doctor_evidence_viewed",
+        target_type="doctor_profile",
+        target_id=str(doc.id),
+        summary=f"Admin inspected verification evidence for registration {doc.medical_registration_number}.",
+    )
+    db.commit()
+
+    if doc.evidence_storage_backend == "supabase":
+        signed_url = supabase_service.create_signed_download_url(doc.evidence_storage_path, expires_in=300)
+        if signed_url:
+            return {
+                "mode": "signed",
+                "url": signed_url,
+                "file_name": doc.evidence_file_name,
+                "mime_type": doc.evidence_mime_type,
+                "expires_in": 300,
+            }
+    local_path = Path(doc.evidence_storage_path)
+    if local_path.exists():
+        return Response(
+            content=local_path.read_bytes(),
+            media_type=doc.evidence_mime_type or "application/octet-stream",
+            headers={"Content-Disposition": f'inline; filename="{doc.evidence_file_name or "evidence"}"'},
+        )
+    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Evidence file not found in storage.")
 
 
 @router.post("/doctors/{doctor_id}/verify")

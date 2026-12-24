@@ -798,3 +798,173 @@ html.dark .nexa-hero-stage {
     color: #1F2D25 !important;
   }
 }
+
+/* MedLedger Heartbeat Loader & Auth Status Animations */
+@keyframes mlEcgPulse {
+  0% {
+    stroke-dasharray: 90 420;
+    stroke-dashoffset: 100;
+  }
+  100% {
+    stroke-dasharray: 90 420;
+    stroke-dashoffset: -420;
+  }
+}
+
+@keyframes mlCheckDraw {
+  from {
+    stroke-dashoffset: 64;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes mlSuccessRingExpand {
+  0% {
+    transform: scale(0.84);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.16);
+    opacity: 0.25;
+  }
+}
+
+@keyframes mlPendingSlide {
+  0% {
+    transform: translateX(-110%);
+  }
+  100% {
+    transform: translateX(310%);
+  }
+}
+
+.ml-ecg-pulse {
+  animation: mlEcgPulse 1.85s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.ml-checkmark-draw {
+  stroke-dasharray: 64;
+  stroke-dashoffset: 64;
+  animation: mlCheckDraw 0.6s ease-out 0.12s forwards;
+}
+
+.ml-success-ring {
+  animation: mlSuccessRingExpand 1.9s ease-out infinite alternate;
+}
+
+.ml-pending-bar {
+  animation: mlPendingSlide 1.7s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ml-ecg-pulse,
+  .ml-checkmark-draw,
+  .ml-success-ring,
+  .ml-pending-bar,
+  .ml-intro-halo,
+  .ml-intro-orbit,
+  .ml-intro-orbit-rev,
+  .ml-intro-ecg-travel {
+    animation: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+}
+
+/* ── Living Medical Memory: Intro Loader & Editorial Typography ── */
+@keyframes mlIntroHalo {
+  0%, 100% {
+    transform: scale(0.92);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(1.16);
+    opacity: 0.85;
+  }
+}
+
+@keyframes mlIntroOrbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes mlIntroEcgTravel {
+  0% {
+    stroke-dasharray: 72 680;
+    stroke-dashoffset: 80;
+    opacity: 0.2;
+  }
+  18% {
+    opacity: 1;
+  }
+  82% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dasharray: 72 680;
+    stroke-dashoffset: -640;
+    opacity: 0.1;
+  }
+}
+
+.ml-intro-halo {
+  animation: mlIntroHalo 2.8s ease-in-out infinite;
+}
+
+.ml-intro-orbit {
+  animation: mlIntroOrbit 9.5s linear infinite;
+}
+
+.ml-intro-orbit-rev {
+  animation: mlIntroOrbit 14s linear infinite reverse;
+}
+
+.ml-intro-ecg-travel {
+  animation: mlIntroEcgTravel 2.1s cubic-bezier(0.42, 0, 0.58, 1) infinite;
+}
+
+.ml-living-shell {
+  background:
+    radial-gradient(64% 48% at 78% 12%, rgba(244, 220, 199, 0.36) 0%, transparent 72%),
+    radial-gradient(54% 44% at 14% 24%, rgba(220, 232, 220, 0.44) 0%, transparent 70%),
+    linear-gradient(180deg, #F5F1E8 0%, #F1EFE6 36%, #ECF2EB 68%, #F4EFE6 100%);
+  color: #1F2E25;
+}
+
+html.dark .ml-living-shell {
+  background:
+    radial-gradient(60% 45% at 76% 12%, rgba(244, 220, 199, 0.08) 0%, transparent 72%),
+    radial-gradient(54% 44% at 14% 24%, rgba(52, 75, 61, 0.35) 0%, transparent 72%),
+    linear-gradient(180deg, #101C16 0%, #13221B 45%, #0F1D16 100%);
+  color: #F5F1E8;
+}
+
+.ml-editorial-glass {
+  background: linear-gradient(
+    145deg,
+    rgba(255, 253, 249, 0.72) 0%,
+    rgba(245, 241, 232, 0.58) 60%,
+    rgba(220, 232, 220, 0.48) 100%
+  );
+  backdrop-filter: blur(14px) saturate(125%);
+  -webkit-backdrop-filter: blur(14px) saturate(125%);
+  border: 1px solid rgba(52, 75, 61, 0.11);
+  box-shadow:
+    0 20px 44px -26px rgba(52, 75, 61, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+html.dark .ml-editorial-glass {
+  background: linear-gradient(
+    145deg,
+    rgba(25, 41, 32, 0.74) 0%,
+    rgba(19, 34, 26, 0.68) 100%
+  );
+  border-color: rgba(220, 232, 220, 0.14);
+  box-shadow: 0 20px 44px -22px rgba(0, 0, 0, 0.5);
+}
