@@ -89,7 +89,7 @@ export const AdminDoctorsPage: React.FC = () => {
   return (
     <AppShell>
       <div className="space-y-4">
-        <h1 className="text-2xl font-bold text-[#102A43] dark:text-white">{t('nav.doctorVerification')}</h1>
+        <h1 className="text-2xl font-bold text-[#344B3D] dark:text-white">{t('nav.doctorVerification')}</h1>
         {evidenceNotice && (
           <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900">{evidenceNotice}</div>
         )}
@@ -101,7 +101,7 @@ export const AdminDoctorsPage: React.FC = () => {
               <div key={d.id} className="card-surface space-y-3 p-4 text-xs">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="space-y-0.5">
-                    <div className="text-sm font-bold text-[#102A43] dark:text-white">{d.full_name}</div>
+                    <div className="text-sm font-bold text-[#344B3D] dark:text-white">{d.full_name}</div>
                     <div className="text-slate-600 dark:text-slate-300">{d.email}{d.phone ? ` • ${d.phone}` : ''}</div>
                     <div className="text-slate-500">
                       {d.hospital_name}{d.district || d.state ? ` (${[d.district, d.state].filter(Boolean).join(', ')})` : ''} • {d.speciality}
@@ -158,7 +158,7 @@ export const AdminAuditPage: React.FC = () => {
   return (
     <AppShell>
       <div className="space-y-6">
-        <h1 className="text-2xl font-bold text-[#102A43] dark:text-white">{t('nav.auditOverview')}</h1>
+        <h1 className="text-2xl font-bold text-[#344B3D] dark:text-white">{t('nav.auditOverview')}</h1>
         <div className="card-surface overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="border-b border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-800/50">
@@ -214,7 +214,7 @@ export const AdminDemoHealthPage: React.FC = () => {
     <AppShell>
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-2xl font-bold text-[#102A43] dark:text-white">{t('nav.demoData')}</h1>
+          <h1 className="text-2xl font-bold text-[#344B3D] dark:text-white">{t('nav.demoData')}</h1>
           <button type="button" onClick={loadHealth} className="btn-secondary text-xs">
             Re-verify Live Connections
           </button>

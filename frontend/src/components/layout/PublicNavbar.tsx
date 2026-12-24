@@ -34,8 +34,8 @@ export const PublicNavbar: React.FC = () => {
       <header
         className={`mx-auto max-w-7xl rounded-2xl border transition-all duration-300 ${
           scrolled
-            ? 'border-slate-200/95 bg-white/92 shadow-elevated backdrop-blur-md dark:border-[#1E3248] dark:bg-[#0B1928]/92'
-            : 'border-slate-200/75 bg-white/80 shadow-soft backdrop-blur-md dark:border-[#1E3248]/80 dark:bg-[#0B1928]/80'
+            ? 'border-slate-200/95 bg-white/92 shadow-elevated backdrop-blur-md dark:border-[#2C433F] dark:bg-[#152220]/92'
+            : 'border-slate-200/75 bg-white/80 shadow-soft backdrop-blur-md dark:border-[#2C433F]/80 dark:bg-[#152220]/80'
         }`}
       >
         <div className={`flex items-center justify-between px-4 transition-all duration-300 sm:px-5 ${scrolled ? 'h-14' : 'h-16'}`}>
@@ -50,8 +50,8 @@ export const PublicNavbar: React.FC = () => {
             {navItems.map((item) => {
               const cls = `rounded-xl px-3 py-1.5 transition ${
                 item.active
-                  ? 'bg-[#EFF6FF] font-semibold text-[#1D4ED8] dark:bg-[#13263B] dark:text-[#60A5FA]'
-                  : 'hover:bg-slate-100 hover:text-[#102A43] dark:hover:bg-[#13263B] dark:hover:text-white'
+                  ? 'bg-[#C9DAF0] font-semibold text-[#167C78] dark:bg-[#1D302D] dark:text-[#C9DAF0]'
+                  : 'hover:bg-slate-100 hover:text-[#344B3D] dark:hover:bg-[#1D302D] dark:hover:text-white'
               }`;
               return item.isHash ? (
                 <a key={item.label} href={item.to} className={cls}>
@@ -76,13 +76,13 @@ export const PublicNavbar: React.FC = () => {
                 <>
                   <Link
                     to="/login/patient"
-                    className="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-[#102A43] transition hover:-translate-y-0.5 hover:border-[#93C5FD] hover:bg-[#EFF6FF] dark:border-[#1E3248] dark:bg-[#13263B] dark:text-slate-100"
+                    className="rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-[#344B3D] transition hover:-translate-y-0.5 hover:border-[#A8C5E8] hover:bg-[#C9DAF0] dark:border-[#2C433F] dark:bg-[#1D302D] dark:text-slate-100"
                   >
                     {t('nav.patientLogin')}
                   </Link>
                   <Link
                     to="/login/doctor"
-                    className="rounded-xl border border-[#0D9488]/30 bg-[#F0FDFA] px-3.5 py-2 text-xs font-semibold text-[#0F766E] transition hover:-translate-y-0.5 hover:bg-[#CCFBF1]/70 dark:border-[#2DD4BF]/30 dark:bg-[#0D2627] dark:text-[#5EEAD4]"
+                    className="rounded-xl border border-[#167C78]/30 bg-[#BFDCD0] px-3.5 py-2 text-xs font-semibold text-[#105E5B] transition hover:-translate-y-0.5 hover:bg-[#CCFBF1]/70 dark:border-[#E7CF83]/30 dark:bg-[#0D2627] dark:text-[#E7CF83]"
                   >
                     {t('nav.doctorLogin')}
                   </Link>
@@ -97,7 +97,7 @@ export const PublicNavbar: React.FC = () => {
             <button
               type="button"
               onClick={() => setOpen(!open)}
-              className="rounded-xl border border-slate-200 bg-white p-2 text-[#102A43] hover:bg-[#EFF6FF] xl:hidden dark:border-[#1E3248] dark:bg-[#13263B] dark:text-white"
+              className="rounded-xl border border-slate-200 bg-white p-2 text-[#344B3D] hover:bg-[#C9DAF0] xl:hidden dark:border-[#2C433F] dark:bg-[#1D302D] dark:text-white"
               aria-label="Toggle Navigation"
               aria-expanded={open}
             >
@@ -107,7 +107,7 @@ export const PublicNavbar: React.FC = () => {
         </div>
 
         {open && (
-          <div className="animate-ml-pop border-t border-slate-200 px-4 py-4 xl:hidden dark:border-[#1E3248]">
+          <div className="animate-ml-pop border-t border-slate-200 px-4 py-4 xl:hidden dark:border-[#2C433F]">
             <div className="flex flex-col gap-2 text-sm font-medium">
               {navItems.map((item) =>
                 item.isHash ? (
@@ -115,7 +115,7 @@ export const PublicNavbar: React.FC = () => {
                     key={item.label}
                     href={item.to}
                     onClick={() => setOpen(false)}
-                    className="rounded-xl px-3 py-2 hover:bg-[#EFF6FF] dark:hover:bg-[#13263B]"
+                    className="rounded-xl px-3 py-2 hover:bg-[#C9DAF0] dark:hover:bg-[#1D302D]"
                   >
                     {item.label}
                   </a>
@@ -124,7 +124,7 @@ export const PublicNavbar: React.FC = () => {
                     key={item.label}
                     to={item.to}
                     onClick={() => setOpen(false)}
-                    className="rounded-xl px-3 py-2 hover:bg-[#EFF6FF] dark:hover:bg-[#13263B]"
+                    className="rounded-xl px-3 py-2 hover:bg-[#C9DAF0] dark:hover:bg-[#1D302D]"
                   >
                     {item.label}
                   </Link>

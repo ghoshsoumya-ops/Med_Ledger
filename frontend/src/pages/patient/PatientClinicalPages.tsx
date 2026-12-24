@@ -68,7 +68,7 @@ export const MedicinesPage: React.FC = () => {
   return (
     <AppShell>
       <div className="space-y-6">
-        <h1 className="text-2xl font-bold text-[#102A43] dark:text-white">{t('nav.medicines')}</h1>
+        <h1 className="text-2xl font-bold text-[#344B3D] dark:text-white">{t('nav.medicines')}</h1>
 
         <form onSubmit={handleAdd} className="card-surface grid gap-3 p-4 sm:grid-cols-4">
           <input required placeholder="Medicine name" value={name} onChange={(e) => setName(e.target.value)} className="input-field" />
@@ -121,7 +121,7 @@ export const MedicinesPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setFeedbackId(feedbackId === m.id ? null : m.id)}
-                    className="text-xs font-medium text-[#2563EB] hover:underline"
+                    className="text-xs font-medium text-[#167C78] hover:underline"
                   >
                     Record dose change / stop / side effect
                   </button>
@@ -190,7 +190,7 @@ export const AllergiesPage: React.FC = () => {
   return (
     <AppShell>
       <div className="space-y-6">
-        <h1 className="text-2xl font-bold text-[#102A43] dark:text-white">{t('nav.allergies')}</h1>
+        <h1 className="text-2xl font-bold text-[#344B3D] dark:text-white">{t('nav.allergies')}</h1>
         <form onSubmit={handleAdd} className="card-surface grid gap-3 p-4 sm:grid-cols-4">
           <input required placeholder="Allergen (e.g. Penicillin)" value={allergen} onChange={(e) => setAllergen(e.target.value)} className="input-field" />
           <input placeholder="Reaction (if known)" value={reaction} onChange={(e) => setReaction(e.target.value)} className="input-field" />
@@ -277,7 +277,7 @@ export const InvestigationsPage: React.FC = () => {
   return (
     <AppShell>
       <div className="space-y-6">
-        <h1 className="text-2xl font-bold text-[#102A43] dark:text-white">{t('nav.investigations')}</h1>
+        <h1 className="text-2xl font-bold text-[#344B3D] dark:text-white">{t('nav.investigations')}</h1>
         <form onSubmit={handleAdd} className="card-surface grid gap-3 p-4 sm:grid-cols-5">
           <input required placeholder="Test name (e.g. CBC)" value={testName} onChange={(e) => setTestName(e.target.value)} className="input-field" />
           <input placeholder="Hospital / Lab" value={lab} onChange={(e) => setLab(e.target.value)} className="input-field" />
@@ -362,7 +362,7 @@ export const TreatmentOutcomesPage: React.FC = () => {
   return (
     <AppShell>
       <div className="space-y-6">
-        <h1 className="text-2xl font-bold text-[#102A43] dark:text-white">{t('nav.outcomes')}</h1>
+        <h1 className="text-2xl font-bold text-[#344B3D] dark:text-white">{t('nav.outcomes')}</h1>
         <form onSubmit={handleAdd} className="card-surface grid gap-3 p-4 sm:grid-cols-5">
           <input required placeholder="Treatment / Medicine" value={treatmentName} onChange={(e) => setTreatmentName(e.target.value)} className="input-field" />
           <select value={outcomeStatus} onChange={(e) => setOutcomeStatus(e.target.value)} className="input-field">
@@ -433,7 +433,7 @@ export const FollowupsPage: React.FC = () => {
   return (
     <AppShell>
       <div className="space-y-6">
-        <h1 className="text-2xl font-bold text-[#102A43] dark:text-white">{t('nav.followups')}</h1>
+        <h1 className="text-2xl font-bold text-[#344B3D] dark:text-white">{t('nav.followups')}</h1>
         <form onSubmit={handleAdd} className="card-surface grid gap-3 p-4 sm:grid-cols-4">
           <input required placeholder="Follow-up title" value={title} onChange={(e) => setTitle(e.target.value)} className="input-field" />
           <input type="date" required value={dueDate} onChange={(e) => setDueDate(e.target.value)} className="input-field" />
@@ -509,7 +509,7 @@ export const DocumentsPage: React.FC = () => {
     <AppShell>
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-2xl font-bold text-[#102A43] dark:text-white">{t('nav.documents')}</h1>
+          <h1 className="text-2xl font-bold text-[#344B3D] dark:text-white">{t('nav.documents')}</h1>
           <Link to="/patient/add-record/photo" className="btn-primary">Upload Prescription / Report</Link>
         </div>
 
@@ -527,7 +527,7 @@ export const DocumentsPage: React.FC = () => {
             filtered.map((d) => (
               <div key={d.id} className="card-surface flex flex-wrap items-center justify-between gap-3 p-4">
                 <div className="flex items-center gap-3">
-                  <FileText className="h-5 w-5 text-[#2563EB]" />
+                  <FileText className="h-5 w-5 text-[#167C78]" />
                   <div>
                     <div className="font-semibold">{d.file_name}</div>
                     <div className="text-xs text-slate-500">

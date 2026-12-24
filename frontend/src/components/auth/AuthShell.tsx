@@ -3,20 +3,21 @@ import { CheckCircle2, ShieldCheck } from 'lucide-react';
 import { LandingNavbar } from '../layout/LandingNavbar';
 import { LandingFooter } from '../layout/LandingFooter';
 import { AuthHealthcareIllustration } from '../illustrations/MedIllustrations';
-import { MedicalFallbackVisual } from '../landing3d/MedicalFallbackVisual';
+import { AuthBackdropParticles } from './AuthBackdropParticles';
 
 interface AuthShellProps {
   badgeText?: string;
   headline: string;
   subtext: string;
   bullets?: string[];
+  variant?: 'patient' | 'doctor' | 'admin' | 'onboarding';
   children: React.ReactNode;
 }
 
 /**
- * Shared warm ivory / sage / moss / very-light-orange glassmorphic two-column shell
- * for Get Started, Registration, Login, and OAuth Callback screens.
- * Includes subtle pointer-following ambient glow (disabled on touch devices & reduced motion).
+ * Shared Warm Ivory / Soft Eucalyptus / Deep Teal / Mist Blue / Soft Terracotta / Champagne Gold
+ * glassmorphic two-column shell for Get Started, Registration, Login, and OAuth Callback screens.
+ * Includes animated ambient DNA/molecular backdrop particles & cursor-following light.
  */
 export const AuthShell: React.FC<AuthShellProps> = ({
   badgeText = 'One Patient. One Medical Memory. Every Hospital.',
@@ -27,6 +28,7 @@ export const AuthShell: React.FC<AuthShellProps> = ({
     'Verified doctor onboarding with admin approval',
     'Consent-first sharing & Smart Share PDFs',
   ],
+  variant = 'patient',
   children,
 }) => {
   const shellRef = useRef<HTMLDivElement>(null);
@@ -64,9 +66,7 @@ export const AuthShell: React.FC<AuthShellProps> = ({
       <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
         <div className="ml-ambient-orange-layer absolute -inset-16" />
         <div className="ml-ambient-sage-layer absolute -inset-12" />
-        <div className="absolute -right-24 top-1/2 h-[640px] w-[640px] -translate-y-1/2 opacity-[0.22] blur-[1px]">
-          <MedicalFallbackVisual />
-        </div>
+        <AuthBackdropParticles variant={variant} />
         <div className="ml-pointer-glow absolute inset-0" />
       </div>
 
@@ -76,7 +76,7 @@ export const AuthShell: React.FC<AuthShellProps> = ({
         <main className="mx-auto flex w-full max-w-6xl flex-1 items-center px-4 py-8 sm:px-6 lg:py-12">
           <div className="ml-glass-hero grid w-full overflow-hidden rounded-[2rem] lg:grid-cols-12">
             {/* Left Branding & Healthcare Visual Panel */}
-            <div className="hidden flex-col justify-between bg-gradient-to-br from-[#233C2F] via-[#2F4F3E] to-[#3B624D] p-8 text-[#FAF8F3] lg:col-span-5 lg:flex xl:p-10">
+            <div className="hidden flex-col justify-between bg-gradient-to-br from-[#344B3D] via-[#167C78] to-[#1B3A3D] p-8 text-[#F6F3EB] lg:col-span-5 lg:flex xl:p-10">
               <div>
                 <div className="inline-flex items-center gap-2 rounded-full bg-[#FBE6D4]/15 px-3 py-1 text-[11px] font-semibold text-[#FBE6D4]">
                   <ShieldCheck className="h-3.5 w-3.5" />

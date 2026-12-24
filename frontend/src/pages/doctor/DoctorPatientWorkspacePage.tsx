@@ -160,10 +160,10 @@ export const DoctorPatientWorkspacePage: React.FC = () => {
         {/* Patient Banner */}
         <div className="card-surface flex flex-wrap items-center justify-between gap-4 p-5">
           <div>
-            <div className="text-xs font-semibold uppercase text-[#0D9488]">
+            <div className="text-xs font-semibold uppercase text-[#167C78]">
               {workspace.patient.medledger_patient_code} • Active Consent until {workspace.consent_grant.expires_at.slice(0, 16).replace('T', ' ')}
             </div>
-            <h1 className="text-2xl font-bold text-[#102A43] dark:text-white">{workspace.patient.full_name}</h1>
+            <h1 className="text-2xl font-bold text-[#344B3D] dark:text-white">{workspace.patient.full_name}</h1>
             <div className="text-xs text-slate-500">
               {workspace.patient.gender || t('common.notRecorded')} • Blood: {workspace.patient.blood_group || t('common.notRecorded')} • {workspace.patient.district || 'West Bengal'}
             </div>
@@ -182,7 +182,7 @@ export const DoctorPatientWorkspacePage: React.FC = () => {
                 onClick={() => setTab(key)}
                 className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${
                   tab === key
-                    ? 'bg-[#102A43] text-white dark:bg-[#0D9488]'
+                    ? 'bg-[#344B3D] text-white dark:bg-[#167C78]'
                     : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
                 }`}
               >
@@ -220,9 +220,9 @@ export const DoctorPatientWorkspacePage: React.FC = () => {
                 )}
 
                 {/* Bilingual Summary Banner */}
-                <div className="card-surface border-l-4 border-l-[#0D9488] p-5">
+                <div className="card-surface border-l-4 border-l-[#167C78] p-5">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-                    <span className="font-bold uppercase text-[#0D9488]">{t('briefing.bilingualRecap')}</span>
+                    <span className="font-bold uppercase text-[#167C78]">{t('briefing.bilingualRecap')}</span>
                     <span>
                       Memory: <strong>{briefing.memory_retrieval.mode}</strong> • Retrieved: {briefing.memory_retrieval.retrieved_at.slice(0, 19).replace('T', ' ')}
                     </span>
@@ -461,7 +461,7 @@ export const DoctorPatientWorkspacePage: React.FC = () => {
 
             <form onSubmit={handleSaveConsultation} className="card-surface space-y-4 p-5">
               <h2 className="flex items-center gap-2 text-sm font-bold">
-                <Stethoscope className="h-4 w-4 text-[#0D9488]" /> Record New Consultation (PostgreSQL + Geniffy)
+                <Stethoscope className="h-4 w-4 text-[#167C78]" /> Record New Consultation (PostgreSQL + Geniffy)
               </h2>
               <div className="grid gap-3 sm:grid-cols-2">
                 <input type="date" required value={visitDate} onChange={(e) => setVisitDate(e.target.value)} className="input-field" />

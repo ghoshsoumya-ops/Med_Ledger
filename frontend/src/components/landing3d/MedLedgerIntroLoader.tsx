@@ -242,9 +242,9 @@ export const MedLedgerIntroLoader: React.FC<MedLedgerIntroLoaderProps> = ({
           >
             <defs>
               <linearGradient id="ml-intro-ecg-active" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="#344B3D" stopOpacity="0.45" />
-                <stop offset="60%" stopColor="#344B3D" stopOpacity="1" />
-                <stop offset="100%" stopColor="#C8875A" stopOpacity="0.95" />
+                <stop offset="0%" stopColor="#167C78" stopOpacity="0.5" />
+                <stop offset="55%" stopColor="#167C78" stopOpacity="1" />
+                <stop offset="100%" stopColor="#D4B657" stopOpacity="0.95" />
               </linearGradient>
               <clipPath id="ml-intro-ecg-progress">
                 <rect x="0" y="0" width={Math.max(24, progress * 480)} height="92" />

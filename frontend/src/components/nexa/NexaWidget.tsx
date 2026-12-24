@@ -436,10 +436,10 @@ export const NexaWidget: React.FC = () => {
           className="nexa-glass-panel animate-ml-pop fixed bottom-3 right-3 z-50 flex h-[min(86vh,720px)] w-[calc(100vw-24px)] max-w-[445px] flex-col overflow-hidden rounded-[26px] text-[#1F2D25] shadow-[0_30px_80px_-20px_rgba(25,41,32,0.45)] sm:bottom-5 sm:right-5 dark:text-[#EFF4EE]"
         >
           {/* Compact Top Action Bar */}
-          <div className="flex items-center justify-between bg-[#2F4F3E] px-4 py-2.5 text-[#FAF8F3] dark:bg-[#16261E]">
+          <div className="flex items-center justify-between bg-gradient-to-r from-[#344B3D] via-[#167C78] to-[#2D6764] px-4 py-2.5 text-[#F6F3EB] dark:from-[#162623] dark:to-[#1E3B39]">
             <div className="flex items-center gap-2">
               <span className="text-sm font-extrabold tracking-[0.12em]">NEXA</span>
-              <span className="rounded-full bg-[#FBE6D4]/20 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#FBE6D4]">
+              <span className="rounded-full bg-[#E7CF83]/22 px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[#E7CF83]">
                 MedLedger AI
               </span>
               {lastAnswerMode && (

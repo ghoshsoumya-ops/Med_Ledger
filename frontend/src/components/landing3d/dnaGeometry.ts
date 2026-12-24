@@ -26,11 +26,11 @@ export function createStudioEnvironment(renderer: THREE.WebGLRenderer): THREE.Te
 
   const panelGeo = new THREE.PlaneGeometry(14, 14);
   const panels: Array<{ pos: [number, number, number]; rot: [number, number, number]; color: string; intensity: number }> = [
-    { pos: [0, 9, 2], rot: [Math.PI / 2, 0, 0], color: '#FFFDF8', intensity: 1.5 },
-    { pos: [9, 3, 5], rot: [0, -Math.PI / 2.6, 0], color: '#F4DCC7', intensity: 1.2 },
-    { pos: [-9, 2, 4], rot: [0, Math.PI / 2.6, 0], color: '#DCE8DC', intensity: 1.15 },
-    { pos: [0, -8, -2], rot: [-Math.PI / 2, 0, 0], color: '#344B3D', intensity: 0.7 },
-    { pos: [0, 2, -10], rot: [0, 0, 0], color: '#FFFFFF', intensity: 0.9 },
+    { pos: [0, 9, 2], rot: [Math.PI / 2, 0, 0], color: '#F6F3EB', intensity: 1.55 },     // Warm Ivory top
+    { pos: [9, 3, 5], rot: [0, -Math.PI / 2.6, 0], color: '#F0C5A9', intensity: 1.3 },   // Soft Terracotta right
+    { pos: [-9, 2, 4], rot: [0, Math.PI / 2.6, 0], color: '#C9DAF0', intensity: 1.35 },  // Mist Blue left
+    { pos: [0, -8, -2], rot: [-Math.PI / 2, 0, 0], color: '#344B3D', intensity: 0.75 }, // Forest Moss floor
+    { pos: [0, 2, -10], rot: [0, 0, 0], color: '#E7CF83', intensity: 1.05 },            // Champagne Gold rim
   ];
 
   const tempMats: THREE.Material[] = [];
@@ -156,9 +156,9 @@ export function buildHelixSpec(isMobile: boolean): HelixGeometrySpec {
         position.z * (1.8 + rand() * 1.8) + (rand() - 0.5) * 3.0
       );
 
-      // Gentle palette distribution: moss, sage, ivory pearl, occasional soft peach
+      // Balanced palette: Deep Teal, Soft Eucalyptus, Mist Blue, Champagne Gold
       const cPick = rand();
-      const colorIndex = cPick < 0.34 ? 0 : cPick < 0.68 ? 1 : cPick < 0.88 ? 2 : 3;
+      const colorIndex = cPick < 0.30 ? 0 : cPick < 0.56 ? 1 : cPick < 0.80 ? 2 : 3;
 
       beads.push({
         position,
@@ -199,11 +199,11 @@ export function buildAmbientParticles(
   const seeds = new Float32Array(count);
 
   const palette = [
-    new THREE.Color('#344B3D'), // moss green
-    new THREE.Color('#567562'), // botanical sage-moss
-    new THREE.Color('#9AB39B'), // luminous sage
-    new THREE.Color('#EAE4D6'), // warm ivory pearl
-    new THREE.Color('#E3B690'), // soft peach accent
+    new THREE.Color('#BFDCD0'), // Soft Eucalyptus
+    new THREE.Color('#C9DAF0'), // Mist Blue
+    new THREE.Color('#167C78'), // Deep Teal
+    new THREE.Color('#E7CF83'), // Champagne Gold
+    new THREE.Color('#F0C5A9'), // Soft Terracotta (occasional)
   ];
 
   const hubs = getHospitalHubs();
@@ -278,7 +278,7 @@ export function buildAmbientParticles(
     calm[i3 + 1] = (rand() - 0.5) * 3.0;
     calm[i3 + 2] = Math.sin(cAng) * cRad * 0.5 - 0.8;
 
-    const cIdx = rand() < 0.32 ? 0 : rand() < 0.58 ? 1 : rand() < 0.8 ? 2 : rand() < 0.9 ? 3 : 4;
+    const cIdx = rand() < 0.28 ? 0 : rand() < 0.56 ? 1 : rand() < 0.76 ? 2 : rand() < 0.90 ? 3 : 4;
     const c = palette[cIdx];
     colors[i3] = c.r;
     colors[i3 + 1] = c.g;

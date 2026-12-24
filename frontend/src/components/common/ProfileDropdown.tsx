@@ -82,16 +82,16 @@ export const ProfileDropdown: React.FC = () => {
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label="Account menu"
-        className="inline-flex items-center gap-2.5 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-left transition hover:border-[#93C5FD] hover:bg-[#EFF6FF] focus:outline-none focus:ring-2 focus:ring-[#2563EB] dark:border-[#1E3248] dark:bg-[#13263B] dark:hover:bg-[#18314A]"
+        className="inline-flex items-center gap-2.5 rounded-xl border border-slate-200 bg-white px-2.5 py-1.5 text-left transition hover:border-[#A8C5E8] hover:bg-[#C9DAF0] focus:outline-none focus:ring-2 focus:ring-[#167C78] dark:border-[#2C433F] dark:bg-[#1D302D] dark:hover:bg-[#24403D]"
       >
-        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-[#102A43] via-[#1D4ED8] to-[#0D9488] text-xs font-bold text-white shadow-sm">
+        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-[#344B3D] via-[#167C78] to-[#167C78] text-xs font-bold text-white shadow-sm">
           {getInitials(user.full_name)}
         </div>
         <div className="hidden min-w-0 sm:block">
-          <div className="max-w-[130px] truncate text-xs font-bold text-[#102A43] dark:text-white">
+          <div className="max-w-[130px] truncate text-xs font-bold text-[#344B3D] dark:text-white">
             {user.full_name}
           </div>
-          <div className="text-[10px] font-semibold uppercase tracking-wider text-[#0D9488] dark:text-[#2DD4BF]">
+          <div className="text-[10px] font-semibold uppercase tracking-wider text-[#167C78] dark:text-[#E7CF83]">
             {user.role}
           </div>
         </div>
@@ -101,7 +101,7 @@ export const ProfileDropdown: React.FC = () => {
       {open && (
         <div
           role="menu"
-          className="animate-ml-pop absolute right-0 z-50 mt-2 w-72 rounded-2xl border border-slate-200 bg-white p-2 shadow-elevated dark:border-[#1E3248] dark:bg-[#0F1E2E]"
+          className="animate-ml-pop absolute right-0 z-50 mt-2 w-72 rounded-2xl border border-slate-200 bg-white p-2 shadow-elevated dark:border-[#2C433F] dark:bg-[#172522]"
         >
           <div className="border-b border-moss-700/10 px-3 py-2.5 dark:border-sage-200/12">
             <div className="truncate font-display text-sm font-bold text-moss-900 dark:text-white">
@@ -133,9 +133,9 @@ export const ProfileDropdown: React.FC = () => {
                 setOpen(false);
                 navigate(profileRoute);
               }}
-              className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-[#EFF6FF] dark:text-slate-200 dark:hover:bg-[#18314A]"
+              className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-[#C9DAF0] dark:text-slate-200 dark:hover:bg-[#24403D]"
             >
-              <User className="h-4 w-4 text-[#2563EB]" />
+              <User className="h-4 w-4 text-[#167C78]" />
               <span>{t('profileMenu.profile')}</span>
             </button>
             <button
@@ -145,16 +145,16 @@ export const ProfileDropdown: React.FC = () => {
                 setOpen(false);
                 navigate(settingsRoute);
               }}
-              className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-[#EFF6FF] dark:text-slate-200 dark:hover:bg-[#18314A]"
+              className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 transition hover:bg-[#C9DAF0] dark:text-slate-200 dark:hover:bg-[#24403D]"
             >
-              <Settings className="h-4 w-4 text-[#0D9488]" />
+              <Settings className="h-4 w-4 text-[#167C78]" />
               <span>{t('profileMenu.settings')}</span>
             </button>
           </div>
 
-          <div className="border-t border-slate-100 px-3 py-2 dark:border-[#1E3248]">
+          <div className="border-t border-slate-100 px-3 py-2 dark:border-[#2C433F]">
             <div className="mb-1.5 flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              <Globe className="h-3.5 w-3.5 text-[#0D9488]" />
+              <Globe className="h-3.5 w-3.5 text-[#167C78]" />
               <span>{t('profileMenu.language')}</span>
             </div>
             <div className="grid grid-cols-2 gap-1.5">
@@ -170,8 +170,8 @@ export const ProfileDropdown: React.FC = () => {
                     onClick={() => handleLanguage(code)}
                     className={`flex items-center justify-between rounded-lg px-2.5 py-1.5 text-xs font-semibold transition ${
                       active
-                        ? 'bg-[#102A43] text-white dark:bg-[#0D9488]'
-                        : 'bg-slate-50 text-slate-700 hover:bg-[#EFF6FF] dark:bg-[#13263B] dark:text-slate-200'
+                        ? 'bg-[#344B3D] text-white dark:bg-[#167C78]'
+                        : 'bg-slate-50 text-slate-700 hover:bg-[#C9DAF0] dark:bg-[#1D302D] dark:text-slate-200'
                     }`}
                   >
                     <span>{label}</span>
@@ -182,7 +182,7 @@ export const ProfileDropdown: React.FC = () => {
             </div>
           </div>
 
-          <div className="border-t border-slate-100 px-3 py-2 dark:border-[#1E3248]">
+          <div className="border-t border-slate-100 px-3 py-2 dark:border-[#2C433F]">
             <div className="mb-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
               {t('profileMenu.theme')}
             </div>
@@ -215,7 +215,7 @@ export const ProfileDropdown: React.FC = () => {
             </div>
           </div>
 
-          <div className="border-t border-slate-100 pt-1.5 dark:border-[#1E3248]">
+          <div className="border-t border-slate-100 pt-1.5 dark:border-[#2C433F]">
             <button
               type="button"
               role="menuitem"

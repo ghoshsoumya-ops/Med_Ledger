@@ -4,13 +4,15 @@ import { ArrowRight, FileHeart, Stethoscope, UserPlus } from 'lucide-react';
 import { LandingNavbar } from '../../components/layout/LandingNavbar';
 import { LandingFooter } from '../../components/layout/LandingFooter';
 import { TiltGlassCard } from '../../components/ui/TiltGlassCard';
+import { AuthBackdropParticles } from '../../components/auth/AuthBackdropParticles';
 
 export const GetStartedPage: React.FC = () => {
   return (
-    <div className="ml-landing-shell relative flex min-h-screen flex-col overflow-x-clip">
+    <div className="ml-living-shell relative flex min-h-screen flex-col overflow-x-clip">
       <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden" aria-hidden="true">
         <div className="ml-ambient-orange-layer absolute -inset-16" />
         <div className="ml-ambient-sage-layer absolute -inset-12" />
+        <AuthBackdropParticles variant="onboarding" />
       </div>
 
       <div className="relative z-10 flex min-h-screen flex-col">

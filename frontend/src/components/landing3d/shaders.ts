@@ -142,19 +142,21 @@ export const NEXA_ORB_FRAGMENT_SHADER = /* glsl */ `
     vec3 viewDir = normalize(vViewPos);
     float fresnel = pow(1.0 - max(dot(vNormal, viewDir), 0.0), 2.35);
 
-    vec3 moss = vec3(0.204, 0.294, 0.239);     // #344B3D
-    vec3 sage = vec3(0.863, 0.910, 0.863);     // #DCE8DC
-    vec3 ivory = vec3(0.961, 0.945, 0.910);    // #F5F1E8
-    vec3 peach = vec3(0.957, 0.863, 0.780);    // #F4DCC7
+    vec3 deepTeal = vec3(0.141, 0.357, 0.349);   // #167C78
+    vec3 mistBlue = vec3(0.863, 0.898, 0.941);   // #C9DAF0
+    vec3 eucalyptus = vec3(0.863, 0.914, 0.894); // #BFDCD0
+    vec3 champagne = vec3(0.910, 0.867, 0.733);  // #E7CF83
+    vec3 forestMoss = vec3(0.204, 0.294, 0.239); // #344B3D
 
     float flow = 0.5 + 0.5 * sin(vNormal.y * 3.6 + vNormal.x * 2.2 - uTime * 0.75 + vWave * 14.0);
-    vec3 inner = mix(moss, sage, smoothstep(0.12, 0.88, flow));
-    inner = mix(inner, peach, smoothstep(0.55, 1.0, flow) * 0.55);
+    vec3 inner = mix(deepTeal, mistBlue, smoothstep(0.15, 0.85, flow));
+    inner = mix(inner, eucalyptus, smoothstep(0.55, 0.95, sin(vNormal.z * 3.0 + uTime * 0.4)) * 0.38);
+    inner = mix(inner, forestMoss, smoothstep(0.85, 0.2, vNormal.y) * 0.22);
 
-    vec3 col = mix(inner, ivory, fresnel * 0.85);
-    float alpha = mix(0.68, 0.94, fresnel);
+    vec3 col = mix(inner, champagne, fresnel * 0.72);
+    float alpha = mix(0.76, 0.96, fresnel);
     if (uDarkMode > 0.5) {
-      col = mix(col, peach, fresnel * 0.25);
+      col = mix(col, mistBlue, fresnel * 0.22);
     }
     gl_FragColor = vec4(col, alpha);
   }

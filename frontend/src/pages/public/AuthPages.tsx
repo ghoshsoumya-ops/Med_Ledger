@@ -185,6 +185,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ defaultRole = 'patient' })
 
   return (
     <AuthShell
+      variant={isAdminPage ? 'admin' : roleTab === 'doctor' ? 'doctor' : 'patient'}
       badgeText={isAdminPage ? 'Administration Console' : t('brand.tagline')}
       headline={
         isAdminPage
@@ -647,6 +648,7 @@ export const RegisterPage: React.FC<RegisterPageProps> = ({ role }) => {
 
   return (
     <AuthShell
+      variant={role === 'doctor' ? 'doctor' : 'patient'}
       badgeText={role === 'doctor' ? 'Doctor Onboarding' : 'Patient Onboarding'}
       headline={
         role === 'doctor'

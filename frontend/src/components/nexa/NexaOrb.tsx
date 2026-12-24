@@ -55,16 +55,16 @@ export const NexaOrb: React.FC<NexaOrbProps> = ({
       ? 'nexa-halo-pulse'
       : 'nexa-core-idle';
 
-  // Warm organic healthcare palette: ivory core, sage/teal glow, moss depth, soft peach highlight
+  // Official MedLedger palette: Deep Teal core, Mist Blue glow, Champagne Gold highlights, Soft Eucalyptus & Forest Moss
   const haloStops = isError
-    ? { a: '#FDE6D2', b: '#FB7185', c: '#881337', accent: '#FDBA74' }
+    ? { a: '#F0C5A9', b: '#C4684B', c: '#6E2D1D', accent: '#E7CF83' }
     : isListening
-      ? { a: '#FFF5EB', b: '#5AA48B', c: '#234B3A', accent: '#F5CCA8' }
+      ? { a: '#C9DAF0', b: '#167C78', c: '#192920', accent: '#E7CF83' }
       : isSearching
-        ? { a: '#ECFDF5', b: '#4C9A84', c: '#1E4636', accent: '#FBE6D4' }
+        ? { a: '#BFDCD0', b: '#4F7191', c: '#167C78', accent: '#E7CF83' }
         : isSpeaking
-          ? { a: '#FFF4E6', b: '#E8B58A', c: '#2F4F3E', accent: '#DCE7DB' }
-          : { a: '#F4F8F3', b: '#4E866F', c: '#244132', accent: '#F5CCA8' };
+          ? { a: '#F0C5A9', b: '#167C78', c: '#344B3D', accent: '#E7CF83' }
+          : { a: '#C9DAF0', b: '#167C78', c: '#344B3D', accent: '#E7CF83' };
 
   const clampedLevel = isListening ? Math.max(0, Math.min(1, audioLevel)) : 0;
   const dynamicScale = isListening ? 1 + clampedLevel * 0.14 : 1;

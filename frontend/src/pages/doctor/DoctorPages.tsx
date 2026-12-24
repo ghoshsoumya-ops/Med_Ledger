@@ -82,7 +82,7 @@ export const DoctorDashboard: React.FC = () => {
 
           {doctor.verification_status === 'verified' && (
             <form onSubmit={handleClaimQr} className="card-surface flex flex-col gap-3 p-5 sm:flex-row sm:items-center">
-              <QrCode className="h-5 w-5 shrink-0 text-[#0D9488]" />
+              <QrCode className="h-5 w-5 shrink-0 text-[#167C78]" />
               <input
                 required
                 placeholder={t('doctor.claimQr')}
@@ -97,7 +97,7 @@ export const DoctorDashboard: React.FC = () => {
 
           <div className="card-surface space-y-3 p-5">
             <h2 className="flex items-center gap-2 text-sm font-bold">
-              <ShieldCheck className="h-4 w-4 text-[#2563EB]" />
+              <ShieldCheck className="h-4 w-4 text-[#167C78]" />
               <span>Active Authorized Patient Grants ({activeGrants.length})</span>
             </h2>
             {activeGrants.length === 0 ? (
@@ -182,7 +182,7 @@ export const DoctorSearchConsentPage: React.FC = () => {
   return (
     <AppShell>
       <div className="space-y-6">
-        <h1 className="text-2xl font-bold text-[#102A43] dark:text-white">{t('nav.patientSearch')}</h1>
+        <h1 className="text-2xl font-bold text-[#344B3D] dark:text-white">{t('nav.patientSearch')}</h1>
 
         {err && <div className="rounded-xl bg-red-50 p-3 text-xs text-red-700 dark:bg-red-950/50 dark:text-red-300">{err}</div>}
         {msg && <div className="rounded-xl bg-emerald-50 p-3 text-xs text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200">{msg}</div>}
@@ -222,7 +222,7 @@ export const DoctorSearchConsentPage: React.FC = () => {
         )}
 
         {selectedPatient && (
-          <form onSubmit={handleRequestConsent} className="card-surface space-y-3 border-2 border-[#2563EB] p-5">
+          <form onSubmit={handleRequestConsent} className="card-surface space-y-3 border-2 border-[#167C78] p-5">
             <h2 className="text-sm font-bold">Request Consent from {selectedPatient.full_name}</h2>
             <input
               required
@@ -279,7 +279,7 @@ export const DoctorAccessHistoryPage: React.FC = () => {
   return (
     <AppShell>
       <div className="space-y-4">
-        <h1 className="text-2xl font-bold text-[#102A43] dark:text-white">{t('nav.accessHistory')}</h1>
+        <h1 className="text-2xl font-bold text-[#344B3D] dark:text-white">{t('nav.accessHistory')}</h1>
         <div className="card-surface overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="border-b border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-800/50">

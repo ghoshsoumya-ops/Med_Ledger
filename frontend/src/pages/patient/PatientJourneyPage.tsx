@@ -57,11 +57,11 @@ export const PatientJourneyPage: React.FC = () => {
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-bold text-[#102A43] dark:text-white">{t('nav.journey')}</h1>
+            <h1 className="text-2xl font-bold text-[#344B3D] dark:text-white">{t('nav.journey')}</h1>
             <p className="text-xs text-slate-500">Chronological record across hospitals with source and verification status.</p>
           </div>
           <button type="button" onClick={toggleGraph} className="btn-secondary">
-            <Network className="h-4 w-4 text-[#0D9488]" />
+            <Network className="h-4 w-4 text-[#167C78]" />
             <span>{showGraph ? 'Hide Medical Memory Graph' : 'Show Medical Memory Graph'}</span>
           </button>
         </div>
@@ -105,7 +105,7 @@ export const PatientJourneyPage: React.FC = () => {
             <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
               {graph.nodes.map((n: any) => (
                 <div key={n.id} className="rounded-lg border border-slate-200 p-2.5 text-xs dark:border-slate-700">
-                  <span className="mr-2 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold uppercase text-[#0D9488] dark:bg-slate-800">
+                  <span className="mr-2 rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold uppercase text-[#167C78] dark:bg-slate-800">
                     {n.type}
                   </span>
                   <span className="font-medium">{n.label}</span>
@@ -121,19 +121,19 @@ export const PatientJourneyPage: React.FC = () => {
         ) : events.length === 0 ? (
           <div className="card-surface p-6 text-sm text-slate-500">{t('common.noRecords')}</div>
         ) : (
-          <div className="space-y-3 border-l-2 border-[#0D9488]/40 pl-4">
+          <div className="space-y-3 border-l-2 border-[#167C78]/40 pl-4">
             {events.map((ev) => (
               <div key={`${ev.event_type}-${ev.id}`} className="card-surface p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <span className="rounded bg-[#102A43] px-2 py-0.5 text-[10px] font-semibold uppercase text-white dark:bg-[#0D9488]">
+                    <span className="rounded bg-[#344B3D] px-2 py-0.5 text-[10px] font-semibold uppercase text-white dark:bg-[#167C78]">
                       {ev.event_type}
                     </span>
                     <span className="text-sm font-bold">{ev.title}</span>
                   </div>
                   <span className="text-xs font-medium text-slate-500">{ev.date}</span>
                 </div>
-                {ev.subtitle && <div className="mt-1 text-xs font-medium text-[#2563EB]">{ev.subtitle}</div>}
+                {ev.subtitle && <div className="mt-1 text-xs font-medium text-[#167C78]">{ev.subtitle}</div>}
                 {ev.details && <p className="mt-1.5 text-xs text-slate-600 dark:text-slate-300">{ev.details}</p>}
                 <div className="mt-2 flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
                   <StatusBadge status={ev.verification_status} />

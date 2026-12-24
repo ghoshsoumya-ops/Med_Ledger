@@ -42,11 +42,11 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
         <div className="leading-tight">
           <div
             className={`text-lg font-extrabold tracking-tight ${
-              isDarkSurface ? 'text-white' : 'text-[#102A43] dark:text-white'
+              isDarkSurface ? 'text-white' : 'text-[#344B3D] dark:text-white'
             }`}
           >
             Med
-            <span className={isDarkSurface ? 'text-[#5EEAD4]' : 'text-[#0D9488] dark:text-[#2DD4BF]'}>
+            <span className={isDarkSurface ? 'text-[#E7CF83]' : 'text-[#167C78] dark:text-[#E7CF83]'}>
               Ledger
             </span>
           </div>

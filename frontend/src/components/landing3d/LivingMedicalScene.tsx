@@ -123,13 +123,13 @@ const LivingMedicalScene: React.FC<LivingMedicalSceneProps> = ({
     const envTexture = createStudioEnvironment(renderer);
     scene.environment = envTexture;
 
-    // ── Studio Lighting (Warm Ivory, Sage Bounce, Moss Ground, Peach Rim) ──
-    const hemi = new THREE.HemisphereLight('#FFFDF8', '#526B5B', 1.35);
-    const keyLight = new THREE.DirectionalLight('#FFF6EA', 2.2);
+    // ── Studio Lighting (Warm Ivory, Mist Blue, Soft Terracotta, Forest Moss) ──
+    const hemi = new THREE.HemisphereLight('#F6F3EB', '#344B3D', 1.4);
+    const keyLight = new THREE.DirectionalLight('#F0C5A9', 2.0);
     keyLight.position.set(6, 7, 8);
-    const rimLight = new THREE.DirectionalLight('#DCE8DC', 1.5);
+    const rimLight = new THREE.DirectionalLight('#C9DAF0', 1.85);
     rimLight.position.set(-7, 2, -5);
-    const warmPoint = new THREE.PointLight('#F4DCC7', 2.6, 18);
+    const warmPoint = new THREE.PointLight('#E7CF83', 2.6, 18);
     warmPoint.position.set(3.2, 1.5, 4.5);
     scene.add(hemi, keyLight, rimLight, warmPoint);
 
@@ -168,26 +168,26 @@ const LivingMedicalScene: React.FC<LivingMedicalSceneProps> = ({
 
     const glassStrandMatA = track(
       new THREE.MeshPhysicalMaterial({
-        color: '#3D5E4B',
+        color: '#167C78', // Deep Teal primary strand
         roughness: 0.14,
         metalness: 0.08,
         clearcoat: 1.0,
         clearcoatRoughness: 0.08,
         transparent: true,
         opacity: 0,
-        envMapIntensity: 1.45,
+        envMapIntensity: 1.5,
       })
     );
     const glassStrandMatB = track(
       new THREE.MeshPhysicalMaterial({
-        color: '#88A68D',
+        color: '#B8D4CD', // Soft Eucalyptus complementary strand
         roughness: 0.16,
         metalness: 0.06,
         clearcoat: 1.0,
         clearcoatRoughness: 0.1,
         transparent: true,
         opacity: 0,
-        envMapIntensity: 1.5,
+        envMapIntensity: 1.6,
       })
     );
 
@@ -210,10 +210,10 @@ const LivingMedicalScene: React.FC<LivingMedicalSceneProps> = ({
     );
     const beadMesh = new THREE.InstancedMesh(beadGeo, beadMat, helixSpec.beads.length);
     const beadColors = [
-      new THREE.Color('#344B3D'),
-      new THREE.Color('#7C9A84'),
-      new THREE.Color('#EAE5DA'),
-      new THREE.Color('#ECC9AA'),
+      new THREE.Color('#167C78'), // Deep Teal
+      new THREE.Color('#BFDCD0'), // Soft Eucalyptus
+      new THREE.Color('#C4D4E6'), // Mist Blue
+      new THREE.Color('#E7CF83'), // Champagne Gold
     ];
     helixSpec.beads.forEach((b, idx) => {
       beadMesh.setColorAt(idx, beadColors[b.colorIndex]);
@@ -225,7 +225,7 @@ const LivingMedicalScene: React.FC<LivingMedicalSceneProps> = ({
     const rungGeo = track(new THREE.CylinderGeometry(0.032, 0.032, 1, 10));
     const rungMat = track(
       new THREE.MeshPhysicalMaterial({
-        color: '#D6E2D5',
+        color: '#C9DAF0', // Mist Blue connecting bridges
         roughness: 0.18,
         metalness: 0.08,
         clearcoat: 0.9,
@@ -248,7 +248,7 @@ const LivingMedicalScene: React.FC<LivingMedicalSceneProps> = ({
     );
     const bondMesh = new THREE.InstancedMesh(bondGeo, bondMat, helixSpec.rungs.length);
     helixSpec.rungs.forEach((r, idx) => {
-      bondMesh.setColorAt(idx, new THREE.Color(r.isAccent ? '#E7B992' : '#4E6E5B'));
+      bondMesh.setColorAt(idx, new THREE.Color(r.isAccent ? '#E7CF83' : idx % 2 === 0 ? '#167C78' : '#F0C5A9'));
     });
     if (bondMesh.instanceColor) bondMesh.instanceColor.needsUpdate = true;
     dnaGroup.add(rungMesh, bondMesh);
@@ -312,7 +312,7 @@ const LivingMedicalScene: React.FC<LivingMedicalSceneProps> = ({
     const hubs = getHospitalHubs();
     const hubMat = track(
       new THREE.MeshPhysicalMaterial({
-        color: '#344B3D',
+        color: '#167C78', // Deep Teal hospital nodes
         roughness: 0.2,
         metalness: 0.08,
         clearcoat: 1.0,
@@ -322,7 +322,7 @@ const LivingMedicalScene: React.FC<LivingMedicalSceneProps> = ({
     );
     const coreHubMat = track(
       new THREE.MeshPhysicalMaterial({
-        color: '#E7B992',
+        color: '#E7CF83', // Champagne Gold central patient core
         roughness: 0.16,
         clearcoat: 1.0,
         transparent: true,
@@ -339,7 +339,7 @@ const LivingMedicalScene: React.FC<LivingMedicalSceneProps> = ({
 
     const netLineMat = track(
       new THREE.LineBasicMaterial({
-        color: '#496E58',
+        color: '#4F7191', // Mist Blue filaments
         transparent: true,
         opacity: 0,
       })
@@ -360,7 +360,7 @@ const LivingMedicalScene: React.FC<LivingMedicalSceneProps> = ({
     const docGeo = track(new THREE.BoxGeometry(0.38, 0.5, 0.032));
     const docMat = track(
       new THREE.MeshPhysicalMaterial({
-        color: '#F5F1E8',
+        color: '#F6F3EB', // Warm Ivory document plates
         roughness: 0.16,
         metalness: 0.04,
         clearcoat: 0.9,
@@ -458,7 +458,7 @@ const LivingMedicalScene: React.FC<LivingMedicalSceneProps> = ({
     const shieldGeo = track(new THREE.IcosahedronGeometry(isMobile ? 1.45 : 1.85, 1));
     const shieldMat = track(
       new THREE.MeshPhysicalMaterial({
-        color: '#DCE8DC',
+        color: '#C9DAF0', // Mist Blue translucent protective shell
         roughness: 0.14,
         metalness: 0.05,
         clearcoat: 1.0,
@@ -470,7 +470,7 @@ const LivingMedicalScene: React.FC<LivingMedicalSceneProps> = ({
     const shieldWireGeo = track(new THREE.WireframeGeometry(shieldGeo));
     const shieldWireMat = track(
       new THREE.LineBasicMaterial({
-        color: '#344B3D',
+        color: '#344B3D', // Forest Moss structural lattice
         transparent: true,
         opacity: 0,
       })
@@ -622,10 +622,10 @@ const LivingMedicalScene: React.FC<LivingMedicalSceneProps> = ({
       state.darkMode = dark ? 1 : 0;
       pMat.uniforms.uDarkMode.value = state.darkMode;
       nexaMat.uniforms.uDarkMode.value = state.darkMode;
-      orbitMat.color.set(dark ? '#DCE8DC' : '#344B3D');
-      netLineMat.color.set(dark ? '#C4D7C3' : '#496E58');
-      nexaRingMat.color.set(dark ? '#F4DCC7' : '#344B3D');
-      shieldWireMat.color.set(dark ? '#F4DCC7' : '#344B3D');
+      orbitMat.color.set(dark ? '#BFDCD0' : '#167C78');
+      netLineMat.color.set(dark ? '#C9DAF0' : '#4F7191');
+      nexaRingMat.color.set(dark ? '#E7CF83' : '#167C78');
+      shieldWireMat.color.set(dark ? '#E7CF83' : '#344B3D');
     };
     syncThemeColors();
     const themeObs = new MutationObserver(syncThemeColors);

@@ -164,17 +164,17 @@ export const PatientDashboard: React.FC = () => {
         {data.next_important_action && (
           <Link
             to={data.next_important_action.link}
-            className="card-interactive flex items-center justify-between border-l-4 border-l-[#2563EB] p-4"
+            className="card-interactive flex items-center justify-between border-l-4 border-l-[#167C78] p-4"
           >
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EFF6FF] text-[#2563EB] dark:bg-[#13263B] dark:text-[#60A5FA]">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#C9DAF0] text-[#167C78] dark:bg-[#1D302D] dark:text-[#C9DAF0]">
                 <CalendarClock className="h-5 w-5" />
               </div>
               <div>
-                <div className="text-[11px] font-bold uppercase tracking-wider text-[#2563EB] dark:text-[#60A5FA]">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-[#167C78] dark:text-[#C9DAF0]">
                   {t('patient.nextAction')}
                 </div>
-                <div className="mt-0.5 text-sm font-semibold text-[#102A43] dark:text-white">
+                <div className="mt-0.5 text-sm font-semibold text-[#344B3D] dark:text-white">
                   {isBn ? data.next_important_action.title_bn : data.next_important_action.title_en}
                 </div>
               </div>
@@ -375,12 +375,12 @@ export const PatientDashboard: React.FC = () => {
                 <AlertTriangle className="h-4 w-4" />
                 <span>{t('patient.recordedAllergies')}</span>
               </h2>
-              <Link to="/patient/allergies" className="text-xs font-semibold text-[#2563EB] hover:underline">
+              <Link to="/patient/allergies" className="text-xs font-semibold text-[#167C78] hover:underline">
                 Manage
               </Link>
             </div>
             {data.allergies.length === 0 ? (
-              <p className="rounded-xl bg-slate-50 p-4 text-xs text-slate-500 dark:bg-[#0B1928]">{t('common.noRecords')}</p>
+              <p className="rounded-xl bg-slate-50 p-4 text-xs text-slate-500 dark:bg-[#152220]">{t('common.noRecords')}</p>
             ) : (
               <ul className="space-y-2">
                 {data.allergies.map((a: any) => (
@@ -399,22 +399,22 @@ export const PatientDashboard: React.FC = () => {
           {/* Active Medicines */}
           <div className="card-surface p-5">
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="flex items-center gap-2 text-sm font-bold text-[#102A43] dark:text-white">
-                <Pill className="h-4 w-4 text-[#0D9488]" />
+              <h2 className="flex items-center gap-2 text-sm font-bold text-[#344B3D] dark:text-white">
+                <Pill className="h-4 w-4 text-[#167C78]" />
                 <span>{t('patient.activeMedicines')}</span>
               </h2>
-              <Link to="/patient/medicines" className="text-xs font-semibold text-[#2563EB] hover:underline">
+              <Link to="/patient/medicines" className="text-xs font-semibold text-[#167C78] hover:underline">
                 View all
               </Link>
             </div>
             {data.current_medicines.length === 0 ? (
-              <p className="rounded-xl bg-slate-50 p-4 text-xs text-slate-500 dark:bg-[#0B1928]">{t('common.noRecords')}</p>
+              <p className="rounded-xl bg-slate-50 p-4 text-xs text-slate-500 dark:bg-[#152220]">{t('common.noRecords')}</p>
             ) : (
               <ul className="space-y-2">
                 {data.current_medicines.map((m: any) => (
-                  <li key={m.id} className="flex items-center justify-between rounded-xl border border-slate-100 p-3 text-xs transition hover:border-blue-200 hover:bg-[#F8FAFC] dark:border-[#1E3248] dark:hover:bg-[#13263B]">
+                  <li key={m.id} className="flex items-center justify-between rounded-xl border border-slate-100 p-3 text-xs transition hover:border-blue-200 hover:bg-[#F8FAFC] dark:border-[#2C433F] dark:hover:bg-[#1D302D]">
                     <div>
-                      <div className="font-bold text-[#102A43] dark:text-white">{m.name} {m.dosage}</div>
+                      <div className="font-bold text-[#344B3D] dark:text-white">{m.name} {m.dosage}</div>
                       <div className="text-slate-500">{m.frequency} • {m.hospital_name || t('common.notRecorded')}</div>
                     </div>
                     <StatusBadge status={m.status} />
@@ -427,22 +427,22 @@ export const PatientDashboard: React.FC = () => {
           {/* Recent Visits */}
           <div className="card-surface p-5">
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="flex items-center gap-2 text-sm font-bold text-[#102A43] dark:text-white">
-                <ShieldCheck className="h-4 w-4 text-[#2563EB]" />
+              <h2 className="flex items-center gap-2 text-sm font-bold text-[#344B3D] dark:text-white">
+                <ShieldCheck className="h-4 w-4 text-[#167C78]" />
                 <span>{t('patient.recentVisits')}</span>
               </h2>
-              <Link to="/patient/journey" className="text-xs font-semibold text-[#2563EB] hover:underline">
+              <Link to="/patient/journey" className="text-xs font-semibold text-[#167C78] hover:underline">
                 {t('nav.journey')}
               </Link>
             </div>
             {data.recent_visits.length === 0 ? (
-              <p className="rounded-xl bg-slate-50 p-4 text-xs text-slate-500 dark:bg-[#0B1928]">{t('common.noRecords')}</p>
+              <p className="rounded-xl bg-slate-50 p-4 text-xs text-slate-500 dark:bg-[#152220]">{t('common.noRecords')}</p>
             ) : (
-              <ul className="space-y-2.5 border-l-2 border-[#BFDBFE] pl-3 dark:border-[#1E3248]">
+              <ul className="space-y-2.5 border-l-2 border-[#A8C5E8] pl-3 dark:border-[#2C433F]">
                 {data.recent_visits.map((v: any) => (
-                  <li key={v.id} className="rounded-xl border border-slate-100 p-3 text-xs transition hover:border-blue-200 hover:bg-[#F8FAFC] dark:border-[#1E3248] dark:hover:bg-[#13263B]">
+                  <li key={v.id} className="rounded-xl border border-slate-100 p-3 text-xs transition hover:border-blue-200 hover:bg-[#F8FAFC] dark:border-[#2C433F] dark:hover:bg-[#1D302D]">
                     <div className="flex items-center justify-between">
-                      <span className="font-bold text-[#102A43] dark:text-white">{v.hospital_name}</span>
+                      <span className="font-bold text-[#344B3D] dark:text-white">{v.hospital_name}</span>
                       <span className="text-slate-500">{v.visit_date}</span>
                     </div>
                     <div className="mt-1 text-slate-600 dark:text-slate-300">{v.reason_for_visit}</div>
@@ -459,22 +459,22 @@ export const PatientDashboard: React.FC = () => {
           {/* Upcoming Follow-ups & Recent Documents */}
           <div className="card-surface p-5">
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="flex items-center gap-2 text-sm font-bold text-[#102A43] dark:text-white">
+              <h2 className="flex items-center gap-2 text-sm font-bold text-[#344B3D] dark:text-white">
                 <CalendarClock className="h-4 w-4 text-amber-600" />
                 <span>{t('patient.upcomingFollowups')}</span>
               </h2>
-              <Link to="/patient/followups" className="text-xs font-semibold text-[#2563EB] hover:underline">
+              <Link to="/patient/followups" className="text-xs font-semibold text-[#167C78] hover:underline">
                 Manage
               </Link>
             </div>
             {data.upcoming_followups.length === 0 ? (
-              <p className="rounded-xl bg-slate-50 p-4 text-xs text-slate-500 dark:bg-[#0B1928]">{t('common.noRecords')}</p>
+              <p className="rounded-xl bg-slate-50 p-4 text-xs text-slate-500 dark:bg-[#152220]">{t('common.noRecords')}</p>
             ) : (
               <ul className="space-y-2">
                 {data.upcoming_followups.map((f: any) => (
-                  <li key={f.id} className="flex items-center justify-between rounded-xl border border-slate-100 p-3 text-xs transition hover:border-amber-200 dark:border-[#1E3248]">
+                  <li key={f.id} className="flex items-center justify-between rounded-xl border border-slate-100 p-3 text-xs transition hover:border-amber-200 dark:border-[#2C433F]">
                     <div>
-                      <div className="font-bold text-[#102A43] dark:text-white">{f.title}</div>
+                      <div className="font-bold text-[#344B3D] dark:text-white">{f.title}</div>
                       <div className="text-slate-500">{f.due_date} • {f.hospital_name || t('common.notRecorded')}</div>
                     </div>
                     <StatusBadge status={f.status} />
@@ -483,13 +483,13 @@ export const PatientDashboard: React.FC = () => {
               </ul>
             )}
 
-            <div className="mt-4 border-t border-slate-100 pt-3 dark:border-[#1E3248]">
-              <div className="mb-2 flex items-center justify-between text-xs font-bold text-[#102A43] dark:text-white">
+            <div className="mt-4 border-t border-slate-100 pt-3 dark:border-[#2C433F]">
+              <div className="mb-2 flex items-center justify-between text-xs font-bold text-[#344B3D] dark:text-white">
                 <span className="flex items-center gap-1.5">
-                  <FileText className="h-3.5 w-3.5 text-[#2563EB]" />
+                  <FileText className="h-3.5 w-3.5 text-[#167C78]" />
                   Recent Documents
                 </span>
-                <Link to="/patient/documents" className="font-semibold text-[#2563EB] hover:underline">
+                <Link to="/patient/documents" className="font-semibold text-[#167C78] hover:underline">
                   All Docs
                 </Link>
               </div>
@@ -497,9 +497,9 @@ export const PatientDashboard: React.FC = () => {
                 {data.recent_documents.length === 0
                   ? t('common.noRecords')
                   : data.recent_documents.map((d: any) => (
-                      <div key={d.id} className="flex justify-between rounded-lg bg-slate-50 px-2.5 py-1.5 dark:bg-[#0B1928]">
+                      <div key={d.id} className="flex justify-between rounded-lg bg-slate-50 px-2.5 py-1.5 dark:bg-[#152220]">
                         <span className="truncate">{d.file_name}</span>
-                        <span className="ml-2 shrink-0 font-medium text-[#0D9488]">{d.extraction_status}</span>
+                        <span className="ml-2 shrink-0 font-medium text-[#167C78]">{d.extraction_status}</span>
                       </div>
                     ))}
               </div>

@@ -61,11 +61,19 @@ describe('MedLedger Complete UI/UX, 3D Visual & Animation Upgrade', () => {
     expect(hero.textContent).not.toMatch(/Patient Login/i);
     expect(hero.textContent).not.toMatch(/Doctor Login/i);
 
-    // 4-card stats deck
+    // Exact Phase 9 4-card stats deck with honest qualifiers
     expect(screen.getByText('Medical Briefing')).toBeInTheDocument();
-    expect(screen.getByText('Dedicated Access Modes')).toBeInTheDocument();
-    expect(screen.getByText('Language Support')).toBeInTheDocument();
-    expect(screen.getByText('Unified Medical Memory')).toBeInTheDocument();
+    expect(screen.getByText('Dedicated Access Modes + Language Support')).toBeInTheDocument();
+    expect(screen.getByText('Secure Privacy and Login')).toBeInTheDocument();
+    expect(screen.getByText('Live Users')).toBeInTheDocument();
+    expect(screen.getByText(/Illustrative design goal/i)).toBeInTheDocument();
+    expect(screen.getByText(/Demo \/ placeholder statistic/i)).toBeInTheDocument();
+
+    // About 4 connected nodes
+    expect(screen.getByText('Local Clinic')).toBeInTheDocument();
+    expect(screen.getByText('Diagnostic Lab')).toBeInTheDocument();
+    expect(screen.getByText('Hospital')).toBeInTheDocument();
+    expect(screen.getByText('Patient / Medical Memory')).toBeInTheDocument();
 
     // 4-stage flow + Nexa showcase interactive state
     expect(screen.getByText(/01 — COLLECT/i)).toBeInTheDocument();

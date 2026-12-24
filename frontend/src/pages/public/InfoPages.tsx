@@ -9,10 +9,10 @@ import { apiRequest } from '../../services/api';
 export const AboutPage: React.FC = () => {
   const { t } = useTranslation();
   return (
-    <div className="min-h-screen bg-[#F7F9FC] dark:bg-[#07111D]">
+    <div className="min-h-screen bg-[#F6F3EB] dark:bg-[#111B19]">
       <PublicNavbar />
       <div className="mx-auto max-w-4xl space-y-6 px-4 py-12">
-        <h1 className="text-3xl font-extrabold text-[#102A43] dark:text-white">{t('nav.about')} — MedLedger</h1>
+        <h1 className="text-3xl font-extrabold text-[#344B3D] dark:text-white">{t('nav.about')} — MedLedger</h1>
         <p className="text-base leading-relaxed text-slate-600 dark:text-slate-300">
           {t('brand.supporting')} {t('brand.philosophy')}
         </p>
@@ -36,10 +36,10 @@ export const AboutPage: React.FC = () => {
 export const HowItWorksPage: React.FC = () => {
   const { t } = useTranslation();
   return (
-    <div className="min-h-screen bg-[#F7F9FC] dark:bg-[#07111D]">
+    <div className="min-h-screen bg-[#F6F3EB] dark:bg-[#111B19]">
       <PublicNavbar />
       <div className="mx-auto max-w-5xl space-y-6 px-4 py-12">
-        <h1 className="text-3xl font-extrabold text-[#102A43] dark:text-white">{t('landing.howTitle')}</h1>
+        <h1 className="text-3xl font-extrabold text-[#344B3D] dark:text-white">{t('landing.howTitle')}</h1>
         <div className="grid gap-5 md:grid-cols-2">
           {[
             { title: t('landing.stepAdd'), desc: t('landing.stepAddDesc') },
@@ -48,7 +48,7 @@ export const HowItWorksPage: React.FC = () => {
             { title: t('landing.stepContinue'), desc: t('landing.stepContinueDesc') },
           ].map((s) => (
             <div key={s.title} className="card-surface p-6">
-              <h2 className="text-lg font-semibold text-[#0D9488]">{s.title}</h2>
+              <h2 className="text-lg font-semibold text-[#167C78]">{s.title}</h2>
               <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">{s.desc}</p>
             </div>
           ))}
@@ -65,16 +65,16 @@ export const HowItWorksPage: React.FC = () => {
 export const SecurityPrivacyPage: React.FC = () => {
   const { t } = useTranslation();
   return (
-    <div className="min-h-screen bg-[#F7F9FC] dark:bg-[#07111D]">
+    <div className="min-h-screen bg-[#F6F3EB] dark:bg-[#111B19]">
       <PublicNavbar />
       <div className="mx-auto max-w-4xl space-y-6 px-4 py-12">
         <div className="flex items-center gap-3">
-          <ShieldCheck className="h-8 w-8 text-[#0D9488]" />
-          <h1 className="text-3xl font-extrabold text-[#102A43] dark:text-white">{t('nav.security')}</h1>
+          <ShieldCheck className="h-8 w-8 text-[#167C78]" />
+          <h1 className="text-3xl font-extrabold text-[#344B3D] dark:text-white">{t('nav.security')}</h1>
         </div>
         <div className="grid gap-4 md:grid-cols-2">
           <div className="card-surface p-5">
-            <Lock className="h-5 w-5 text-[#2563EB]" />
+            <Lock className="h-5 w-5 text-[#167C78]" />
             <h2 className="mt-2 font-semibold">Geniffy Path 1 Isolation</h2>
             <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">
               Each patient receives an isolated space (`user_patient_uuid`) derived from backend-authenticated identity.
@@ -107,7 +107,7 @@ export const EmergencyPassportPublicPage: React.FC = () => {
   }, [token]);
 
   return (
-    <div className="min-h-screen bg-[#F5F8FC] dark:bg-[#07111D]">
+    <div className="min-h-screen bg-[#F5F8FC] dark:bg-[#111B19]">
       <PublicNavbar />
       <div className="mx-auto max-w-2xl px-4 py-10">
         {error ? (

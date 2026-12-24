@@ -1,6 +1,8 @@
-import React, { Suspense, useCallback, useState } from 'react';
+import React, { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import {
   Activity,
   ArrowDown,
@@ -32,7 +34,6 @@ import { ScrollReveal } from '../../components/common/ScrollReveal';
 import { MedLedgerIntroLoader } from '../../components/landing3d/MedLedgerIntroLoader';
 import { MedicalFallbackVisual } from '../../components/landing3d/MedicalFallbackVisual';
 import { StatsDeckSection } from '../../components/landing3d/StatsDeckSection';
-import { ScrollTimelineThread } from '../../components/landing3d/ScrollTimelineThread';
 import { TiltGlassCard } from '../../components/ui/TiltGlassCard';
 import { MagneticLink } from '../../components/ui/MagneticButton';
 import { TypewriterText } from '../../components/ui/TypewriterText';
@@ -96,6 +97,44 @@ export const LandingPage: React.FC = () => {
 
   const handleSceneReady = useCallback(() => setSceneReady(true), []);
   const handleIntroComplete = useCallback(() => setIntroDone(true), []);
+
+  // Phase 10: Slow reversible central-stack -> outward spread for About 4 connected nodes
+  const aboutSectionRef = useRef<HTMLElement>(null);
+  const aboutCardRefs = useRef<Array<HTMLDivElement | null>>([]);
+  useEffect(() => {
+    const el = aboutSectionRef.current;
+    if (!el || typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (window.innerWidth < 1024) return;
+    gsap.registerPlugin(ScrollTrigger);
+    const offsets = [
+      { x: 115, y: 76, r: -7 },
+      { x: -115, y: 76, r: 6 },
+      { x: 115, y: -76, r: 5 },
+      { x: -115, y: -76, r: -6 },
+    ];
+    const ctx = gsap.context(() => {
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: el,
+          start: 'top 92%',
+          end: 'bottom 44%',
+          scrub: 1.45,
+        },
+      });
+      aboutCardRefs.current.forEach((node, idx) => {
+        if (!node) return;
+        const off = offsets[idx];
+        tl.fromTo(
+          node,
+          { x: off.x, y: off.y, rotation: off.r, scale: 0.9 },
+          { x: 0, y: 0, rotation: 0, scale: 1, ease: 'power2.out' },
+          idx * 0.05
+        );
+      });
+    }, el);
+    return () => ctx.revert();
+  }, []);
 
   const fourStages = [
     {
@@ -214,9 +253,9 @@ export const LandingPage: React.FC = () => {
       description: 'Isolated, patient-owned memory recall for reason-specific doctor consultations.',
       route: '/patient/memory',
       span: 'md:col-span-2',
-      accentClass: 'text-ivory bg-moss-700 dark:text-moss-900 dark:bg-peach-100',
-      bgClass: 'from-[#E4EEE3]/90 via-[#F5F1E8]/85 to-[#DCE8DC]/60 dark:from-[#1B3025]/90 dark:to-[#13221A]/85',
-      tint: 'radial-gradient(380px circle at var(--gx,50%) var(--gy,40%), rgba(86,117,98,0.28), rgba(244,220,199,0.28) 48%, transparent 74%)',
+      accentClass: 'text-[#F6F3EB] bg-[#167C78] dark:text-[#29343B] dark:bg-[#E7CF83]',
+      bgClass: 'from-[#BFDCD0]/94 via-[#F6F3EB]/88 to-[#C9DAF0]/75 dark:from-[#172B29]/92 dark:to-[#18242C]/88',
+      tint: 'radial-gradient(380px circle at var(--gx,50%) var(--gy,40%), rgba(220,229,240,0.62), rgba(36,91,89,0.2) 50%, transparent 74%)',
       icon: <Brain className="h-5 w-5" />,
     },
     {
@@ -226,9 +265,9 @@ export const LandingPage: React.FC = () => {
       description: 'Filter visits, medicines, labs, and outcomes across hospitals.',
       route: '/patient/journey',
       span: 'md:col-span-1',
-      accentClass: 'text-moss-700 bg-ivory-200/90 dark:text-sage-100 dark:bg-moss-800',
-      bgClass: 'from-[#F5F1E8]/92 to-[#E8EFE7]/75 dark:from-[#18271F]/88 dark:to-[#132119]/85',
-      tint: 'radial-gradient(300px circle at var(--gx,50%) var(--gy,40%), rgba(244,220,199,0.45), transparent 72%)',
+      accentClass: 'text-[#29343B] bg-[#C9DAF0] dark:text-[#C9DAF0] dark:bg-[#23323F]',
+      bgClass: 'from-[#C9DAF0]/90 to-[#F6F3EB]/92 dark:from-[#1B2630]/90 dark:to-[#15201E]/86',
+      tint: 'radial-gradient(300px circle at var(--gx,50%) var(--gy,40%), rgba(220,229,240,0.68), transparent 72%)',
       icon: <History className="h-5 w-5" />,
     },
     {
@@ -238,9 +277,9 @@ export const LandingPage: React.FC = () => {
       description: 'Capture handwritten prescriptions and Bengali audio notes with human confirmation.',
       route: '/patient/documents',
       span: 'md:col-span-1',
-      accentClass: 'text-moss-700 bg-sage-100 dark:text-peach-100 dark:bg-moss-800',
-      bgClass: 'from-[#EDF4EC]/92 to-[#FCF3EA]/65 dark:from-[#192A21]/88 dark:to-[#241E18]/80',
-      tint: 'radial-gradient(300px circle at var(--gx,50%) var(--gy,40%), rgba(220,232,220,0.58), transparent 72%)',
+      accentClass: 'text-[#167C78] bg-[#BFDCD0] dark:text-[#E7CF83] dark:bg-[#1E3430]',
+      bgClass: 'from-[#BFDCD0]/90 to-[#F7F2E2]/78 dark:from-[#182C28]/90 dark:to-[#242119]/84',
+      tint: 'radial-gradient(300px circle at var(--gx,50%) var(--gy,40%), rgba(232,221,187,0.58), transparent 72%)',
       icon: <FileText className="h-5 w-5" />,
     },
     {
@@ -250,9 +289,9 @@ export const LandingPage: React.FC = () => {
       description: 'Deterministic allergy conflict alerts surfaced visibly in every briefing.',
       route: '/patient/allergies',
       span: 'md:col-span-1',
-      accentClass: 'text-[#8C401B] bg-peach-100/90 dark:text-peach-200 dark:bg-[#3A271B]',
-      bgClass: 'from-[#FCF3EA]/90 to-[#F5F1E8]/85 dark:from-[#2C2018]/88 dark:to-[#18231D]/85',
-      tint: 'radial-gradient(300px circle at var(--gx,50%) var(--gy,40%), rgba(235,176,128,0.42), transparent 72%)',
+      accentClass: 'text-[#874D32] bg-[#F0C5A9] dark:text-[#F0C5A9] dark:bg-[#3B261C]',
+      bgClass: 'from-[#FBF1EA]/92 to-[#F0C5A9]/58 dark:from-[#2B201A]/90 dark:to-[#1B2220]/84',
+      tint: 'radial-gradient(300px circle at var(--gx,50%) var(--gy,40%), rgba(242,217,200,0.68), transparent 72%)',
       icon: <ShieldAlert className="h-5 w-5" />,
     },
     {
@@ -262,9 +301,9 @@ export const LandingPage: React.FC = () => {
       description: 'Compare past lab values and catch recent duplicate blood panels.',
       route: '/patient/investigations',
       span: 'md:col-span-1',
-      accentClass: 'text-moss-700 bg-sage-200/70 dark:text-sage-100 dark:bg-moss-800',
-      bgClass: 'from-[#F1F5F0]/92 to-[#DCE8DC]/55 dark:from-[#172820]/88 dark:to-[#13221A]/85',
-      tint: 'radial-gradient(300px circle at var(--gx,50%) var(--gy,40%), rgba(154,179,155,0.42), transparent 72%)',
+      accentClass: 'text-[#29343B] bg-[#E7CF83] dark:text-[#E7CF83] dark:bg-[#3D341F]',
+      bgClass: 'from-[#F7F2E2]/92 to-[#C9DAF0]/65 dark:from-[#242117]/90 dark:to-[#19252D]/85',
+      tint: 'radial-gradient(300px circle at var(--gx,50%) var(--gy,40%), rgba(232,221,187,0.62), transparent 72%)',
       icon: <FlaskConical className="h-5 w-5" />,
     },
     {
@@ -274,9 +313,9 @@ export const LandingPage: React.FC = () => {
       description: 'Track whether medicines worked, caused side effects, or were stopped.',
       route: '/patient/outcomes',
       span: 'md:col-span-1',
-      accentClass: 'text-moss-700 bg-ivory-200/80 dark:text-peach-100 dark:bg-moss-800',
-      bgClass: 'from-[#F5F1E8]/92 to-[#F4DCC7]/40 dark:from-[#1C2821]/88 dark:to-[#272018]/82',
-      tint: 'radial-gradient(300px circle at var(--gx,50%) var(--gy,40%), rgba(244,220,199,0.52), transparent 72%)',
+      accentClass: 'text-[#F6F3EB] bg-[#344B3D] dark:text-[#29343B] dark:bg-[#BFDCD0]',
+      bgClass: 'from-[#F6F3EB]/94 to-[#BFDCD0]/68 dark:from-[#1B2822]/90 dark:to-[#15221F]/84',
+      tint: 'radial-gradient(300px circle at var(--gx,50%) var(--gy,40%), rgba(220,233,228,0.65), transparent 72%)',
       icon: <Pill className="h-5 w-5" />,
     },
     {
@@ -287,9 +326,9 @@ export const LandingPage: React.FC = () => {
         'Your medical history, ready when your doctor needs it. Find specific reports, prepare customised medical summaries and securely share them through WhatsApp, email or your device sharing options. No MedLedger account is required for the receiving doctor.',
       route: '/patient/smart-share',
       span: 'md:col-span-2',
-      accentClass: 'text-ivory bg-gradient-to-br from-moss-700 to-[#8C401B]',
-      bgClass: 'from-[#E4EEE3]/92 via-[#F5F1E8]/85 to-[#FCF3EA]/80 dark:from-[#1C3226]/90 dark:via-[#17271E]/85 dark:to-[#2C2018]/82',
-      tint: 'radial-gradient(400px circle at var(--gx,50%) var(--gy,40%), rgba(244,220,199,0.55), rgba(86,117,98,0.2) 52%, transparent 74%)',
+      accentClass: 'text-[#F6F3EB] bg-gradient-to-br from-[#167C78] via-[#344B3D] to-[#874D32]',
+      bgClass: 'from-[#C9DAF0]/86 via-[#F6F3EB]/90 to-[#F0C5A9]/76 dark:from-[#1B2731]/90 dark:via-[#172522]/88 dark:to-[#2B2019]/85',
+      tint: 'radial-gradient(400px circle at var(--gx,50%) var(--gy,40%), rgba(242,217,200,0.62), rgba(220,229,240,0.34) 52%, transparent 74%)',
       icon: <Share2 className="h-5 w-5" />,
     },
     {
@@ -299,9 +338,9 @@ export const LandingPage: React.FC = () => {
       description: 'Expose only critical allergies, key medicines, and emergency contacts via QR.',
       route: '/patient/passport',
       span: 'md:col-span-1',
-      accentClass: 'text-[#8C401B] bg-peach-100/85 dark:text-peach-100 dark:bg-[#3A271B]',
-      bgClass: 'from-[#FCF3EA]/88 to-[#DCE8DC]/52 dark:from-[#2B2018]/88 dark:to-[#182920]/84',
-      tint: 'radial-gradient(300px circle at var(--gx,50%) var(--gy,40%), rgba(244,220,199,0.55), transparent 72%)',
+      accentClass: 'text-[#F6F3EB] bg-[#167C78] dark:text-[#29343B] dark:bg-[#F0C5A9]',
+      bgClass: 'from-[#FBF1EA]/90 to-[#BFDCD0]/72 dark:from-[#29201B]/90 dark:to-[#182927]/85',
+      tint: 'radial-gradient(300px circle at var(--gx,50%) var(--gy,40%), rgba(242,217,200,0.6), transparent 72%)',
       icon: <QrCode className="h-5 w-5" />,
     },
   ];
@@ -327,9 +366,6 @@ export const LandingPage: React.FC = () => {
 
       <div className="relative z-10 flex min-h-screen flex-col">
         <LandingNavbar />
-
-        {/* Phase 7 — Continuous Alternating Left/Right Curved Scroll Timeline Thread */}
-        <ScrollTimelineThread />
 
         {/* ============================================================
             PHASE 5 — HERO: Preserved 3D DNA + Typewriter Headline + Magnetic CTA
@@ -411,15 +447,16 @@ export const LandingPage: React.FC = () => {
         <StatsDeckSection />
 
         {/* ============================================================
-            SECTION 01 — ABOUT MEDLEDGER (Text Left, Constellation Visual Right)
+            SECTION 01 — ABOUT MEDLEDGER (Text Left, 4 Spreading Connected Node Cards Right)
             ============================================================ */}
         <section
+          ref={aboutSectionRef}
           id="about"
-          className="relative overflow-hidden border-t border-moss-700/10 py-24 lg:py-32 dark:border-sage-200/10"
+          className="relative overflow-hidden border-t border-[#344B3D]/10 py-24 lg:py-32 dark:border-[#BFDCD0]/10"
         >
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute -top-4 left-6 select-none font-display text-[8rem] font-extrabold leading-none text-moss-700/[0.06] sm:text-[11rem] dark:text-sage-200/[0.05]"
+            className="pointer-events-none absolute -top-4 left-6 select-none font-display text-[8rem] font-extrabold leading-none text-[#167C78]/[0.07] sm:text-[11rem] dark:text-[#E7CF83]/[0.05]"
           >
             01
           </span>
@@ -427,50 +464,78 @@ export const LandingPage: React.FC = () => {
             <ScrollReveal>
               <div className="grid items-center gap-12 lg:grid-cols-12">
                 <div className="space-y-5 lg:col-span-5">
-                  <div className="text-[11px] font-bold uppercase tracking-[0.22em] text-moss-600 dark:text-peach-100">
+                  <div className="text-[11px] font-bold uppercase tracking-[0.22em] text-[#167C78] dark:text-[#E7CF83]">
                     01 · About MedLedger
                   </div>
-                  <h2 className="font-display text-3xl font-extrabold leading-tight tracking-[-0.025em] text-moss-900 sm:text-4xl dark:text-ivory">
+                  <h2 className="font-display text-3xl font-extrabold leading-tight tracking-[-0.025em] text-[#29343B] sm:text-4xl dark:text-[#F6F3EB]">
                     {t('landing.problemTitle')}
                   </h2>
-                  <p className="text-sm leading-relaxed text-moss-800/80 sm:text-base dark:text-sage-200/85">
+                  <p className="text-sm leading-relaxed text-[#29343B]/80 sm:text-base dark:text-[#BFDCD0]/85">
                     {t('landing.problemDesc')}
                   </p>
-                  <p className="border-l-2 border-moss-600/40 pl-4 text-sm font-medium leading-relaxed text-moss-800/90 dark:border-peach-100/50 dark:text-ivory/90">
+                  <p className="border-l-2 border-[#167C78]/45 pl-4 text-sm font-medium leading-relaxed text-[#29343B]/90 dark:border-[#E7CF83]/55 dark:text-[#F6F3EB]/90">
                     {t('landing.solutionDesc')}
                   </p>
-                  <div className="flex flex-wrap gap-6 pt-3 text-xs text-moss-700 dark:text-sage-200">
+                  <div className="flex flex-wrap gap-6 pt-3 text-xs text-[#167C78] dark:text-[#C9DAF0]">
                     <div className="inline-flex items-center gap-2 font-semibold">
-                      <Mic className="h-4 w-4 text-moss-600 dark:text-peach-100" />
+                      <Mic className="h-4 w-4" />
                       <span>Text, Photo, PDF &amp; Voice</span>
                     </div>
                     <div className="inline-flex items-center gap-2 font-semibold">
-                      <Globe className="h-4 w-4 text-moss-600 dark:text-peach-100" />
+                      <Globe className="h-4 w-4" />
                       <span>English &amp; বাংলা</span>
                     </div>
                   </div>
                 </div>
 
-                <div className="grid gap-3.5 sm:grid-cols-2 lg:col-span-6 lg:col-start-7">
+                <div className="grid gap-4 sm:grid-cols-2 lg:col-span-6 lg:col-start-7">
                   {[
-                    { k: 'Local Clinic', v: 'Rural visit & handwritten notes' },
-                    { k: 'Diagnostic Lab', v: 'CBC, imaging & lab PDFs' },
-                    { k: 'Pharmacy Trail', v: 'Active & stopped medications' },
-                    { k: 'Referral Hospital', v: 'Consent-gated <30s briefing' },
+                    {
+                      k: 'Local Clinic',
+                      v: 'Rural visit & handwritten notes',
+                      bg: 'from-[#BFDCD0]/94 to-[#F6F3EB]/90 dark:from-[#1A2F2C]/90 dark:to-[#142220]/88',
+                      tint: 'radial-gradient(280px circle at var(--gx,50%) var(--gy,40%), rgba(36,91,89,0.22), transparent 72%)',
+                    },
+                    {
+                      k: 'Diagnostic Lab',
+                      v: 'CBC, imaging & lab PDFs',
+                      bg: 'from-[#C9DAF0]/94 to-[#F6F3EB]/90 dark:from-[#1C2833]/90 dark:to-[#142220]/88',
+                      tint: 'radial-gradient(280px circle at var(--gx,50%) var(--gy,40%), rgba(79,113,145,0.25), transparent 72%)',
+                    },
+                    {
+                      k: 'Hospital',
+                      v: 'Consent-gated <30s referral briefing',
+                      bg: 'from-[#FBF1EA]/94 to-[#F0C5A9]/58 dark:from-[#2B2019]/90 dark:to-[#192220]/88',
+                      tint: 'radial-gradient(280px circle at var(--gx,50%) var(--gy,40%), rgba(242,217,200,0.58), transparent 72%)',
+                    },
+                    {
+                      k: 'Patient / Medical Memory',
+                      v: 'Isolated Geniffy Path 1 patient space',
+                      bg: 'from-[#F7F2E2]/94 to-[#E7CF83]/62 dark:from-[#262318]/90 dark:to-[#172420]/88',
+                      tint: 'radial-gradient(280px circle at var(--gx,50%) var(--gy,40%), rgba(232,221,187,0.62), transparent 72%)',
+                    },
                   ].map((node, i) => (
-                    <TiltGlassCard
+                    <div
                       key={node.k}
-                      maxTilt={6}
-                      className="ml-editorial-glass rounded-2xl p-5"
+                      ref={(el) => {
+                        aboutCardRefs.current[i] = el;
+                      }}
+                      className="will-change-transform"
                     >
-                      <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-moss-600/80 dark:text-peach-100/80">
-                        Node 0{i + 1}
-                      </div>
-                      <div className="mt-1.5 font-display text-base font-bold text-moss-900 dark:text-ivory">
-                        {node.k}
-                      </div>
-                      <p className="mt-1 text-xs text-moss-800/75 dark:text-sage-200/80">{node.v}</p>
-                    </TiltGlassCard>
+                      <TiltGlassCard
+                        maxTilt={7}
+                        tintGradient={node.tint}
+                        className={`h-full rounded-2xl border border-[#344B3D]/14 bg-gradient-to-br ${node.bg} p-5 backdrop-blur-xl dark:border-[#BFDCD0]/16`}
+                      >
+                        <div className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#167C78] dark:text-[#E7CF83]">
+                          Node 0{i + 1}
+                        </div>
+                        <div className="mt-1.5 font-display text-base font-bold text-[#29343B] dark:text-[#F6F3EB]">
+                          {node.k}
+                        </div>
+                        <p className="mt-1 text-xs text-[#4F5D66] dark:text-[#BFDCD0]/85">{node.v}</p>
+                      </TiltGlassCard>
+                    </div>
                   ))}
                 </div>
               </div>

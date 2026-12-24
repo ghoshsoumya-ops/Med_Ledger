@@ -433,7 +433,7 @@ export const AddMedicalRecordPage: React.FC<{ initialMode?: InputMode }> = ({ in
     <AppShell>
       <div className="mx-auto max-w-4xl space-y-6">
         <div>
-          <h1 className="text-2xl font-bold text-[#102A43] dark:text-white">{t('nav.addRecord')}</h1>
+          <h1 className="text-2xl font-bold text-[#344B3D] dark:text-white">{t('nav.addRecord')}</h1>
           <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
             All three input methods preserve source provenance and require your confirmation before becoming medical memory.
           </p>
@@ -452,7 +452,7 @@ export const AddMedicalRecordPage: React.FC<{ initialMode?: InputMode }> = ({ in
             onClick={() => setMode('text')}
             className={`flex items-center justify-center gap-2 rounded-xl border p-3.5 text-sm font-semibold transition ${
               mode === 'text'
-                ? 'border-[#102A43] bg-[#102A43] text-white dark:border-[#0D9488] dark:bg-[#0D9488]'
+                ? 'border-[#344B3D] bg-[#344B3D] text-white dark:border-[#167C78] dark:bg-[#167C78]'
                 : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200'
             }`}
           >
@@ -464,7 +464,7 @@ export const AddMedicalRecordPage: React.FC<{ initialMode?: InputMode }> = ({ in
             onClick={() => setMode('photo')}
             className={`flex items-center justify-center gap-2 rounded-xl border p-3.5 text-sm font-semibold transition ${
               mode === 'photo'
-                ? 'border-[#102A43] bg-[#102A43] text-white dark:border-[#0D9488] dark:bg-[#0D9488]'
+                ? 'border-[#344B3D] bg-[#344B3D] text-white dark:border-[#167C78] dark:bg-[#167C78]'
                 : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200'
             }`}
           >
@@ -476,7 +476,7 @@ export const AddMedicalRecordPage: React.FC<{ initialMode?: InputMode }> = ({ in
             onClick={() => setMode('audio')}
             className={`flex items-center justify-center gap-2 rounded-xl border p-3.5 text-sm font-semibold transition ${
               mode === 'audio'
-                ? 'border-[#102A43] bg-[#102A43] text-white dark:border-[#0D9488] dark:bg-[#0D9488]'
+                ? 'border-[#344B3D] bg-[#344B3D] text-white dark:border-[#167C78] dark:bg-[#167C78]'
                 : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200'
             }`}
           >

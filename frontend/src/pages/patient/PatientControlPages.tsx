@@ -49,7 +49,7 @@ export const ConsentManagementPage: React.FC = () => {
     <AppShell>
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 className="text-2xl font-bold text-[#102A43] dark:text-white">{t('nav.consent')}</h1>
+          <h1 className="text-2xl font-bold text-[#344B3D] dark:text-white">{t('nav.consent')}</h1>
           <button type="button" onClick={handleGenerateQr} className="btn-primary">
             <QrCode className="h-4 w-4" />
             <span>{t('patient.generateConsentQr')}</span>
@@ -57,12 +57,12 @@ export const ConsentManagementPage: React.FC = () => {
         </div>
 
         {qrData && (
-          <div className="card-surface flex flex-col items-center gap-4 border-2 border-[#0D9488] p-6 sm:flex-row">
+          <div className="card-surface flex flex-col items-center gap-4 border-2 border-[#167C78] p-6 sm:flex-row">
             <div className="rounded-lg bg-white p-3">
               <QRCodeSVG value={qrData.qr_token} size={132} />
             </div>
             <div className="space-y-1.5 text-xs">
-              <div className="text-sm font-bold text-[#0D9488]">Single-Use Consent QR Token Ready</div>
+              <div className="text-sm font-bold text-[#167C78]">Single-Use Consent QR Token Ready</div>
               <div>Expires at: {qrData.expires_at}</div>
               <div className="break-all rounded bg-slate-100 p-2 font-mono text-[11px] dark:bg-slate-800">
                 {qrData.qr_token}
@@ -174,11 +174,11 @@ export const MemoryCentrePage: React.FC = () => {
   return (
     <AppShell>
       <div className="space-y-6">
-        <div className="rounded-3xl border border-blue-100 bg-gradient-to-r from-[#EFF6FF] via-white to-[#F0FDFA] p-6 shadow-soft dark:border-[#1E3248] dark:from-[#0F1E2E] dark:via-[#112438] dark:to-[#0D2627]">
+        <div className="rounded-3xl border border-blue-100 bg-gradient-to-r from-[#C9DAF0] via-white to-[#BFDCD0] p-6 shadow-soft dark:border-[#2C433F] dark:from-[#172522] dark:via-[#112438] dark:to-[#0D2627]">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h1 className="flex items-center gap-2.5 text-2xl font-extrabold text-[#102A43] dark:text-white">
-                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#102A43] to-[#0D9488] text-white">
+              <h1 className="flex items-center gap-2.5 text-2xl font-extrabold text-[#344B3D] dark:text-white">
+                <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-[#344B3D] to-[#167C78] text-white">
                   <Brain className="h-5 w-5" />
                 </span>
                 <span>{t('patient.whatDoYouRemember')}</span>
@@ -221,7 +221,7 @@ export const MemoryCentrePage: React.FC = () => {
             recallRes.provenance_records.map((r: any) => (
               <div key={r.id} className="card-surface space-y-2 p-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="rounded bg-[#102A43] px-2 py-0.5 text-[10px] font-semibold uppercase text-white dark:bg-[#0D9488]">
+                  <span className="rounded bg-[#344B3D] px-2 py-0.5 text-[10px] font-semibold uppercase text-white dark:bg-[#167C78]">
                     {r.category}
                   </span>
                   <div className="flex items-center gap-2 text-xs">
@@ -240,7 +240,7 @@ export const MemoryCentrePage: React.FC = () => {
                       setCorrectTargetId(r.id);
                       setCorrectedText(r.content);
                     }}
-                    className="font-medium text-[#2563EB] hover:underline"
+                    className="font-medium text-[#167C78] hover:underline"
                   >
                     {t('patient.correctMemory')}
                   </button>
@@ -317,7 +317,7 @@ export const EmergencyPassportPage: React.FC = () => {
   return (
     <AppShell>
       <div className="mx-auto max-w-3xl space-y-6">
-        <h1 className="text-2xl font-bold text-[#102A43] dark:text-white">{t('nav.passport')}</h1>
+        <h1 className="text-2xl font-bold text-[#344B3D] dark:text-white">{t('nav.passport')}</h1>
 
         <div className="card-surface space-y-4 p-6">
           <p className="text-xs text-slate-600 dark:text-slate-300">
@@ -346,7 +346,7 @@ export const EmergencyPassportPage: React.FC = () => {
               </div>
               <div className="space-y-1 text-xs">
                 <div className="font-bold text-red-700 dark:text-red-300">Active Limited Emergency Passport Link</div>
-                <a href={publicUrl} target="_blank" rel="noreferrer" className="break-all text-[#2563EB] underline">
+                <a href={publicUrl} target="_blank" rel="noreferrer" className="break-all text-[#167C78] underline">
                   {publicUrl}
                 </a>
               </div>
@@ -378,7 +378,7 @@ export const AccessHistoryPage: React.FC = () => {
   return (
     <AppShell>
       <div className="space-y-6">
-        <h1 className="text-2xl font-bold text-[#102A43] dark:text-white">{t('nav.accessHistory')}</h1>
+        <h1 className="text-2xl font-bold text-[#344B3D] dark:text-white">{t('nav.accessHistory')}</h1>
         <div className="card-surface overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="border-b border-slate-200 bg-slate-50 dark:border-slate-800 dark:bg-slate-800/50">
@@ -466,12 +466,12 @@ export const SettingsForgetMePage: React.FC = () => {
   return (
     <AppShell>
       <div className="mx-auto max-w-3xl space-y-6">
-        <h1 className="text-2xl font-bold text-[#102A43] dark:text-white">{t('nav.settings')}</h1>
+        <h1 className="text-2xl font-bold text-[#344B3D] dark:text-white">{t('nav.settings')}</h1>
 
         {profile && (
           <form onSubmit={handleSaveProfile} className="card-surface space-y-4 p-6">
             <h2 className="flex items-center gap-2 text-sm font-bold">
-              <ShieldCheck className="h-4 w-4 text-[#0D9488]" /> Profile &amp; Emergency Contact
+              <ShieldCheck className="h-4 w-4 text-[#167C78]" /> Profile &amp; Emergency Contact
             </h2>
             <div className="grid gap-3 sm:grid-cols-2">
               <input placeholder="District" value={district} onChange={(e) => setDistrict(e.target.value)} className="input-field" />
