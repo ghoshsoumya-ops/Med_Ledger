@@ -49,6 +49,7 @@ frontend/vite.config.d.ts
 
 # Logs & OS
 *.log
+*.local.md
 .DS_Store
 Thumbs.db
 .idea/
