@@ -14,6 +14,9 @@ services:
         value: 3.12.15
       - key: GENIFFY_ENABLED
         value: "true"
+      # Strictly gated synthetic .demo-only Buildathon access; set to "false" after event
+      - key: DEMO_ACCESS_ENABLED
+        value: "true"
       - key: GEMINI_MODEL
         value: gemini-3.5-flash
       - key: SUPABASE_STORAGE_BUCKET
