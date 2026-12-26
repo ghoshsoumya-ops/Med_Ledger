@@ -47,11 +47,15 @@ export const PatientDashboard: React.FC = () => {
   }, []);
 
   const isBn = i18n.language === 'bn';
+  const tr = (en: string, bn: string) => (isBn ? bn : en);
 
   if (loading) {
     return (
       <AppShell>
-        <MedLedgerHeartbeatLoader variant="card" message="Retrieving your medical records..." />
+        <MedLedgerHeartbeatLoader
+          variant="card"
+          message={tr('Retrieving your medical records...', 'আপনার চিকিৎসা সংক্রান্ত নথি আনা হচ্ছে...')}
+        />
       </AppShell>
     );
   }
@@ -59,19 +63,61 @@ export const PatientDashboard: React.FC = () => {
   if (error || !data) {
     return (
       <AppShell>
-        <div className="card-surface border-l-4 border-l-red-600 p-6 text-sm text-red-700 dark:text-red-300">
-          {error || 'Unable to load dashboard.'}
+        <div className="card-surface ml-cat-allergy border-l-4 border-l-[#B87962] p-6 text-sm text-[#332C24] dark:text-[#D8C8B4]">
+          {error || tr('Unable to load dashboard.', 'ড্যাশবোর্ড লোড করা যায়নি।')}
         </div>
       </AppShell>
     );
   }
 
+  const translateMedStatus = (status: string) => {
+    if (!isBn) return status.replace(/_/g, ' ');
+    const map: Record<string, string> = {
+      active: 'সক্রিয়',
+      patient_reported: 'রোগী কর্তৃক নথিভুক্ত',
+      stopped_by_patient: 'রোগী কর্তৃক বন্ধ',
+      discontinued_by_doctor: 'চিকিৎসক কর্তৃক বন্ধ',
+      completed: 'সম্পন্ন',
+      pending: 'অপেক্ষমাণ',
+      unknown: 'অজানা',
+    };
+    return map[status] || status.replace(/_/g, ' ');
+  };
+
+  const translateSourceType = (src: string) => {
+    if (!isBn) return src;
+    const map: Record<string, string> = {
+      text: 'লেখা',
+      photo: 'ছবি',
+      document: 'নথি',
+      audio: 'অডিও',
+      voice: 'ভয়েস',
+      doctor: 'চিকিৎসক',
+      patient: 'রোগী',
+      hospital: 'হাসপাতাল',
+    };
+    return map[src] || src;
+  };
+
+  const translateExtractionStatus = (status: string) => {
+    if (!isBn) return status;
+    const map: Record<string, string> = {
+      pending: 'অপেক্ষমাণ',
+      extracted: 'উদ্ধৃত',
+      confirmed: 'নিশ্চিতকৃত',
+      completed: 'সম্পন্ন',
+      failed: 'ব্যর্থ',
+      ai_extracted_pending: 'AI উদ্ধৃত (যাচাই অপেক্ষমাণ)',
+    };
+    return map[status] || status;
+  };
+
   const categoryData = [
-    { name: 'Visits', count: data.stats.visits_count || 0, color: '#344B3D' },
-    { name: 'Medicines', count: data.stats.active_medicines_count || 0, color: '#567562' },
-    { name: 'Allergies', count: data.stats.allergies_count || 0, color: '#B45324' },
-    { name: 'Follow-ups', count: data.stats.pending_followups_count || 0, color: '#C88E65' },
-    { name: 'Pending Labs', count: data.stats.pending_reports_count || 0, color: '#7C9A84' },
+    { name: tr('Visits', 'ভিজিট'), count: data.stats.visits_count || 0, color: '#2F4A3A' },
+    { name: tr('Medicines', 'ওষুধ'), count: data.stats.active_medicines_count || 0, color: '#566A42' },
+    { name: tr('Allergies', 'অ্যালার্জি'), count: data.stats.allergies_count || 0, color: '#B87962' },
+    { name: tr('Follow-ups', 'ফলো-আপ'), count: data.stats.pending_followups_count || 0, color: '#B89555' },
+    { name: tr('Pending Labs', 'অপেক্ষমাণ ল্যাব'), count: data.stats.pending_reports_count || 0, color: '#414D2F' },
   ];
   const hasCategoryData = categoryData.some((d) => d.count > 0);
 
@@ -81,9 +127,9 @@ export const PatientDashboard: React.FC = () => {
     medStatusCounts[key] = (medStatusCounts[key] || 0) + 1;
   }
   const medChartData = Object.entries(medStatusCounts).map(([status, value]) => ({
-    name: status.replace(/_/g, ' '),
+    name: translateMedStatus(status),
     value,
-    color: status === 'active' ? '#344B3D' : status === 'patient_reported' ? '#567562' : '#C88E65',
+    color: status === 'active' ? '#566A42' : status === 'patient_reported' ? '#B89555' : status === 'stopped_by_patient' ? '#B87962' : '#414D2F',
   }));
 
   return (
@@ -91,40 +137,40 @@ export const PatientDashboard: React.FC = () => {
       <div className="space-y-6">
         {/* Honest Mock Mode Banner */}
         {data.memory_status?.mode === 'mock' && (
-          <div className="rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs font-medium text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
+          <div className="rounded-2xl border border-[#9B8D7A] bg-[#EDE5D8] px-4 py-3 text-xs font-medium text-[#494035] dark:border-[#625749] dark:bg-[#332C24]/40 dark:text-[#D8C8B4]">
             {t('common.mockModeBanner')}
           </div>
         )}
 
-        {/* Welcome Banner (Warm Moss / Sage / Peach Identity) */}
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#192920] via-[#344B3D] to-[#496E58] p-6 text-ivory shadow-elevated sm:p-7">
-          <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-10 h-44 w-44 rounded-full bg-[#F4DCC7]/20 blur-2xl" />
+        {/* Welcome Banner (Rich Forest / Deep Olive / Champagne Gold Identity) */}
+        <div className="relative overflow-hidden rounded-3xl border border-[#D6B878]/35 bg-gradient-to-r from-[#16251C] via-[#2F4A3A] to-[#566A42] p-6 text-ivory shadow-elevated sm:p-7">
+          <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-10 h-44 w-44 rounded-full bg-[#D6B878]/30 blur-2xl" />
           <div className="relative flex flex-col justify-between gap-4 md:flex-row md:items-center">
             <div>
-              <div className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold text-peach-100 backdrop-blur">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#D6B878]/40 bg-white/15 px-3 py-1 text-[11px] font-semibold text-[#F5EFE4] backdrop-blur">
                 <span>{t('patient.patientCode')}: {data.patient.medledger_patient_code}</span>
               </div>
               <h1 className="mt-2.5 font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
                 {t('patient.welcome')}, {data.patient.full_name}
               </h1>
               <p className="mt-1 text-xs text-sage-200">
-                {data.patient.district || t('common.notRecorded')} • Blood Group:{' '}
-                <strong className="text-ivory">{data.patient.blood_group || t('common.notRecorded')}</strong>
+                {data.patient.district || t('common.notRecorded')} • {tr('Blood Group:', 'রক্তের গ্রুপ:')}{' '}
+                <strong className="text-[#D6B878]">{data.patient.blood_group || t('common.notRecorded')}</strong>
               </p>
             </div>
             <div className="flex flex-wrap gap-2.5">
               <Link
                 to="/patient/add-record"
-                className="ml-nav-chip inline-flex items-center gap-2 rounded-xl !bg-ivory !bg-none px-4 py-2.5 text-xs font-bold !text-moss-900 shadow-sm"
+                className="ml-nav-chip inline-flex items-center gap-2 rounded-xl !border-[#D6B878]/60 !bg-ivory !bg-none px-4 py-2.5 text-xs font-bold !text-moss-900 shadow-sm"
               >
-                <PlusCircle className="h-4 w-4 text-moss-700" />
+                <PlusCircle className="h-4 w-4 text-[#566A42]" />
                 <span>{t('patient.quickAdd')}</span>
               </Link>
               <Link
                 to="/patient/passport"
-                className="inline-flex items-center gap-2 rounded-xl border border-peach-100/35 bg-white/10 px-4 py-2.5 text-xs font-bold text-ivory backdrop-blur transition hover:-translate-y-0.5 hover:bg-white/20"
+                className="inline-flex items-center gap-2 rounded-xl border border-[#D6B878]/50 bg-white/10 px-4 py-2.5 text-xs font-bold text-ivory backdrop-blur transition hover:-translate-y-0.5 hover:bg-white/20"
               >
-                <QrCode className="h-4 w-4 text-peach-100" />
+                <QrCode className="h-4 w-4 text-[#D6B878]" />
                 <span>{t('patient.emergencyCard')}</span>
               </Link>
             </div>
@@ -134,28 +180,30 @@ export const PatientDashboard: React.FC = () => {
         {/* MedLedger Smart Share — Prominent Patient-Controlled Sharing Shortcut */}
         <Link
           to="/patient/smart-share"
-          className="group relative flex flex-col justify-between gap-4 overflow-hidden rounded-3xl border border-[#2F4F3E]/15 bg-gradient-to-r from-[#FAF8F3] via-[#EBF1EA] to-[#FDF5EE] p-5 shadow-soft transition-all duration-200 hover:-translate-y-0.5 hover:border-[#3B624D]/35 hover:shadow-elevated sm:flex-row sm:items-center dark:border-[#C6D8C5]/20 dark:from-[#16261E] dark:via-[#1C3327] dark:to-[#27201A]"
+          className="ml-cat-share group relative flex flex-col justify-between gap-4 overflow-hidden rounded-3xl border p-5 shadow-soft transition-all duration-200 hover:-translate-y-0.5 hover:shadow-elevated sm:flex-row sm:items-center"
         >
           <div className="flex items-start gap-4 sm:items-center">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#2F4F3E] text-[#FBE6D4] shadow-sm transition-transform duration-200 group-hover:scale-105">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[#D6B878]/50 bg-[#2F4A3A] text-[#D6B878] shadow-sm transition-transform duration-200 group-hover:scale-105">
               <Share2 className="h-5 w-5" />
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <h2 className="text-base font-extrabold text-[#2F4F3E] dark:text-[#FBE6D4]">
-                  MedLedger Smart Share
+                <h2 className="text-base font-extrabold text-[#2F4A3A] dark:text-[#F5EFE4]">
+                  {tr('MedLedger Smart Share', 'MedLedger স্মার্ট শেয়ার')}
                 </h2>
-                <span className="rounded-full border border-[#E6B88F]/70 bg-[#FDF5EE] px-2 py-0.5 text-[10px] font-bold text-[#8E4B23] dark:bg-[#3A271B] dark:text-[#F5CCA8]">
-                  No doctor login needed
+                <span className="rounded-full border border-[#B89555]/60 bg-[#F5EFE4] px-2 py-0.5 text-[10px] font-bold text-[#414D2F] dark:bg-[#332C24] dark:text-[#D6B878]">
+                  {tr('No doctor login needed', 'চিকিৎসকের লগইনের প্রয়োজন নেই')}
                 </span>
               </div>
-              <p className="mt-0.5 text-xs text-[#425548] dark:text-[#D5E2D4]">
-                {t('smartShare.dashboardSubtitle', 'Find, prepare and securely share the medical records your doctor needs.')}
+              <p className="mt-0.5 text-xs text-[#414D2F] dark:text-[#D8C8B4]">
+                {isBn
+                  ? 'আপনার চিকিৎসকের প্রয়োজনীয় চিকিৎসা নথি খুঁজুন, প্রস্তুত করুন এবং নিরাপদে শেয়ার করুন।'
+                  : t('smartShare.dashboardSubtitle', 'Find, prepare and securely share the medical records your doctor needs.')}
               </p>
             </div>
           </div>
-          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#2F4F3E] px-4 py-2.5 text-xs font-bold text-[#FAF8F3] transition group-hover:bg-[#233C2F] dark:bg-[#3B624D]">
-            <span>{t('smartShare.openBtn', 'Share Your Medical History')}</span>
+          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-[#D6B878]/45 bg-[#2F4A3A] px-4 py-2.5 text-xs font-bold text-[#F5EFE4] transition group-hover:bg-[#414D2F] dark:bg-[#566A42]">
+            <span>{isBn ? 'নথি শেয়ার করুন' : t('smartShare.openBtn', 'Share Your Medical History')}</span>
             <ArrowRight className="h-3.5 w-3.5" />
           </span>
         </Link>
@@ -164,79 +212,79 @@ export const PatientDashboard: React.FC = () => {
         {data.next_important_action && (
           <Link
             to={data.next_important_action.link}
-            className="card-interactive flex items-center justify-between border-l-4 border-l-[#167C78] p-4"
+            className="card-interactive ml-cat-followup flex items-center justify-between border-l-4 border-l-[#B89555] p-4"
           >
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#C9DAF0] text-[#167C78] dark:bg-[#1D302D] dark:text-[#C9DAF0]">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#D6B878]/30 text-[#414D2F] dark:bg-[#3A301F] dark:text-[#D6B878]">
                 <CalendarClock className="h-5 w-5" />
               </div>
               <div>
-                <div className="text-[11px] font-bold uppercase tracking-wider text-[#167C78] dark:text-[#C9DAF0]">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-[#B89555] dark:text-[#D6B878]">
                   {t('patient.nextAction')}
                 </div>
-                <div className="mt-0.5 text-sm font-semibold text-[#344B3D] dark:text-white">
+                <div className="mt-0.5 text-sm font-semibold text-[#2F4A3A] dark:text-white">
                   {isBn ? data.next_important_action.title_bn : data.next_important_action.title_en}
                 </div>
               </div>
             </div>
-            <ArrowRight className="h-4 w-4 shrink-0 text-slate-400" />
+            <ArrowRight className="h-4 w-4 shrink-0 text-[#B89555]" />
           </Link>
         )}
 
         {/* 3D Tilt KPI Summary Cards with Odometer Numbers */}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <TiltGlassCard maxTilt={6} className="card-surface rounded-2xl p-5">
+          <TiltGlassCard maxTilt={6} className="card-surface ml-cat-consultation rounded-2xl p-5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-moss-700/75 dark:text-sage-200/80">{t('patient.recentVisits')}</span>
-              <span className="rounded-xl bg-sage-100 p-2 text-moss-700 dark:bg-moss-800 dark:text-sage-200">
+              <span className="text-xs font-semibold text-[#2F4A3A]/85 dark:text-sage-200/90">{t('patient.recentVisits')}</span>
+              <span className="rounded-xl bg-[#2F4A3A] p-2 text-[#D6B878] shadow-sm">
                 <Activity className="h-4 w-4" />
               </span>
             </div>
-            <div className="mt-2 font-display text-3xl font-extrabold text-moss-900 dark:text-ivory">
+            <div className="mt-2 font-display text-3xl font-extrabold text-[#2F4A3A] dark:text-ivory">
               <OdometerNumber value={data.stats.visits_count || 0} />
             </div>
           </TiltGlassCard>
 
-          <TiltGlassCard maxTilt={6} className="card-surface rounded-2xl p-5">
+          <TiltGlassCard maxTilt={6} className="card-surface ml-cat-medicine rounded-2xl p-5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-moss-700/75 dark:text-sage-200/80">{t('patient.activeMedicines')}</span>
-              <span className="rounded-xl bg-sage-200/70 p-2 text-moss-700 dark:bg-moss-800 dark:text-sage-200">
+              <span className="text-xs font-semibold text-[#414D2F] dark:text-sage-200/90">{t('patient.activeMedicines')}</span>
+              <span className="rounded-xl bg-[#566A42] p-2 text-[#F5EFE4] shadow-sm">
                 <Pill className="h-4 w-4" />
               </span>
             </div>
-            <div className="mt-2 font-display text-3xl font-extrabold text-moss-700 dark:text-peach-100">
+            <div className="mt-2 font-display text-3xl font-extrabold text-[#414D2F] dark:text-[#D6B878]">
               <OdometerNumber value={data.stats.active_medicines_count || 0} />
             </div>
           </TiltGlassCard>
 
-          <TiltGlassCard maxTilt={6} className="card-surface rounded-2xl p-5">
+          <TiltGlassCard maxTilt={6} className="card-surface ml-cat-allergy rounded-2xl p-5">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-medium text-moss-700/75 dark:text-sage-200/80">{t('patient.recordedAllergies')}</span>
-              <span className="rounded-xl bg-peach-100/80 p-2 text-[#9F3A22] dark:bg-red-950/60 dark:text-red-300">
+              <span className="text-xs font-semibold text-[#6F4131] dark:text-[#E7C6B9]">{t('patient.recordedAllergies')}</span>
+              <span className="rounded-xl bg-[#B87962] p-2 text-[#F5EFE4] shadow-sm">
                 <AlertTriangle className="h-4 w-4" />
               </span>
             </div>
-            <div className="mt-2 font-display text-3xl font-extrabold text-[#9F3A22] dark:text-red-300">
+            <div className="mt-2 font-display text-3xl font-extrabold text-[#5E3528] dark:text-[#E7C6B9]">
               <OdometerNumber value={data.stats.allergies_count || 0} />
             </div>
           </TiltGlassCard>
 
           <Link to="/patient/memory" className="block">
-            <TiltGlassCard maxTilt={6} className="card-surface h-full rounded-2xl p-5">
+            <TiltGlassCard maxTilt={6} className="card-surface ml-cat-investigation h-full rounded-2xl p-5">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-moss-700/75 dark:text-sage-200/80">{t('patient.memoryStatus')}</span>
-                <span className="rounded-xl bg-sage-100 p-2 text-moss-700 dark:bg-moss-800 dark:text-peach-100">
+                <span className="text-xs font-semibold text-[#6B542D] dark:text-[#E7D3A3]">{t('patient.memoryStatus')}</span>
+                <span className="rounded-xl bg-[#B89555] p-2 text-[#F5EFE4] shadow-sm">
                   <Brain className="h-4 w-4" />
                 </span>
               </div>
               <div className="mt-2 flex items-center gap-2">
-                <span className={`h-2.5 w-2.5 rounded-full ${data.memory_status.mode === 'live' ? 'bg-emerald-600' : 'bg-amber-500'}`} />
-                <span className="font-display text-sm font-bold text-moss-900 dark:text-ivory">
+                <span className={`h-2.5 w-2.5 rounded-full ${data.memory_status.mode === 'live' ? 'bg-[#566A42]' : 'bg-[#B89555]'}`} />
+                <span className="font-display text-sm font-bold text-[#2F4A3A] dark:text-ivory">
                   {data.memory_status.mode === 'live' ? t('common.liveModeBadge') : t('common.mockModeBadge')}
                 </span>
               </div>
-              <div className="mt-1 truncate text-[11px] text-moss-700/70 dark:text-sage-300">
-                {data.memory_status.records_count} memories • {data.memory_status.space_id}
+              <div className="mt-1 truncate text-[11px] text-[#5C4B2D] dark:text-[#D8C8B4]">
+                {data.memory_status.records_count} {tr('memories', 'স্মৃতি')} • {data.memory_status.space_id}
               </div>
             </TiltGlassCard>
           </Link>
@@ -244,14 +292,18 @@ export const PatientDashboard: React.FC = () => {
 
         {/* Animated Real-Data Visualizations (3D Depth Gradients + Smooth Growing Entry) */}
         <div className="grid gap-6 lg:grid-cols-12">
-          <div className="card-surface p-5 lg:col-span-7">
+          <div className="card-surface ml-cat-investigation p-5 lg:col-span-7">
             <div className="mb-4 flex items-center justify-between">
               <div>
-                <h2 className="font-display text-sm font-bold text-moss-900 dark:text-ivory">Medical Record Overview</h2>
-                <p className="text-[11px] text-moss-700/70 dark:text-sage-300">Live counts from your persisted patient ledger</p>
+                <h2 className="font-display text-sm font-bold text-[#2F4A3A] dark:text-ivory">
+                  {tr('Medical Record Overview', 'চিকিৎসা নথির সারসংক্ষেপ')}
+                </h2>
+                <p className="text-[11px] text-[#5C4B2D] dark:text-[#D8C8B4]">
+                  {tr('Live counts from your persisted patient ledger', 'আপনার সংরক্ষিত রোগী লেজারের বর্তমান সংখ্যা')}
+                </p>
               </div>
-              <span className="rounded-full bg-sage-200/80 px-2.5 py-0.5 text-[10px] font-bold uppercase text-moss-800 dark:bg-moss-800 dark:text-peach-100">
-                Actual Data
+              <span className="rounded-full border border-[#B89555]/50 bg-[#D6B878]/35 px-2.5 py-0.5 text-[10px] font-bold uppercase text-[#414D2F] dark:bg-[#414D2F] dark:text-[#D6B878]">
+                {tr('Actual Data', 'প্রকৃত তথ্য')}
               </span>
             </div>
             {hasCategoryData ? (
@@ -260,20 +312,20 @@ export const PatientDashboard: React.FC = () => {
                   <BarChart data={categoryData} margin={{ top: 14, right: 14, left: -18, bottom: 0 }}>
                     <defs>
                       <filter id="ml-bar-shadow" x="-20%" y="-20%" width="140%" height="150%">
-                        <feDropShadow dx="0" dy="6" stdDeviation="4" floodColor="#344B3D" floodOpacity="0.18" />
+                        <feDropShadow dx="0" dy="6" stdDeviation="4" floodColor="#2F4A3A" floodOpacity="0.18" />
                       </filter>
                     </defs>
-                    <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#567562' }} axisLine={false} tickLine={false} />
-                    <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#567562' }} axisLine={false} tickLine={false} />
+                    <XAxis dataKey="name" tick={{ fontSize: 11, fill: '#414D2F' }} axisLine={false} tickLine={false} />
+                    <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: '#414D2F' }} axisLine={false} tickLine={false} />
                     <Tooltip
-                      cursor={{ fill: 'rgba(220, 232, 220, 0.28)', radius: 8 }}
+                      cursor={{ fill: 'rgba(214, 184, 120, 0.22)', radius: 8 }}
                       contentStyle={{
                         borderRadius: '14px',
-                        border: '1px solid rgba(52, 75, 61, 0.14)',
-                        background: 'rgba(245, 241, 232, 0.94)',
+                        border: '1px solid rgba(184, 149, 85, 0.4)',
+                        background: 'rgba(245, 239, 228, 0.96)',
                         backdropFilter: 'blur(10px)',
                         fontSize: '12px',
-                        color: '#192920',
+                        color: '#16251C',
                       }}
                     />
                     <Bar
@@ -292,21 +344,25 @@ export const PatientDashboard: React.FC = () => {
                 </ResponsiveContainer>
               </div>
             ) : (
-              <div className="flex h-48 flex-col items-center justify-center rounded-xl bg-sage-50 text-center text-xs text-moss-700/75 dark:bg-moss-900/50">
-                <FlaskConical className="mb-2 h-6 w-6 text-moss-500" />
-                <p>No medical records yet to visualize.</p>
-                <Link to="/patient/add-record" className="mt-2 font-semibold text-moss-700 hover:underline dark:text-peach-100">
-                  Add your first medical record →
+              <div className="flex h-48 flex-col items-center justify-center rounded-xl bg-[#F5EFE4]/70 text-center text-xs text-[#5C4B2D] dark:bg-moss-900/50 dark:text-[#D8C8B4]">
+                <FlaskConical className="mb-2 h-6 w-6 text-[#B89555]" />
+                <p>{tr('No medical records yet to visualize.', 'প্রদর্শনের জন্য এখনো কোনো চিকিৎসা নথি নেই।')}</p>
+                <Link to="/patient/add-record" className="mt-2 font-semibold text-[#2F4A3A] hover:underline dark:text-[#D6B878]">
+                  {tr('Add your first medical record →', 'আপনার প্রথম চিকিৎসা নথি যোগ করুন →')}
                 </Link>
               </div>
             )}
           </div>
 
-          <div className="card-surface p-5 lg:col-span-5">
+          <div className="card-surface ml-cat-medicine p-5 lg:col-span-5">
             <div className="mb-4 flex items-center justify-between">
               <div>
-                <h2 className="font-display text-sm font-bold text-moss-900 dark:text-ivory">Medication Status Breakdown</h2>
-                <p className="text-[11px] text-moss-700/70 dark:text-sage-300">Current medicines by verification/status</p>
+                <h2 className="font-display text-sm font-bold text-[#2F4A3A] dark:text-ivory">
+                  {tr('Medication Status Breakdown', 'ওষুধের অবস্থার বিবরণ')}
+                </h2>
+                <p className="text-[11px] text-[#414D2F]/80 dark:text-[#D8C8B4]">
+                  {tr('Current medicines by verification/status', 'যাচাইকরণ ও অবস্থা অনুযায়ী বর্তমান ওষুধ')}
+                </p>
               </div>
             </div>
             {medChartData.length > 0 ? (
@@ -316,7 +372,7 @@ export const PatientDashboard: React.FC = () => {
                     <PieChart>
                       <defs>
                         <filter id="ml-pie-depth" x="-20%" y="-20%" width="140%" height="150%">
-                          <feDropShadow dx="0" dy="8" stdDeviation="6" floodColor="#344B3D" floodOpacity="0.22" />
+                          <feDropShadow dx="0" dy="8" stdDeviation="6" floodColor="#2F4A3A" floodOpacity="0.22" />
                         </filter>
                       </defs>
                       <Pie
@@ -333,14 +389,14 @@ export const PatientDashboard: React.FC = () => {
                         style={{ filter: 'url(#ml-pie-depth)' }}
                       >
                         {medChartData.map((entry, idx) => (
-                          <Cell key={idx} fill={entry.color} stroke="rgba(245,241,232,0.7)" strokeWidth={1.5} />
+                          <Cell key={idx} fill={entry.color} stroke="rgba(245,239,228,0.8)" strokeWidth={1.5} />
                         ))}
                       </Pie>
                       <Tooltip
                         contentStyle={{
                           borderRadius: '14px',
-                          border: '1px solid rgba(52, 75, 61, 0.14)',
-                          background: 'rgba(245, 241, 232, 0.94)',
+                          border: '1px solid rgba(184, 149, 85, 0.35)',
+                          background: 'rgba(245, 239, 228, 0.96)',
                           fontSize: '12px',
                         }}
                       />
@@ -351,16 +407,16 @@ export const PatientDashboard: React.FC = () => {
                   {medChartData.map((item) => (
                     <div key={item.name} className="flex items-center gap-2">
                       <span className="h-2.5 w-2.5 rounded-full shadow-sm" style={{ backgroundColor: item.color }} />
-                      <span className="capitalize text-moss-800/80 dark:text-sage-200">{item.name}</span>
-                      <span className="font-bold text-moss-900 dark:text-ivory">{item.value}</span>
+                      <span className="capitalize text-[#414D2F] dark:text-[#D8C8B4]">{item.name}</span>
+                      <span className="font-bold text-[#2F4A3A] dark:text-ivory">{item.value}</span>
                     </div>
                   ))}
                 </div>
               </div>
             ) : (
-              <div className="flex h-44 flex-col items-center justify-center rounded-xl bg-sage-50 text-center text-xs text-moss-700/75 dark:bg-moss-900/50">
-                <Pill className="mb-2 h-6 w-6 text-moss-500" />
-                <p>No active medicines recorded yet.</p>
+              <div className="flex h-44 flex-col items-center justify-center rounded-xl bg-[#F5EFE4]/70 text-center text-xs text-[#414D2F] dark:bg-moss-900/50 dark:text-[#D8C8B4]">
+                <Pill className="mb-2 h-6 w-6 text-[#566A42]" />
+                <p>{tr('No active medicines recorded yet.', 'এখনো কোনো সক্রিয় ওষুধ নথিভুক্ত নেই।')}</p>
               </div>
             )}
           </div>
@@ -369,25 +425,25 @@ export const PatientDashboard: React.FC = () => {
         {/* Clinical Detail Panels */}
         <div className="grid gap-6 lg:grid-cols-2">
           {/* Allergies */}
-          <div className="card-surface p-5">
+          <div className="card-surface ml-cat-allergy p-5">
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="flex items-center gap-2 text-sm font-bold text-red-700 dark:text-red-400">
-                <AlertTriangle className="h-4 w-4" />
+              <h2 className="flex items-center gap-2 text-sm font-bold text-[#5E3528] dark:text-[#E7C6B9]">
+                <AlertTriangle className="h-4 w-4 text-[#B87962]" />
                 <span>{t('patient.recordedAllergies')}</span>
               </h2>
-              <Link to="/patient/allergies" className="text-xs font-semibold text-[#167C78] hover:underline">
-                Manage
+              <Link to="/patient/allergies" className="text-xs font-semibold text-[#5E3528] hover:underline dark:text-[#D6B878]">
+                {tr('Manage', 'পরিচালনা করুন')}
               </Link>
             </div>
             {data.allergies.length === 0 ? (
-              <p className="rounded-xl bg-slate-50 p-4 text-xs text-slate-500 dark:bg-[#152220]">{t('common.noRecords')}</p>
+              <p className="rounded-xl bg-[#F5EFE4]/70 p-4 text-xs text-[#625749] dark:bg-[#16251C] dark:text-[#D8C8B4]">{t('common.noRecords')}</p>
             ) : (
               <ul className="space-y-2">
                 {data.allergies.map((a: any) => (
-                  <li key={a.id} className="flex items-center justify-between rounded-xl border border-red-100 bg-red-50/70 p-3 text-xs dark:border-red-900/50 dark:bg-red-950/30">
+                  <li key={a.id} className="flex items-center justify-between rounded-xl border border-[#B87962]/45 bg-[#F5EFE4]/80 p-3 text-xs dark:border-[#B87962]/40 dark:bg-[#26211B]/50">
                     <div>
-                      <div className="font-bold text-red-900 dark:text-red-200">{a.allergen}</div>
-                      <div className="text-red-700 dark:text-red-300">{a.reaction || t('common.notRecorded')}</div>
+                      <div className="font-bold text-[#5E3528] dark:text-[#E7C6B9]">{a.allergen}</div>
+                      <div className="text-[#494035] dark:text-[#D8C8B4]">{a.reaction || t('common.notRecorded')}</div>
                     </div>
                     <StatusBadge status={a.severity} />
                   </li>
@@ -397,25 +453,25 @@ export const PatientDashboard: React.FC = () => {
           </div>
 
           {/* Active Medicines */}
-          <div className="card-surface p-5">
+          <div className="card-surface ml-cat-medicine p-5">
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="flex items-center gap-2 text-sm font-bold text-[#344B3D] dark:text-white">
-                <Pill className="h-4 w-4 text-[#167C78]" />
+              <h2 className="flex items-center gap-2 text-sm font-bold text-[#2F4A3A] dark:text-white">
+                <Pill className="h-4 w-4 text-[#566A42]" />
                 <span>{t('patient.activeMedicines')}</span>
               </h2>
-              <Link to="/patient/medicines" className="text-xs font-semibold text-[#167C78] hover:underline">
-                View all
+              <Link to="/patient/medicines" className="text-xs font-semibold text-[#414D2F] hover:underline dark:text-[#D6B878]">
+                {tr('View all', 'সব দেখুন')}
               </Link>
             </div>
             {data.current_medicines.length === 0 ? (
-              <p className="rounded-xl bg-slate-50 p-4 text-xs text-slate-500 dark:bg-[#152220]">{t('common.noRecords')}</p>
+              <p className="rounded-xl bg-[#F5EFE4]/70 p-4 text-xs text-[#625749] dark:bg-[#16251C] dark:text-[#D8C8B4]">{t('common.noRecords')}</p>
             ) : (
               <ul className="space-y-2">
                 {data.current_medicines.map((m: any) => (
-                  <li key={m.id} className="flex items-center justify-between rounded-xl border border-slate-100 p-3 text-xs transition hover:border-blue-200 hover:bg-[#F8FAFC] dark:border-[#2C433F] dark:hover:bg-[#1D302D]">
+                  <li key={m.id} className="flex items-center justify-between rounded-xl border border-[#566A42]/30 bg-[#F5EFE4]/75 p-3 text-xs transition hover:border-[#566A42]/55 dark:border-[#566A42]/35 dark:bg-[#1D3025]/70">
                     <div>
-                      <div className="font-bold text-[#344B3D] dark:text-white">{m.name} {m.dosage}</div>
-                      <div className="text-slate-500">{m.frequency} • {m.hospital_name || t('common.notRecorded')}</div>
+                      <div className="font-bold text-[#2F4A3A] dark:text-white">{m.name} {m.dosage}</div>
+                      <div className="text-[#414D2F] dark:text-[#D8C8B4]">{m.frequency} • {m.hospital_name || t('common.notRecorded')}</div>
                     </div>
                     <StatusBadge status={m.status} />
                   </li>
@@ -425,30 +481,30 @@ export const PatientDashboard: React.FC = () => {
           </div>
 
           {/* Recent Visits */}
-          <div className="card-surface p-5">
+          <div className="card-surface ml-cat-consultation p-5">
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="flex items-center gap-2 text-sm font-bold text-[#344B3D] dark:text-white">
-                <ShieldCheck className="h-4 w-4 text-[#167C78]" />
+              <h2 className="flex items-center gap-2 text-sm font-bold text-[#2F4A3A] dark:text-white">
+                <ShieldCheck className="h-4 w-4 text-[#2F4A3A] dark:text-[#D6B878]" />
                 <span>{t('patient.recentVisits')}</span>
               </h2>
-              <Link to="/patient/journey" className="text-xs font-semibold text-[#167C78] hover:underline">
+              <Link to="/patient/journey" className="text-xs font-semibold text-[#2F4A3A] hover:underline dark:text-[#D6B878]">
                 {t('nav.journey')}
               </Link>
             </div>
             {data.recent_visits.length === 0 ? (
-              <p className="rounded-xl bg-slate-50 p-4 text-xs text-slate-500 dark:bg-[#152220]">{t('common.noRecords')}</p>
+              <p className="rounded-xl bg-[#F5EFE4]/70 p-4 text-xs text-[#625749] dark:bg-[#16251C] dark:text-[#D8C8B4]">{t('common.noRecords')}</p>
             ) : (
-              <ul className="space-y-2.5 border-l-2 border-[#A8C5E8] pl-3 dark:border-[#2C433F]">
+              <ul className="space-y-2.5 border-l-2 border-[#566A42]/50 pl-3 dark:border-[#D6B878]/40">
                 {data.recent_visits.map((v: any) => (
-                  <li key={v.id} className="rounded-xl border border-slate-100 p-3 text-xs transition hover:border-blue-200 hover:bg-[#F8FAFC] dark:border-[#2C433F] dark:hover:bg-[#1D302D]">
+                  <li key={v.id} className="rounded-xl border border-[#2F4A3A]/20 bg-[#F5EFE4]/75 p-3 text-xs transition hover:border-[#2F4A3A]/45 dark:border-[#364439] dark:bg-[#1E3226]/70">
                     <div className="flex items-center justify-between">
-                      <span className="font-bold text-[#344B3D] dark:text-white">{v.hospital_name}</span>
-                      <span className="text-slate-500">{v.visit_date}</span>
+                      <span className="font-bold text-[#2F4A3A] dark:text-white">{v.hospital_name}</span>
+                      <span className="text-[#414D2F] dark:text-[#D6B878]">{v.visit_date}</span>
                     </div>
-                    <div className="mt-1 text-slate-600 dark:text-slate-300">{v.reason_for_visit}</div>
+                    <div className="mt-1 text-[#494035] dark:text-[#D8C8B4]">{v.reason_for_visit}</div>
                     <div className="mt-1.5 flex items-center gap-2">
                       <StatusBadge status={v.verification_status} />
-                      <span className="text-[11px] text-slate-400">{v.source_type}</span>
+                      <span className="text-[11px] text-[#625749] dark:text-[#C5B39C]">{translateSourceType(v.source_type)}</span>
                     </div>
                   </li>
                 ))}
@@ -457,25 +513,25 @@ export const PatientDashboard: React.FC = () => {
           </div>
 
           {/* Upcoming Follow-ups & Recent Documents */}
-          <div className="card-surface p-5">
+          <div className="card-surface ml-cat-followup p-5">
             <div className="mb-3 flex items-center justify-between">
-              <h2 className="flex items-center gap-2 text-sm font-bold text-[#344B3D] dark:text-white">
-                <CalendarClock className="h-4 w-4 text-amber-600" />
+              <h2 className="flex items-center gap-2 text-sm font-bold text-[#2F4A3A] dark:text-white">
+                <CalendarClock className="h-4 w-4 text-[#B89555]" />
                 <span>{t('patient.upcomingFollowups')}</span>
               </h2>
-              <Link to="/patient/followups" className="text-xs font-semibold text-[#167C78] hover:underline">
-                Manage
+              <Link to="/patient/followups" className="text-xs font-semibold text-[#6B542D] hover:underline dark:text-[#D6B878]">
+                {tr('Manage', 'পরিচালনা করুন')}
               </Link>
             </div>
             {data.upcoming_followups.length === 0 ? (
-              <p className="rounded-xl bg-slate-50 p-4 text-xs text-slate-500 dark:bg-[#152220]">{t('common.noRecords')}</p>
+              <p className="rounded-xl bg-[#F5EFE4]/70 p-4 text-xs text-[#625749] dark:bg-[#16251C] dark:text-[#D8C8B4]">{t('common.noRecords')}</p>
             ) : (
               <ul className="space-y-2">
                 {data.upcoming_followups.map((f: any) => (
-                  <li key={f.id} className="flex items-center justify-between rounded-xl border border-slate-100 p-3 text-xs transition hover:border-amber-200 dark:border-[#2C433F]">
+                  <li key={f.id} className="flex items-center justify-between rounded-xl border border-[#B89555]/35 bg-[#F5EFE4]/75 p-3 text-xs transition hover:border-[#B89555]/65 dark:border-[#B89555]/30 dark:bg-[#26211B]/50">
                     <div>
-                      <div className="font-bold text-[#344B3D] dark:text-white">{f.title}</div>
-                      <div className="text-slate-500">{f.due_date} • {f.hospital_name || t('common.notRecorded')}</div>
+                      <div className="font-bold text-[#2F4A3A] dark:text-white">{f.title}</div>
+                      <div className="text-[#625749] dark:text-[#D8C8B4]">{f.due_date} • {f.hospital_name || t('common.notRecorded')}</div>
                     </div>
                     <StatusBadge status={f.status} />
                   </li>
@@ -483,23 +539,25 @@ export const PatientDashboard: React.FC = () => {
               </ul>
             )}
 
-            <div className="mt-4 border-t border-slate-100 pt-3 dark:border-[#2C433F]">
-              <div className="mb-2 flex items-center justify-between text-xs font-bold text-[#344B3D] dark:text-white">
+            <div className="mt-4 border-t border-[#B89555]/30 pt-3 dark:border-[#364439]">
+              <div className="mb-2 flex items-center justify-between text-xs font-bold text-[#2F4A3A] dark:text-white">
                 <span className="flex items-center gap-1.5">
-                  <FileText className="h-3.5 w-3.5 text-[#167C78]" />
-                  Recent Documents
+                  <FileText className="h-3.5 w-3.5 text-[#566A42]" />
+                  {tr('Recent Documents', 'সাম্প্রতিক নথিপত্র')}
                 </span>
-                <Link to="/patient/documents" className="font-semibold text-[#167C78] hover:underline">
-                  All Docs
+                <Link to="/patient/documents" className="font-semibold text-[#6B542D] hover:underline dark:text-[#D6B878]">
+                  {tr('All Docs', 'সব নথি')}
                 </Link>
               </div>
-              <div className="space-y-1.5 text-xs text-slate-600 dark:text-slate-400">
+              <div className="space-y-1.5 text-xs text-[#494035] dark:text-[#D8C8B4]">
                 {data.recent_documents.length === 0
                   ? t('common.noRecords')
                   : data.recent_documents.map((d: any) => (
-                      <div key={d.id} className="flex justify-between rounded-lg bg-slate-50 px-2.5 py-1.5 dark:bg-[#152220]">
+                      <div key={d.id} className="flex justify-between rounded-lg bg-[#F5EFE4]/80 px-2.5 py-1.5 dark:bg-[#16251C]">
                         <span className="truncate">{d.file_name}</span>
-                        <span className="ml-2 shrink-0 font-medium text-[#167C78]">{d.extraction_status}</span>
+                        <span className="ml-2 shrink-0 font-semibold text-[#566A42] dark:text-[#D6B878]">
+                          {translateExtractionStatus(d.extraction_status)}
+                        </span>
                       </div>
                     ))}
               </div>

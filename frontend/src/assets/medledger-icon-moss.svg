@@ -1,22 +1,19 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="MedLedger Icon">
   <defs>
     <linearGradient id="mlMossTile" x1="8" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#233C2F"/>
-      <stop offset="55%" stop-color="#2F4F3E"/>
-      <stop offset="100%" stop-color="#49745C"/>
+      <stop offset="0%" stop-color="#1D3025"/>
+      <stop offset="55%" stop-color="#2F4A3A"/>
+      <stop offset="100%" stop-color="#6E7C61"/>
     </linearGradient>
     <linearGradient id="mlWarmFold" x1="42" y1="8" x2="56" y2="22" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#FBE6D4"/>
-      <stop offset="100%" stop-color="#E5A97C"/>
+      <stop offset="0%" stop-color="#EDE5D8"/>
+      <stop offset="100%" stop-color="#D8C8B4"/>
     </linearGradient>
   </defs>
   <rect x="4" y="4" width="56" height="56" rx="16" fill="url(#mlMossTile)"/>
-  <!-- Subtle medical ledger fold -->
-  <path d="M40 4H48C54.6274 4 60 9.37258 60 16V24L40 4Z" fill="url(#mlWarmFold)" fill-opacity="0.22"/>
-  <path d="M41 9H47.5C51.6421 9 55 12.3579 55 16.5V22" stroke="#F5CCA8" stroke-width="1.6" stroke-linecap="round"/>
-  <!-- Stylized M with integrated medical cross in center valley -->
-  <path d="M16 46V21.5C16 19.6 18.2 18.6 19.6 19.9L32 32.5L44.4 19.9C45.8 18.6 48 19.6 48 21.5V46" stroke="#FAF8F3" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
-  <!-- Precision medical cross nested cleanly above M valley -->
-  <rect x="30.25" y="13.5" width="3.5" height="10.5" rx="1.75" fill="#FBE6D4"/>
-  <rect x="26.75" y="17" width="10.5" height="3.5" rx="1.75" fill="#FBE6D4"/>
+  <path d="M40 4H48C54.6274 4 60 9.37258 60 16V24L40 4Z" fill="url(#mlWarmFold)" fill-opacity="0.28"/>
+  <path d="M41 9H47.5C51.6421 9 55 12.3579 55 16.5V22" stroke="#D8C8B4" stroke-width="1.6" stroke-linecap="round"/>
+  <path d="M16 46V21.5C16 19.6 18.2 18.6 19.6 19.9L32 32.5L44.4 19.9C45.8 18.6 48 19.6 48 21.5V46" stroke="#EDE5D8" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="30.25" y="13.5" width="3.5" height="10.5" rx="1.75" fill="#D8C8B4"/>
+  <rect x="26.75" y="17" width="10.5" height="3.5" rx="1.75" fill="#D8C8B4"/>
 </svg>

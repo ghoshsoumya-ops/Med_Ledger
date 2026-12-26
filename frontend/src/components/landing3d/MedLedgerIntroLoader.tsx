@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import mossIcon from '../../assets/medledger-icon-moss.svg';
 
 interface MedLedgerIntroLoaderProps {
@@ -26,6 +27,9 @@ export const MedLedgerIntroLoader: React.FC<MedLedgerIntroLoaderProps> = ({
   sceneReady,
   onComplete,
 }) => {
+  const { t, i18n } = useTranslation();
+  const isBn = i18n.language === 'bn';
+  const tr = (en: string, bn: string) => (isBn ? bn : en);
   const [alreadySeen] = useState<boolean>(
     () =>
       typeof window !== 'undefined' &&
@@ -162,32 +166,47 @@ export const MedLedgerIntroLoader: React.FC<MedLedgerIntroLoaderProps> = ({
 
   if (!visible) return null;
 
+  const stageDisplay =
+    stageText === 'Connecting your medical memory...'
+      ? tr(stageText, 'আপনার মেডিকেল মেমরি সংযুক্ত হচ্ছে...')
+      : stageText === 'Loading typography & visual design system...'
+        ? tr(stageText, 'টাইপোগ্রাফি ও ভিজ্যুয়াল ডিজাইন লোড হচ্ছে...')
+        : stageText === 'Compiling living 3D medical environment...'
+          ? tr(stageText, '৩ডি মেডিকেল পরিবেশ প্রস্তুত হচ্ছে...')
+          : stageText === 'Verifying platform availability...'
+            ? tr(stageText, 'প্ল্যাটফর্মের অবস্থা যাচাই হচ্ছে...')
+            : stageText === 'Ready — public experience loaded'
+              ? tr(stageText, 'প্রস্তুত — পাবলিক ভিউ লোড হয়েছে')
+              : stageText === 'MedLedger is ready'
+                ? tr(stageText, 'MedLedger প্রস্তুত')
+                : stageText;
+
   return (
     <div
       role="status"
       aria-live="polite"
-      aria-label="Loading MedLedger"
-      className={`fixed inset-0 z-[90] flex flex-col items-center justify-center overflow-hidden bg-[#F5F1E8] px-6 transition-all duration-500 ease-out dark:bg-[#111E17] ${
+      aria-label={tr('Loading MedLedger', 'MedLedger লোড হচ্ছে')}
+      className={`fixed inset-0 z-[90] flex flex-col items-center justify-center overflow-hidden bg-[#EDE5D8] px-6 transition-all duration-500 ease-out dark:bg-[#111D16] ${
         fading ? 'pointer-events-none scale-[1.02] opacity-0' : 'opacity-100'
       }`}
     >
-      {/* Subtle ambient moss + sage + warm-peach depth light */}
+      {/* Subtle ambient Olive Sage + Warm Beige depth light */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            'radial-gradient(48% 48% at 50% 42%, rgba(220, 232, 220, 0.72) 0%, rgba(244, 220, 199, 0.26) 52%, transparent 80%)',
-        }}
+          style={{
+            background:
+              'radial-gradient(46% 46% at 50% 42%, rgba(110, 124, 97, 0.36) 0%, rgba(216, 200, 180, 0.52) 48%, transparent 80%)',
+          }}
       />
 
       {/* Skip control (never blocks impatient users) */}
       <button
         type="button"
         onClick={finishIntro}
-        className="absolute right-6 top-6 z-10 rounded-full border border-[#344B3D]/18 bg-white/60 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-widest text-[#344B3D] backdrop-blur-sm transition hover:bg-white dark:border-[#DCE8DC]/20 dark:bg-[#1E3127]/70 dark:text-[#F5F1E8]"
+        className="absolute right-6 top-6 z-10 rounded-full border border-[#2F4A3A]/20 bg-[#F7F3EC]/80 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-widest text-[#2F4A3A] backdrop-blur-sm transition hover:bg-[#F7F3EC] dark:border-[#D8C8B4]/25 dark:bg-[#1D3025]/80 dark:text-[#EDE5D8]"
       >
-        Skip
+        {tr('Skip', 'এড়িয়ে যান')}
       </button>
 
       <div className="relative z-10 flex max-w-md flex-col items-center text-center">
@@ -195,40 +214,42 @@ export const MedLedgerIntroLoader: React.FC<MedLedgerIntroLoaderProps> = ({
         <div className="relative flex h-28 w-28 items-center justify-center">
           <span
             aria-hidden="true"
-            className="ml-intro-halo absolute inset-0 rounded-full border border-[#344B3D]/18 bg-[#DCE8DC]/35 dark:border-[#DCE8DC]/20 dark:bg-[#344B3D]/30"
+            className="ml-intro-halo absolute inset-0 rounded-full border border-[#2F4A3A]/20 bg-[#6E7C61]/20 dark:border-[#D8C8B4]/20 dark:bg-[#6E7C61]/20"
           />
           <span
             aria-hidden="true"
-            className="ml-intro-orbit absolute -inset-3 rounded-full border border-dashed border-[#344B3D]/22 dark:border-[#F4DCC7]/25"
+            className="ml-intro-orbit absolute -inset-3 rounded-full border border-dashed border-[#6E7C61]/40 dark:border-[#D8C8B4]/30"
           >
-            <span className="absolute -top-1 left-1/2 h-2 w-2 -translate-x-1/2 rounded-full bg-[#344B3D] shadow-[0_0_12px_rgba(52,75,61,0.6)] dark:bg-[#F4DCC7]" />
-            <span className="absolute bottom-2 right-1 h-1.5 w-1.5 rounded-full bg-[#C27848]/80 shadow-[0_0_10px_rgba(244,220,199,0.9)]" />
+            <span className="absolute -top-1 left-1/2 h-2 w-2 -translate-x-1/2 rounded-full bg-[#2F4A3A] shadow-[0_0_12px_rgba(47,74,58,0.6)] dark:bg-[#D8C8B4]" />
+            <span className="absolute bottom-2 right-1 h-1.5 w-1.5 rounded-full bg-[#9B8D7A] shadow-[0_0_10px_rgba(216,200,180,0.9)]" />
           </span>
           <span
             aria-hidden="true"
-            className="ml-intro-orbit-rev absolute -inset-6 rounded-full border border-[#344B3D]/10 dark:border-[#DCE8DC]/12"
+            className="ml-intro-orbit-rev absolute -inset-6 rounded-full border border-[#9B8D7A]/25 dark:border-[#6E7C61]/30"
           >
-            <span className="absolute left-0 top-1/2 h-1.5 w-1.5 -translate-y-1/2 rounded-full bg-[#567562]/80" />
+            <span className="absolute left-0 top-1/2 h-1.5 w-1.5 -translate-y-1/2 rounded-full bg-[#6E7C61]" />
           </span>
-          <img
-            src={mossIcon}
-            alt="MedLedger Logo"
-            className="relative h-16 w-16 rounded-2xl shadow-[0_14px_34px_-12px_rgba(52,75,61,0.42)]"
-          />
+          <span className="ml-logo-living relative inline-flex h-16 w-16 items-center justify-center rounded-2xl">
+            <img
+              src={mossIcon}
+              alt="MedLedger Logo"
+              className="h-16 w-16 rounded-2xl shadow-[0_14px_34px_-12px_rgba(47,74,58,0.56)]"
+            />
+          </span>
         </div>
 
         {/* Minimal Editorial Title */}
-        <div className="mt-7 font-display text-2xl font-extrabold tracking-[0.26em] text-[#344B3D] sm:text-3xl dark:text-[#F5F1E8]">
+        <div className="mt-7 font-display text-2xl font-extrabold tracking-[0.26em] text-[#2F4A3A] sm:text-3xl dark:text-[#EDE5D8]">
           MEDLEDGER
         </div>
-        <p className="mt-2.5 text-sm font-medium tracking-wide text-[#4D6355] dark:text-[#DCE8DC]">
-          {stageText}
+        <p className="mt-2.5 text-sm font-medium tracking-wide text-[#5A664F] dark:text-[#D8C8B4]">
+          {stageDisplay}
         </p>
 
-        {/* Sophisticated Traveling ECG Waveform with Integrated Percentage & Moss-Green Progress */}
+        {/* Sophisticated Traveling ECG Waveform with Integrated Percentage & Forest Green Progress */}
         <div className="relative mt-6 w-72 sm:w-96">
-          <div className="mb-1.5 flex items-center justify-between text-[11px] font-bold tracking-[0.16em] text-[#344B3D] dark:text-[#F4DCC7]">
-            <span className="uppercase opacity-70">Initializing</span>
+          <div className="mb-1.5 flex items-center justify-between text-[11px] font-bold tracking-[0.16em] text-[#2F4A3A] dark:text-[#D8C8B4]">
+            <span className="uppercase opacity-70">{tr('Initializing', 'চালু হচ্ছে')}</span>
             <span data-testid="intro-progress-pct" className="tabular-nums">
               {Math.round(progress * 100)}%
             </span>
@@ -242,9 +263,9 @@ export const MedLedgerIntroLoader: React.FC<MedLedgerIntroLoaderProps> = ({
           >
             <defs>
               <linearGradient id="ml-intro-ecg-active" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="#167C78" stopOpacity="0.5" />
-                <stop offset="55%" stopColor="#167C78" stopOpacity="1" />
-                <stop offset="100%" stopColor="#D4B657" stopOpacity="0.95" />
+                <stop offset="0%" stopColor="#2F4A3A" stopOpacity="0.45" />
+                <stop offset="58%" stopColor="#2F4A3A" stopOpacity="1" />
+                <stop offset="100%" stopColor="#6E7C61" stopOpacity="0.98" />
               </linearGradient>
               <clipPath id="ml-intro-ecg-progress">
                 <rect x="0" y="0" width={Math.max(24, progress * 480)} height="92" />
@@ -254,15 +275,15 @@ export const MedLedgerIntroLoader: React.FC<MedLedgerIntroLoaderProps> = ({
             {/* Translucent remaining ECG track */}
             <path
               d={ECG_PATH}
-              stroke="#344B3D"
-              strokeOpacity="0.14"
+              stroke="#9B8D7A"
+              strokeOpacity="0.32"
               strokeWidth="2.5"
               strokeLinecap="round"
               strokeLinejoin="round"
-              className="dark:stroke-[#DCE8DC]"
+              className="dark:stroke-[#D8C8B4]"
             />
 
-            {/* Illuminated moss-green completed portion */}
+            {/* Illuminated Forest Green completed portion */}
             <g clipPath="url(#ml-intro-ecg-progress)">
               <path
                 d={ECG_PATH}
@@ -270,35 +291,35 @@ export const MedLedgerIntroLoader: React.FC<MedLedgerIntroLoaderProps> = ({
                 strokeWidth="3.2"
                 strokeLinecap="round"
                 strokeLinejoin="round"
-                style={{ filter: 'drop-shadow(0 0 6px rgba(52,75,61,0.34))' }}
+                style={{ filter: 'drop-shadow(0 0 6px rgba(47,74,58,0.34))' }}
               />
             </g>
 
             {/* Live traveling pulse head */}
             <path
               d={ECG_PATH}
-              stroke="#344B3D"
+              stroke="#2F4A3A"
               strokeWidth="3.4"
               strokeLinecap="round"
               strokeLinejoin="round"
-              className="ml-intro-ecg-travel dark:stroke-[#F4DCC7]"
+              className="ml-intro-ecg-travel dark:stroke-[#D8C8B4]"
             />
           </svg>
 
           {/* Thin progress indicator integrated beneath the ECG baseline */}
-          <div className="mx-auto mt-1 h-[2px] w-full overflow-hidden rounded-full bg-[#344B3D]/12 dark:bg-[#DCE8DC]/15">
+          <div className="mx-auto mt-1 h-[2px] w-full overflow-hidden rounded-full bg-[#9B8D7A]/25 dark:bg-[#D8C8B4]/20">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-[#344B3D] via-[#567562] to-[#D99B6B] transition-all duration-300 ease-out"
+              className="h-full rounded-full bg-gradient-to-r from-[#2F4A3A] via-[#6E7C61] to-[#9B8D7A] transition-all duration-300 ease-out"
               style={{ width: `${Math.round(progress * 100)}%` }}
             />
           </div>
         </div>
 
-        <p className="mt-6 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#5D7264]/85 dark:text-[#C4D7C3]/80">
-          One Patient. One Medical Memory. Every Hospital.
+        <p className="mt-6 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#625749] dark:text-[#D8C8B4]/80">
+          {t('brand.tagline')}
         </p>
         {healthNote && (
-          <p className="mt-2 max-w-xs text-[11px] font-medium text-[#8C401B] dark:text-[#F4DCC7]">
+          <p className="mt-2 max-w-xs text-[11px] font-medium text-[#494035] dark:text-[#D8C8B4]">
             {healthNote}
           </p>
         )}

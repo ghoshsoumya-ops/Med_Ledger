@@ -71,18 +71,56 @@ const CATEGORY_TITLES: Record<string, { en: string; bn: string }> = {
 };
 
 const BADGE_CLASS: Record<string, string> = {
-  doctor_verified: 'bg-emerald-50 text-emerald-900 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-200',
-  original_document: 'bg-[#EBF1EA] text-[#2F4F3E] border-[#B9CEB8] dark:bg-[#1E3B2E] dark:text-[#DCE7DB]',
-  ai_extracted_unverified: 'bg-amber-50 text-amber-900 border-amber-200 dark:bg-amber-950/60 dark:text-amber-200',
-  patient_reported: 'bg-[#F7F3EA] text-[#4C473C] border-[#DDD3C1] dark:bg-slate-800 dark:text-slate-200',
-  geniffy_memory_only: 'bg-[#FDF5EE] text-[#8E4B23] border-[#ECCBAE] dark:bg-[#3A271B] dark:text-[#F5CCA8]',
+  doctor_verified: 'bg-[#EEF1EA] text-[#2F4A3A] border-[#A4B297] dark:bg-[#1D3025]/60 dark:text-[#D8C8B4]',
+  original_document: 'bg-[#DCE2D6] text-[#2F4A3A] border-[#A4B297] dark:bg-[#1D3025] dark:text-[#DCE2D6]',
+  ai_extracted_unverified: 'bg-[#EDE5D8] text-[#494035] border-[#9B8D7A] dark:bg-[#332C24]/60 dark:text-[#D8C8B4]',
+  patient_reported: 'bg-[#EDE5D8] text-[#494035] border-[#D2C7B8] dark:bg-[#1D3025] dark:text-[#D8C8B4]',
+  geniffy_memory_only: 'bg-[#EDE5D8] text-[#494035] border-[#D8C8B4] dark:bg-[#332C24] dark:text-[#D8C8B4]',
 };
 
 export const SmartSharePage: React.FC = () => {
   const { i18n } = useTranslation();
   const { user } = useAuth();
   const location = useLocation();
-  const lang: 'en' | 'bn' = i18n.language === 'bn' ? 'bn' : 'en';
+  const isBn = i18n.language === 'bn';
+  const lang: 'en' | 'bn' = isBn ? 'bn' : 'en';
+  const tr = (en: string, bn: string) => (isBn ? bn : en);
+
+  const getCatSurface = (cat: string) => {
+    const key = String(cat || '').toLowerCase();
+    if (key === 'medicine') return 'ml-cat-medicine';
+    if (key === 'allergy') return 'ml-cat-allergy';
+    if (key === 'investigation') return 'ml-cat-investigation';
+    if (key === 'visit' || key === 'diagnosis' || key === 'document') return 'ml-cat-consultation';
+    return 'ml-cat-followup';
+  };
+
+  const getCatShortLabel = (cat: string) => {
+    if (!isBn) return cat;
+    const map: Record<string, string> = {
+      visit: 'ভিজিট',
+      diagnosis: 'রোগ নির্ণয়',
+      investigation: 'পরীক্ষা-নিরীক্ষা',
+      medicine: 'ওষুধ',
+      allergy: 'অ্যালার্জি',
+      outcome: 'ফলাফল',
+      followup: 'ফলো-আপ',
+      document: 'নথি',
+    };
+    return map[cat] || cat;
+  };
+
+  const getVerificationLabel = (rec: ShareRecord) => {
+    if (!isBn) return rec.verification_label;
+    const map: Record<string, string> = {
+      doctor_verified: 'চিকিৎসক কর্তৃক যাচাইকৃত',
+      original_document: 'মূল নথি',
+      ai_extracted_unverified: 'AI উদ্ধৃত (অযাচাইকৃত)',
+      patient_reported: 'রোগী কর্তৃক নথিভুক্ত',
+      geniffy_memory_only: 'শুধুমাত্র Geniffy স্মৃতি',
+    };
+    return map[rec.verification_code] || rec.verification_label;
+  };
 
   const [mode, setMode] = useState<'search' | 'nexa'>('search');
   const [searchQuery, setSearchQuery] = useState('');
@@ -177,12 +215,15 @@ export const SmartSharePage: React.FC = () => {
           kind: 'info',
           text:
             lang === 'bn'
-              ? `নেক্সা ${recs.length}টি প্রাসঙ্গিক রেকর্ড নির্বাচন করেছে। PDF তৈরির আগে যাচাই করে নিন।`
+              ? `Nexa ${recs.length}টি প্রাসঙ্গিক রেকর্ড নির্বাচন করেছে। PDF তৈরির আগে যাচাই করে নিন।`
               : `Nexa preselected ${recs.length} matching record(s). Please review before generating or sharing a PDF.`,
         });
       })
       .catch((err: any) => {
-        setStatusNotice({ kind: 'error', text: err?.message || 'Unable to load preselected records.' });
+        setStatusNotice({
+          kind: 'error',
+          text: err?.message || tr('Unable to load preselected records.', 'পূর্বনির্বাচিত নথি লোড করা যায়নি।'),
+        });
       })
       .finally(() => setLoadingResults(false));
   }, [location.state, lang]);
@@ -213,7 +254,7 @@ export const SmartSharePage: React.FC = () => {
         setResults(res.records || []);
         if (res.filter_options) setFilterOptions(res.filter_options);
       } catch (err: any) {
-        setStatusNotice({ kind: 'error', text: err?.message || 'Search failed.' });
+        setStatusNotice({ kind: 'error', text: err?.message || tr('Search failed.', 'অনুসন্ধান ব্যর্থ হয়েছে।') });
       } finally {
         setLoadingResults(false);
       }
@@ -251,11 +292,11 @@ export const SmartSharePage: React.FC = () => {
         } else {
           setStatusNotice({
             kind: 'info',
-            text: res.answer || 'No matching personal records found.',
+            text: res.answer || tr('No matching personal records found.', 'কোনো মিলযুক্ত ব্যক্তিগত নথি পাওয়া যায়নি।'),
           });
         }
       } catch (err: any) {
-        setStatusNotice({ kind: 'error', text: err?.message || 'Nexa search failed.' });
+        setStatusNotice({ kind: 'error', text: err?.message || tr('Nexa search failed.', 'Nexa অনুসন্ধান ব্যর্থ হয়েছে।') });
       } finally {
         setLoadingResults(false);
       }
@@ -322,7 +363,10 @@ export const SmartSharePage: React.FC = () => {
 
   const handleExportPdf = async (): Promise<{ blob: Blob; filename: string } | null> => {
     if (selectedRecords.length === 0) {
-      setStatusNotice({ kind: 'warning', text: 'Select at least one medical record first.' });
+      setStatusNotice({
+        kind: 'warning',
+        text: tr('Select at least one medical record first.', 'প্রথমে অন্তত একটি চিকিৎসা নথি নির্বাচন করুন।'),
+      });
       return null;
     }
     if (!patientConfirmed) {
@@ -357,7 +401,7 @@ export const SmartSharePage: React.FC = () => {
         }),
       });
       if (!res.ok) {
-        let detail = `PDF export failed (${res.status})`;
+        let detail = tr(`PDF export failed (${res.status})`, `PDF তৈরি ব্যর্থ হয়েছে (${res.status})`);
         try {
           const j = await res.json();
           if (j?.detail) detail = j.detail;
@@ -387,7 +431,7 @@ export const SmartSharePage: React.FC = () => {
       window.setTimeout(() => previewSectionRef.current?.scrollIntoView?.({ behavior: 'smooth' }), 150);
       return { blob, filename: fname };
     } catch (err: any) {
-      setStatusNotice({ kind: 'error', text: err?.message || 'Unable to generate PDF.' });
+      setStatusNotice({ kind: 'error', text: err?.message || tr('Unable to generate PDF.', 'PDF তৈরি করা যায়নি।') });
       return null;
     } finally {
       setExporting(false);
@@ -412,13 +456,19 @@ export const SmartSharePage: React.FC = () => {
     void logShareEvent('download', 'downloaded');
     setStatusNotice({
       kind: 'info',
-      text: `Downloaded ${target.filename}. The file is now stored on your device; further handling depends on your device and how you share it.`,
+      text: tr(
+        `Downloaded ${target.filename}. The file is now stored on your device; further handling depends on your device and how you share it.`,
+        `${target.filename} ডাউনলোড হয়েছে। ফাইলটি এখন আপনার ডিভাইসে সংরক্ষিত আছে; পরবর্তী ব্যবহার ও শেয়ার করা আপনার ডিভাইসের ওপর নির্ভর করবে।`
+      ),
     });
   };
 
   const handlePrint = () => {
     if (selectedRecords.length === 0) {
-      setStatusNotice({ kind: 'warning', text: 'Select at least one record before printing.' });
+      setStatusNotice({
+        kind: 'warning',
+        text: tr('Select at least one record before printing.', 'প্রিন্ট করার আগে অন্তত একটি নথি নির্বাচন করুন।'),
+      });
       return;
     }
     void logShareEvent('print', 'printed');
@@ -437,14 +487,17 @@ export const SmartSharePage: React.FC = () => {
     if (typeof navAny.share === 'function' && (!navAny.canShare || navAny.canShare({ files: [pdfFile] }))) {
       try {
         await navAny.share({
-          title: 'MedLedger — Patient Medical Summary',
+          title: tr('MedLedger — Patient Medical Summary', 'MedLedger — রোগীর চিকিৎসা সারসংক্ষেপ'),
           text: shareMessage,
           files: [pdfFile],
         });
         void logShareEvent('native_share', 'initiated');
         setStatusNotice({
           kind: 'info',
-          text: 'Your device share sheet was opened. Please confirm sending inside your chosen app (MedLedger cannot verify external delivery).',
+          text: tr(
+            'Your device share sheet was opened. Please confirm sending inside your chosen app (MedLedger cannot verify external delivery).',
+            'আপনার ডিভাইসের শেয়ার অপশন খোলা হয়েছে। অনুগ্রহ করে নির্বাচিত অ্যাপের ভেতর থেকে পাঠানো নিশ্চিত করুন (MedLedger বাইরের ডেলিভারি যাচাই করতে পারে না)।'
+          ),
         });
         return;
       } catch (err: any) {
@@ -469,43 +522,77 @@ export const SmartSharePage: React.FC = () => {
     void logShareEvent('fallback', 'fallback');
     setStatusNotice({
       kind: 'info',
-      text: `Direct PDF sharing is not supported in this browser. ${target.filename} has been downloaded — please attach it manually in WhatsApp, Gmail, or your email app.`,
+      text: tr(
+        `Direct PDF sharing is not supported in this browser. ${target.filename} has been downloaded — please attach it manually in WhatsApp, Gmail, or your email app.`,
+        `এই ব্রাউজারে সরাসরি PDF শেয়ার সমর্থিত নয়। ${target.filename} ডাউনলোড করা হয়েছে — অনুগ্রহ করে WhatsApp, Gmail বা আপনার ইমেইল অ্যাপে নিজে ফাইলটি সংযুক্ত করুন।`
+      ),
     });
   };
 
   const handleCopyMessage = async () => {
     try {
       await navigator.clipboard.writeText(shareMessage);
-      setStatusNotice({ kind: 'success', text: 'Share message copied to clipboard.' });
+      setStatusNotice({ kind: 'success', text: tr('Share message copied to clipboard.', 'শেয়ার বার্তা ক্লিপবোর্ডে কপি করা হয়েছে।') });
     } catch {
-      setStatusNotice({ kind: 'warning', text: 'Copy failed — please select and copy the message text manually.' });
+      setStatusNotice({
+        kind: 'warning',
+        text: tr(
+          'Copy failed — please select and copy the message text manually.',
+          'কপি ব্যর্থ হয়েছে — অনুগ্রহ করে বার্তাটি নিজে সিলেক্ট করে কপি করুন।'
+        ),
+      });
     }
   };
 
   const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(shareMessage)}`;
-  const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(recipientEmail)}&su=${encodeURIComponent('MedLedger — Patient Medical Summary')}&body=${encodeURIComponent(shareMessage)}`;
+  const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(recipientEmail)}&su=${encodeURIComponent(tr('MedLedger — Patient Medical Summary', 'MedLedger — রোগীর চিকিৎসা সারসংক্ষেপ'))}&body=${encodeURIComponent(shareMessage)}`;
+
+  const searchExamples = [
+    { q: 'Knee pain history', bn: 'হাঁটু ব্যথার ইতিহাস' },
+    { q: 'CBC report', bn: 'CBC রিপোর্ট' },
+    { q: 'Kidney function test', bn: 'কিডনি ফাংশন টেস্ট' },
+    { q: 'CT scan', bn: 'CT স্ক্যান' },
+    { q: 'Allergies', bn: 'অ্যালার্জি' },
+    { q: 'All blood reports', bn: 'সব রক্তের রিপোর্ট' },
+  ];
+
+  const nexaExamples = [
+    { q: 'Find my previous knee pain history.', bn: 'আমার আগের হাঁটু ব্যথার ইতিহাস খুঁজুন।' },
+    { q: 'Find my kidney function test reports.', bn: 'আমার কিডনি ফাংশন টেস্টের রিপোর্ট খুঁজুন।' },
+    { q: 'Compare my last two CBC reports.', bn: 'আমার শেষ দুটি CBC রিপোর্ট তুলনা করুন।' },
+    { q: 'Prepare my previous fever-related medical history.', bn: 'আমার আগের জ্বর সংক্রান্ত চিকিৎসা ইতিহাস প্রস্তুত করুন।' },
+  ];
 
   return (
     <AppShell>
       <div className="mx-auto max-w-6xl space-y-6">
         {/* Header (hidden on print) */}
-        <div className="no-print relative overflow-hidden rounded-3xl border border-[#2F4F3E]/15 bg-gradient-to-r from-[#2F4F3E] via-[#3B624D] to-[#284435] p-6 text-[#FAF8F3] shadow-elevated">
-          <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="no-print relative overflow-hidden rounded-3xl border border-[#D6B878]/40 bg-gradient-to-r from-[#1D3025] via-[#2F4A3A] to-[#414D2F] p-6 text-[#F5EFE4] shadow-elevated">
+          <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-10 h-44 w-44 rounded-full bg-[#D6B878]/25 blur-2xl" />
+          <div className="relative flex flex-wrap items-center justify-between gap-4">
             <div>
-              <div className="inline-flex items-center gap-2 rounded-full bg-[#FBE6D4]/20 px-3 py-1 text-[11px] font-bold text-[#FBE6D4]">
+              <div className="inline-flex items-center gap-2 rounded-full border border-[#D6B878]/40 bg-[#D6B878]/20 px-3 py-1 text-[11px] font-bold text-[#D6B878]">
                 <Share2 className="h-3.5 w-3.5" />
-                <span>Your Medical History. The Right Details. Shared Securely.</span>
+                <span>
+                  {tr(
+                    'Your Medical History. The Right Details. Shared Securely.',
+                    'আপনার চিকিৎসা ইতিহাস। সঠিক তথ্য। নিরাপদে শেয়ার করুন।'
+                  )}
+                </span>
               </div>
               <h1 className="mt-2.5 text-2xl font-extrabold tracking-tight sm:text-3xl">
-                MedLedger Smart Share
+                {tr('MedLedger Smart Share', 'MedLedger স্মার্ট শেয়ার')}
               </h1>
-              <p className="mt-1 max-w-2xl text-xs text-[#DCE7DB] sm:text-sm">
-                Find the exact medical records you want to share, generate a customised PDF, and share it with any doctor — no MedLedger account, QR scan, or login required for the receiving doctor.
+              <p className="mt-1 max-w-2xl text-xs text-[#DCE2D6] sm:text-sm">
+                {tr(
+                  'Find the exact medical records you want to share, generate a customised PDF, and share it with any doctor — no MedLedger account, QR scan, or login required for the receiving doctor.',
+                  'আপনি যে নির্দিষ্ট চিকিৎসা নথিগুলো শেয়ার করতে চান তা খুঁজুন, কাস্টমাইজড PDF তৈরি করুন এবং যেকোনো চিকিৎসকের সাথে শেয়ার করুন — প্রাপক চিকিৎসকের কোনো MedLedger অ্যাকাউন্ট, QR স্ক্যান বা লগইনের প্রয়োজন নেই।'
+                )}
               </p>
             </div>
-            <div className="rounded-2xl border border-white/15 bg-white/10 px-4 py-2.5 text-xs backdrop-blur">
-              <div className="text-[#DCE7DB]">Selected Records</div>
-              <div className="text-2xl font-extrabold text-[#FBE6D4]">{selectedRecords.length}</div>
+            <div className="rounded-2xl border border-[#D6B878]/35 bg-white/10 px-4 py-2.5 text-xs backdrop-blur">
+              <div className="text-[#DCE2D6]">{tr('Selected Records', 'নির্বাচিত নথি')}</div>
+              <div className="text-2xl font-extrabold text-[#D6B878]">{selectedRecords.length}</div>
             </div>
           </div>
         </div>
@@ -516,47 +603,47 @@ export const SmartSharePage: React.FC = () => {
             role="status"
             className={`no-print flex items-start justify-between gap-3 rounded-2xl border px-4 py-3 text-xs font-medium ${
               statusNotice.kind === 'error'
-                ? 'border-red-300 bg-red-50 text-red-900 dark:border-red-800 dark:bg-red-950/40 dark:text-red-200'
+                ? 'ml-cat-allergy border-[#B87962]/55 text-[#5E3528] dark:text-[#E7C6B9]'
                 : statusNotice.kind === 'warning'
-                  ? 'border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200'
+                  ? 'ml-cat-investigation border-[#B89555]/55 text-[#5C4B2D] dark:text-[#E7D3A3]'
                   : statusNotice.kind === 'success'
-                    ? 'border-emerald-300 bg-emerald-50 text-emerald-900 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200'
-                    : 'border-[#B9CEB8] bg-[#EBF1EA] text-[#2F4F3E] dark:border-[#3B624D] dark:bg-[#193025] dark:text-[#DCE7DB]'
+                    ? 'ml-cat-medicine border-[#566A42]/50 text-[#2F4A3A] dark:text-[#F5EFE4]'
+                    : 'ml-cat-consultation border-[#2F4A3A]/30 text-[#2F4A3A] dark:text-[#DCE2D6]'
             }`}
           >
             <span>{statusNotice.text}</span>
-            <button type="button" onClick={() => setStatusNotice(null)} aria-label="Dismiss notice">
+            <button type="button" onClick={() => setStatusNotice(null)} aria-label={tr('Dismiss notice', 'বিজ্ঞপ্তি বন্ধ করুন')}>
               <X className="h-4 w-4" />
             </button>
           </div>
         )}
 
         {/* Option A (Search) & Option B (Ask Nexa AI) */}
-        <div className="no-print rounded-3xl border border-[#2F4F3E]/12 bg-[#FAF8F3] p-5 shadow-soft dark:border-[#C6D8C5]/15 dark:bg-[#14221B]">
+        <div className="no-print ml-cat-share rounded-3xl border p-5 shadow-soft">
           <div className="mb-4 flex flex-wrap gap-2">
             <button
               type="button"
               onClick={() => setMode('search')}
               className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition ${
                 mode === 'search'
-                  ? 'bg-[#2F4F3E] text-[#FAF8F3]'
-                  : 'border border-[#2F4F3E]/15 bg-white text-[#2F4F3E] hover:bg-[#EBF1EA] dark:bg-[#1C3327] dark:text-[#DCE7DB]'
+                  ? 'bg-[#2F4A3A] text-[#F5EFE4] ring-1 ring-[#D6B878]/50'
+                  : 'border border-[#2F4A3A]/15 bg-[#F5EFE4] text-[#2F4A3A] hover:bg-[#DCE2D6] dark:bg-[#1D3025] dark:text-[#DCE2D6]'
               }`}
             >
               <Search className="h-3.5 w-3.5" />
-              <span>Search My Medical History</span>
+              <span>{tr('Search My Medical History', 'আমার চিকিৎসা ইতিহাস খুঁজুন')}</span>
             </button>
             <button
               type="button"
               onClick={() => setMode('nexa')}
               className={`inline-flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-bold transition ${
                 mode === 'nexa'
-                  ? 'bg-[#2F4F3E] text-[#FAF8F3]'
-                  : 'border border-[#2F4F3E]/15 bg-white text-[#2F4F3E] hover:bg-[#EBF1EA] dark:bg-[#1C3327] dark:text-[#DCE7DB]'
+                  ? 'bg-[#2F4A3A] text-[#F5EFE4] ring-1 ring-[#D6B878]/50'
+                  : 'border border-[#2F4A3A]/15 bg-[#F5EFE4] text-[#2F4A3A] hover:bg-[#DCE2D6] dark:bg-[#1D3025] dark:text-[#DCE2D6]'
               }`}
             >
-              <Sparkles className="h-3.5 w-3.5 text-[#C27848]" />
-              <span>Ask Nexa AI</span>
+              <Sparkles className="h-3.5 w-3.5 text-[#B89555]" />
+              <span>{tr('Ask Nexa AI', 'Nexa AI-কে জিজ্ঞাসা করুন')}</span>
             </button>
           </div>
 
@@ -566,47 +653,50 @@ export const SmartSharePage: React.FC = () => {
                 <input
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search your medical history, reports, conditions or investigations..."
+                  placeholder={tr(
+                    'Search your medical history, reports, conditions or investigations...',
+                    'আপনার চিকিৎসা ইতিহাস, রিপোর্ট, রোগ বা পরীক্ষা-নিরীক্ষা খুঁজুন...'
+                  )}
                   className="input-field flex-1"
                 />
                 <button type="submit" disabled={loadingResults} className="ml-btn-moss px-5 py-2.5 text-xs">
                   {loadingResults ? <Loader2 className="h-4 w-4 animate-spin" /> : <Search className="h-4 w-4" />}
-                  <span>Find Records</span>
+                  <span>{tr('Find Records', 'নথি খুঁজুন')}</span>
                 </button>
               </div>
               <div className="grid gap-2 sm:grid-cols-5">
                 <select value={categoryFilter} onChange={(e) => setCategoryFilter(e.target.value)} className="input-field text-xs">
-                  <option value="">All Categories</option>
+                  <option value="">{tr('All Categories', 'সব বিভাগ')}</option>
                   {filterOptions.categories.map((c) => (
-                    <option key={c} value={c}>{c}</option>
+                    <option key={c} value={c}>{getCatShortLabel(c)}</option>
                   ))}
                 </select>
                 <select value={specialtyFilter} onChange={(e) => setSpecialtyFilter(e.target.value)} className="input-field text-xs">
-                  <option value="">Any Specialty</option>
+                  <option value="">{tr('Any Specialty', 'যেকোনো স্পেশালিটি')}</option>
                   {filterOptions.specialties.map((s) => (
                     <option key={s} value={s}>{s}</option>
                   ))}
                 </select>
                 <select value={hospitalFilter} onChange={(e) => setHospitalFilter(e.target.value)} className="input-field text-xs">
-                  <option value="">Any Hospital / Lab</option>
+                  <option value="">{tr('Any Hospital / Lab', 'যেকোনো হাসপাতাল / ল্যাব')}</option>
                   {filterOptions.hospitals.map((h) => (
                     <option key={h} value={h}>{h}</option>
                   ))}
                 </select>
-                <input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className="input-field text-xs" aria-label="From date" />
-                <input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className="input-field text-xs" aria-label="To date" />
+                <input type="date" value={dateFrom} onChange={(e) => setDateFrom(e.target.value)} className="input-field text-xs" aria-label={tr('From date', 'শুরুর তারিখ')} />
+                <input type="date" value={dateTo} onChange={(e) => setDateTo(e.target.value)} className="input-field text-xs" aria-label={tr('To date', 'শেষ তারিখ')} />
               </div>
-              <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-[#5F7365]">
+              <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-[#414D2F] dark:text-[#D8C8B4]">
                 <Filter className="h-3 w-3" />
-                <span>Try:</span>
-                {['Knee pain history', 'CBC report', 'Kidney function test', 'CT scan', 'Allergies', 'All blood reports'].map((ex) => (
+                <span>{tr('Try:', 'চেষ্টা করুন:')}</span>
+                {searchExamples.map((ex) => (
                   <button
-                    key={ex}
+                    key={ex.q}
                     type="button"
-                    onClick={() => setSearchQuery(ex)}
-                    className="rounded-full border border-[#2F4F3E]/15 bg-white px-2.5 py-0.5 font-medium text-[#2F4F3E] hover:bg-[#EBF1EA] dark:bg-[#1C3327] dark:text-[#DCE7DB]"
+                    onClick={() => setSearchQuery(ex.q)}
+                    className="rounded-full border border-[#B89555]/45 bg-[#F5EFE4] px-2.5 py-0.5 font-medium text-[#2F4A3A] hover:bg-[#DCE2D6] dark:bg-[#1D3025] dark:text-[#D8C8B4]"
                   >
-                    {ex}
+                    {isBn ? ex.bn : ex.q}
                   </button>
                 ))}
               </div>
@@ -617,33 +707,31 @@ export const SmartSharePage: React.FC = () => {
                 <input
                   value={nexaQuery}
                   onChange={(e) => setNexaQuery(e.target.value)}
-                  placeholder="Tell Nexa which medical history you want to share..."
+                  placeholder={tr(
+                    'Tell Nexa which medical history you want to share...',
+                    'আপনি কোন চিকিৎসা ইতিহাস শেয়ার করতে চান তা Nexa-কে বলুন...'
+                  )}
                   className="input-field flex-1"
                 />
                 <button type="submit" disabled={loadingResults} className="ml-btn-moss px-5 py-2.5 text-xs">
                   {loadingResults ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-                  <span>Ask Nexa</span>
+                  <span>{tr('Ask Nexa', 'Nexa-কে জিজ্ঞাসা করুন')}</span>
                 </button>
               </div>
               <div className="flex flex-wrap gap-1.5 text-[11px]">
-                {[
-                  'Find my previous knee pain history.',
-                  'Find my kidney function test reports.',
-                  'Compare my last two CBC reports.',
-                  'Prepare my previous fever-related medical history.',
-                ].map((ex) => (
+                {nexaExamples.map((ex) => (
                   <button
-                    key={ex}
+                    key={ex.q}
                     type="button"
-                    onClick={() => setNexaQuery(ex)}
-                    className="rounded-full border border-[#E6B88F]/70 bg-[#FDF5EE] px-2.5 py-0.5 font-medium text-[#8E4B23] hover:bg-[#FBE6D4] dark:bg-[#3A271B] dark:text-[#F5CCA8]"
+                    onClick={() => setNexaQuery(ex.q)}
+                    className="rounded-full border border-[#B89555]/60 bg-[#F5EFE4] px-2.5 py-0.5 font-medium text-[#414D2F] hover:bg-[#D6B878]/35 dark:bg-[#332C24] dark:text-[#D6B878]"
                   >
-                    {ex}
+                    {isBn ? ex.bn : ex.q}
                   </button>
                 ))}
               </div>
               {nexaSummary && (
-                <div className="rounded-xl border border-[#B9CEB8] bg-white p-3 text-xs whitespace-pre-line text-[#233329] dark:border-[#3B624D] dark:bg-[#1C3327] dark:text-[#EFF4EE]">
+                <div className="rounded-xl border border-[#B89555]/45 bg-[#F5EFE4] p-3 text-xs whitespace-pre-line text-[#21362A] dark:border-[#4B6756] dark:bg-[#1D3025] dark:text-[#EDE5D8]">
                   {nexaSummary.replace(/\*\*/g, '')}
                 </div>
               )}
@@ -656,35 +744,38 @@ export const SmartSharePage: React.FC = () => {
           {/* Left: Matching Search Results */}
           <div className="no-print space-y-3 lg:col-span-7">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="text-sm font-extrabold text-[#2F4F3E] dark:text-[#FBE6D4]">
-                Matching Records {hasSearched ? `(${results.length})` : ''}
+              <h2 className="text-sm font-extrabold text-[#2F4A3A] dark:text-[#D6B878]">
+                {tr('Matching Records', 'মিলে যাওয়া নথিসমূহ')} {hasSearched ? `(${results.length})` : ''}
               </h2>
               {results.length > 0 && (
                 <div className="flex items-center gap-2 text-xs">
-                  <button type="button" onClick={selectAllMatching} className="font-semibold text-[#2F4F3E] hover:underline dark:text-[#F5CCA8]">
-                    Select all matching
+                  <button type="button" onClick={selectAllMatching} className="font-semibold text-[#2F4A3A] hover:underline dark:text-[#D6B878]">
+                    {tr('Select all matching', 'সব মিলযুক্ত নির্বাচন করুন')}
                   </button>
-                  <button type="button" onClick={clearSelection} className="text-[#5F7365] hover:underline">
-                    Clear selected
+                  <button type="button" onClick={clearSelection} className="text-[#625749] hover:underline dark:text-[#C5B39C]">
+                    {tr('Clear selected', 'নির্বাচন মুছুন')}
                   </button>
                 </div>
               )}
             </div>
 
             {!hasSearched ? (
-              <div className="rounded-2xl border border-dashed border-[#2F4F3E]/20 bg-[#FAF8F3]/70 p-8 text-center text-xs text-[#5F7365] dark:border-[#C6D8C5]/20 dark:bg-[#14221B]">
-                <Search className="mx-auto mb-2 h-6 w-6 opacity-60" />
-                <p>No records are shown by default to keep sharing focused.</p>
-                <p className="mt-1">Search above or ask Nexa AI to locate the exact history you want to share.</p>
+              <div className="ml-cat-investigation rounded-2xl border border-dashed border-[#B89555]/50 p-8 text-center text-xs text-[#5C4B2D] dark:text-[#D8C8B4]">
+                <Search className="mx-auto mb-2 h-6 w-6 text-[#B89555]" />
+                <p>{tr('No records are shown by default to keep sharing focused.', 'শেয়ারিং সুনির্দিষ্ট রাখতে ডিফল্টভাবে কোনো নথি দেখানো হয় না।')}</p>
+                <p className="mt-1">{tr('Search above or ask Nexa AI to locate the exact history you want to share.', 'আপনি যে নির্দিষ্ট ইতিহাস শেয়ার করতে চান তা খুঁজে পেতে উপরে অনুসন্ধান করুন বা Nexa AI-কে জিজ্ঞাসা করুন।')}</p>
               </div>
             ) : loadingResults ? (
-              <div className="rounded-2xl border border-[#2F4F3E]/12 bg-white p-8 text-center text-xs text-[#5F7365]">
-                <Loader2 className="mx-auto mb-2 h-5 w-5 animate-spin text-[#2F4F3E]" />
-                Searching your authorized MedLedger records...
+              <div className="rounded-2xl border border-[#B89555]/30 bg-[#F5EFE4] p-8 text-center text-xs text-[#625749]">
+                <Loader2 className="mx-auto mb-2 h-5 w-5 animate-spin text-[#2F4A3A]" />
+                {tr('Searching your authorized MedLedger records...', 'আপনার অনুমোদিত MedLedger নথি অনুসন্ধান করা হচ্ছে...')}
               </div>
             ) : results.length === 0 ? (
-              <div className="rounded-2xl border border-[#2F4F3E]/12 bg-white p-6 text-center text-xs text-[#5F7365] dark:bg-[#14221B]">
-                No matching records found for that query. Try a different term or filter.
+              <div className="rounded-2xl border border-[#B89555]/30 bg-[#F5EFE4] p-6 text-center text-xs text-[#625749] dark:bg-[#111D16] dark:text-[#D8C8B4]">
+                {tr(
+                  'No matching records found for that query. Try a different term or filter.',
+                  'এই অনুসন্ধানের জন্য কোনো মিলযুক্ত নথি পাওয়া যায়নি। অন্য শব্দ বা ফিল্টার চেষ্টা করুন।'
+                )}
               </div>
             ) : (
               <div className="space-y-2.5">
@@ -693,10 +784,10 @@ export const SmartSharePage: React.FC = () => {
                   return (
                     <label
                       key={rec.id}
-                      className={`block cursor-pointer rounded-2xl border p-4 text-xs transition ${
+                      className={`block cursor-pointer rounded-2xl border p-4 text-xs transition ${getCatSurface(rec.category)} ${
                         isSel
-                          ? 'border-[#2F4F3E] bg-[#EBF1EA]/80 shadow-sm dark:border-[#F5CCA8] dark:bg-[#1D3528]'
-                          : 'border-[#2F4F3E]/12 bg-white hover:border-[#3B624D]/40 dark:border-[#C6D8C5]/15 dark:bg-[#16261E]'
+                          ? 'ring-2 ring-[#B89555] shadow-md'
+                          : 'hover:ring-1 hover:ring-[#566A42]/50'
                       }`}
                     >
                       <div className="flex items-start gap-3">
@@ -704,32 +795,32 @@ export const SmartSharePage: React.FC = () => {
                           type="checkbox"
                           checked={isSel}
                           onChange={() => toggleRecord(rec)}
-                          className="mt-0.5 h-4 w-4 rounded accent-[#2F4F3E]"
+                          className="mt-0.5 h-4 w-4 rounded accent-[#2F4A3A]"
                         />
                         <div className="min-w-0 flex-1 space-y-1">
                           <div className="flex flex-wrap items-center justify-between gap-2">
-                            <span className="font-bold text-[#1F2D25] dark:text-white">{rec.title}</span>
-                            <span className="rounded bg-[#EBF1EA] px-1.5 py-0.5 text-[10px] font-bold uppercase text-[#2F4F3E] dark:bg-[#264234] dark:text-[#DCE7DB]">
-                              {rec.category}
+                            <span className="font-bold text-[#2F4A3A] dark:text-white">{rec.title}</span>
+                            <span className="rounded bg-[#2F4A3A] px-1.5 py-0.5 text-[10px] font-bold uppercase text-[#F5EFE4] dark:bg-[#566A42]">
+                              {getCatShortLabel(rec.category)}
                             </span>
                           </div>
-                          <div className="text-[11px] text-[#5F7365] dark:text-[#A6BFA7]">
-                            {rec.date || 'Date unrecorded'}
+                          <div className="text-[11px] text-[#5C4B2D] dark:text-[#D8C8B4]">
+                            {rec.date || tr('Date unrecorded', 'তারিখ নথিভুক্ত নয়')}
                             {rec.hospital_or_lab ? ` • ${rec.hospital_or_lab}` : ''}
                             {rec.doctor_name ? ` • ${rec.doctor_name}` : ''}
                           </div>
-                          <p className="text-[11px] text-[#3D4F43] dark:text-[#D9E5D8]">{rec.summary}</p>
+                          <p className="text-[11px] text-[#414D2F] dark:text-[#DCE2D6]">{rec.summary}</p>
                           <div className="flex flex-wrap items-center gap-1.5 pt-1">
                             <span className={`rounded-full border px-2 py-0.5 text-[9px] font-semibold ${BADGE_CLASS[rec.verification_code] || BADGE_CLASS.patient_reported}`}>
-                              {rec.verification_label}
+                              {getVerificationLabel(rec)}
                             </span>
                             {rec.is_synthetic_demo && (
-                              <span className="rounded-full border border-[#E6B88F]/70 bg-[#FDF5EE] px-2 py-0.5 text-[9px] font-semibold text-[#8E4B23]">
-                                Synthetic demo data
+                              <span className="rounded-full border border-[#B89555]/70 bg-[#F5EFE4] px-2 py-0.5 text-[9px] font-semibold text-[#5C4B2D]">
+                                {tr('Synthetic demo data', 'নমুনা ডেমো তথ্য')}
                               </span>
                             )}
                             {rec.document_name && (
-                              <span className="inline-flex items-center gap-1 text-[10px] font-medium text-[#2F4F3E] dark:text-[#F5CCA8]">
+                              <span className="inline-flex items-center gap-1 text-[10px] font-medium text-[#2F4A3A] dark:text-[#D6B878]">
                                 <FileText className="h-3 w-3" /> {rec.document_name}
                               </span>
                             )}
@@ -746,43 +837,46 @@ export const SmartSharePage: React.FC = () => {
           {/* Right: Selected Summary + Recipient + Export/Share Controls */}
           <div className="space-y-4 lg:col-span-5">
             {/* Printable Clean Medical Summary Area */}
-            <div className="smart-share-print-area rounded-3xl border border-[#2F4F3E]/15 bg-white p-5 shadow-soft dark:border-[#C6D8C5]/15 dark:bg-[#16261E]">
-              <div className="border-b border-[#2F4F3E]/12 pb-3">
-                <div className="text-base font-extrabold text-[#2F4F3E] dark:text-[#FBE6D4]">
-                  MedLedger — Patient Medical Summary
+            <div className="smart-share-print-area rounded-3xl border border-[#B89555]/40 bg-[#F5EFE4]/95 p-5 shadow-soft dark:border-[#D6B878]/25 dark:bg-[#16251C]">
+              <div className="border-b border-[#B89555]/30 pb-3">
+                <div className="text-base font-extrabold text-[#2F4A3A] dark:text-[#D6B878]">
+                  {tr('MedLedger — Patient Medical Summary', 'MedLedger — রোগীর চিকিৎসা সারসংক্ষেপ')}
                 </div>
-                <div className="mt-0.5 text-[11px] text-[#5F7365] dark:text-[#A6BFA7]">
-                  Patient: <strong>{user?.full_name}</strong> • Selected: <strong>{selectedRecords.length}</strong> record(s)
+                <div className="mt-0.5 text-[11px] text-[#625749] dark:text-[#D8C8B4]">
+                  {tr('Patient:', 'রোগী:')} <strong>{user?.full_name}</strong> • {tr('Selected:', 'নির্বাচিত:')} <strong>{selectedRecords.length}</strong> {tr('record(s)', 'টি নথি')}
                 </div>
                 {recipientName && (
-                  <div className="mt-0.5 text-[11px] text-[#2F4F3E] dark:text-[#DCE7DB]">
-                    Prepared for: {recipientName} {recipientHospital ? `(${recipientHospital})` : ''}
+                  <div className="mt-0.5 text-[11px] text-[#2F4A3A] dark:text-[#DCE2D6]">
+                    {tr('Prepared for:', 'প্রাপক:')} {recipientName} {recipientHospital ? `(${recipientHospital})` : ''}
                   </div>
                 )}
               </div>
 
               {selectedRecords.length === 0 ? (
-                <p className="py-6 text-center text-xs text-[#5F7365]">
-                  Select matching records on the left to build your customised summary PDF.
+                <p className="py-6 text-center text-xs text-[#625749] dark:text-[#D8C8B4]">
+                  {tr(
+                    'Select matching records on the left to build your customised summary PDF.',
+                    'কাস্টমাইজড সারসংক্ষেপ PDF তৈরি করতে বাম দিক থেকে মিলযুক্ত নথি নির্বাচন করুন।'
+                  )}
                 </p>
               ) : (
                 <div className="mt-3 space-y-3">
                   {Object.entries(groupedSelected).map(([cat, list]) => (
                     <div key={cat} className="space-y-1.5">
-                      <div className="rounded-lg bg-[#EBF1EA] px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#2F4F3E] dark:bg-[#244132] dark:text-[#DCE7DB]">
+                      <div className="rounded-lg bg-[#2F4A3A]/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-[#2F4A3A] dark:bg-[#253C2E] dark:text-[#D6B878]">
                         {CATEGORY_TITLES[cat]?.[lang] || cat}
                       </div>
                       {list.map((rec) => (
-                        <div key={rec.id} className="flex items-start justify-between gap-2 rounded-xl border border-[#2F4F3E]/10 bg-[#FAF8F3]/60 p-2.5 text-[11px] dark:border-[#C6D8C5]/10 dark:bg-[#14221B]">
+                        <div key={rec.id} className={`flex items-start justify-between gap-2 rounded-xl border p-2.5 text-[11px] ${getCatSurface(rec.category)}`}>
                           <div className="min-w-0 flex-1">
-                            <div className="font-bold text-[#1F2D25] dark:text-white">{rec.title}</div>
-                            <div className="text-[10px] text-[#5F7365]">
+                            <div className="font-bold text-[#2F4A3A] dark:text-white">{rec.title}</div>
+                            <div className="text-[10px] text-[#5C4B2D] dark:text-[#D8C8B4]">
                               {rec.date}{rec.hospital_or_lab ? ` • ${rec.hospital_or_lab}` : ''}
                             </div>
                             {rec.parameters && rec.parameters.length > 0 && (
                               <div className="mt-1 flex flex-wrap gap-1">
                                 {rec.parameters.map((p, i) => (
-                                  <span key={i} className="rounded bg-white px-1.5 py-0.5 text-[10px] text-[#2F4F3E] border border-[#2F4F3E]/10 dark:bg-[#1E3629] dark:text-[#EFF4EE]">
+                                  <span key={i} className="rounded border border-[#B89555]/30 bg-white/90 px-1.5 py-0.5 text-[10px] text-[#2F4A3A] dark:bg-[#1D3025] dark:text-[#EDE5D8]">
                                     {p.parameter_name}: <strong>{p.result_value}</strong> {p.unit || ''}
                                   </span>
                                 ))}
@@ -792,8 +886,8 @@ export const SmartSharePage: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => toggleRecord(rec)}
-                            aria-label={`Remove ${rec.title}`}
-                            className="no-print rounded p-1 text-[#7B8B80] hover:bg-red-50 hover:text-red-600"
+                            aria-label={tr(`Remove ${rec.title}`, `${rec.title} সরান`)}
+                            className="no-print rounded p-1 text-[#5E3528] hover:bg-[#E2D4C2]"
                           >
                             <Trash2 className="h-3.5 w-3.5" />
                           </button>
@@ -801,30 +895,33 @@ export const SmartSharePage: React.FC = () => {
                       ))}
                     </div>
                   ))}
-                  <p className="pt-2 text-[9px] text-[#6B7E70]">
-                    AI-assisted summaries and exported records reflect stored entries at export time and are not medical diagnoses.
+                  <p className="pt-2 text-[9px] text-[#566A42] dark:text-[#C5B39C]">
+                    {tr(
+                      'AI-assisted summaries and exported records reflect stored entries at export time and are not medical diagnoses.',
+                      'AI-সহায়তায় তৈরি সারসংক্ষেপ ও এক্সপোর্ট করা নথিগুলো এক্সপোর্টের সময়ের সংরক্ষিত তথ্য প্রতিফলিত করে এবং এগুলো চিকিৎসকীয় রোগ নির্ণয় নয়।'
+                    )}
                   </p>
                 </div>
               )}
             </div>
 
             {/* Optional Recipient Fields & Confirmation (hidden on print) */}
-            <div className="no-print space-y-3 rounded-3xl border border-[#2F4F3E]/12 bg-[#FAF8F3] p-5 dark:border-[#C6D8C5]/15 dark:bg-[#14221B]">
-              <h3 className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#2F4F3E] dark:text-[#FBE6D4]">
-                <ShieldCheck className="h-4 w-4 text-[#3B624D]" />
-                <span>Optional Recipient Details</span>
+            <div className="no-print ml-cat-followup space-y-3 rounded-3xl border p-5">
+              <h3 className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-[#2F4A3A] dark:text-[#D6B878]">
+                <ShieldCheck className="h-4 w-4 text-[#566A42]" />
+                <span>{tr('Optional Recipient Details', 'ঐচ্ছিক প্রাপকের বিবরণ')}</span>
               </h3>
               <div className="grid gap-2 sm:grid-cols-2">
                 <input
                   value={recipientName}
                   onChange={(e) => setRecipientName(e.target.value)}
-                  placeholder="Doctor's name (optional)"
+                  placeholder={tr("Doctor's name (optional)", 'চিকিৎসকের নাম (ঐচ্ছিক)')}
                   className="input-field text-xs"
                 />
                 <input
                   value={recipientHospital}
                   onChange={(e) => setRecipientHospital(e.target.value)}
-                  placeholder="Hospital / clinic (optional)"
+                  placeholder={tr('Hospital / clinic (optional)', 'হাসপাতাল / ক্লিনিক (ঐচ্ছিক)')}
                   className="input-field text-xs"
                 />
               </div>
@@ -832,33 +929,41 @@ export const SmartSharePage: React.FC = () => {
                 type="email"
                 value={recipientEmail}
                 onChange={(e) => setRecipientEmail(e.target.value)}
-                placeholder="Recipient email (optional)"
+                placeholder={tr('Recipient email (optional)', 'প্রাপকের ইমেইল (ঐচ্ছিক)')}
                 className="input-field text-xs"
               />
               <textarea
                 rows={2}
                 value={recipientNote}
                 onChange={(e) => setRecipientNote(e.target.value)}
-                placeholder="Optional note to include inside the PDF..."
+                placeholder={tr('Optional note to include inside the PDF...', 'PDF-এর ভেতরে যুক্ত করার জন্য ঐচ্ছিক নোট...')}
                 className="input-field text-xs"
               />
               <textarea
                 rows={2}
                 value={shareMessage}
                 onChange={(e) => setShareMessage(e.target.value)}
-                aria-label="Share message"
+                aria-label={tr('Share message', 'শেয়ার বার্তা')}
                 className="input-field text-xs"
               />
 
-              <label className="flex cursor-pointer items-start gap-2 rounded-xl border border-[#2F4F3E]/15 bg-white p-2.5 text-[11px] text-[#2F4F3E] dark:bg-[#1C3327] dark:text-[#DCE7DB]">
+              <label className="flex cursor-pointer items-start gap-2 rounded-xl border border-[#B89555]/45 bg-[#F5EFE4] p-2.5 text-[11px] text-[#2F4A3A] dark:bg-[#1D3025] dark:text-[#DCE2D6]">
                 <input
                   type="checkbox"
                   checked={patientConfirmed}
                   onChange={(e) => setPatientConfirmed(e.target.checked)}
-                  className="mt-0.5 h-4 w-4 accent-[#2F4F3E]"
+                  className="mt-0.5 h-4 w-4 accent-[#2F4A3A]"
                 />
                 <span>
-                  I reviewed the <strong>{selectedRecords.length}</strong> selected record(s) and confirm I want to generate this medical summary PDF.
+                  {isBn ? (
+                    <>
+                      আমি নির্বাচিত <strong>{selectedRecords.length}</strong>টি নথি পর্যালোচনা করেছি এবং এই চিকিৎসা সারসংক্ষেপ PDF তৈরি করতে সম্মত আছি।
+                    </>
+                  ) : (
+                    <>
+                      I reviewed the <strong>{selectedRecords.length}</strong> selected record(s) and confirm I want to generate this medical summary PDF.
+                    </>
+                  )}
                 </span>
               </label>
 
@@ -870,16 +975,16 @@ export const SmartSharePage: React.FC = () => {
                   className="ml-btn-moss py-2.5 text-xs disabled:opacity-40"
                 >
                   {exporting ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileText className="h-4 w-4" />}
-                  <span>Export as PDF</span>
+                  <span>{tr('Export as PDF', 'PDF হিসেবে এক্সপোর্ট করুন')}</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => void handleShareWithDoctor()}
                   disabled={exporting || selectedRecords.length === 0}
-                  className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#98644A] px-4 py-2.5 text-xs font-bold text-[#FAF8F3] shadow-sm transition hover:bg-[#82533D] disabled:opacity-40"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#B89555] px-4 py-2.5 text-xs font-bold text-[#1D3025] shadow-sm transition hover:bg-[#D6B878] disabled:opacity-40"
                 >
                   <Share2 className="h-4 w-4" />
-                  <span>Share with Doctor</span>
+                  <span>{tr('Share with Doctor', 'চিকিৎসকের সাথে শেয়ার করুন')}</span>
                 </button>
               </div>
 
@@ -891,7 +996,7 @@ export const SmartSharePage: React.FC = () => {
                   className="ml-btn-cream py-2 text-xs disabled:opacity-40"
                 >
                   <Download className="h-3.5 w-3.5" />
-                  <span>Download PDF</span>
+                  <span>{tr('Download PDF', 'PDF ডাউনলোড করুন')}</span>
                 </button>
                 <button
                   type="button"
@@ -900,30 +1005,38 @@ export const SmartSharePage: React.FC = () => {
                   className="ml-btn-cream py-2 text-xs disabled:opacity-40"
                 >
                   <Printer className="h-3.5 w-3.5" />
-                  <span>Print</span>
+                  <span>{tr('Print', 'প্রিন্ট করুন')}</span>
                 </button>
               </div>
 
               {/* Reliable Fallback Sharing Panel (WhatsApp / Gmail / Copy) */}
               {(showFallbackShare || pdfBlob) && (
-                <div className="space-y-2 rounded-2xl border border-[#E6B88F]/70 bg-[#FDF5EE] p-3 text-[11px] text-[#6B4229] dark:bg-[#2C2017] dark:text-[#F5CCA8]">
+                <div className="ml-cat-investigation space-y-2 rounded-2xl border p-3 text-[11px] text-[#414D2F] dark:text-[#D8C8B4]">
                   <div className="flex items-center gap-1.5 font-bold">
-                    <CheckCircle2 className="h-3.5 w-3.5" />
-                    <span>Manual sharing options (attach downloaded PDF)</span>
+                    <CheckCircle2 className="h-3.5 w-3.5 text-[#566A42]" />
+                    <span>{tr('Manual sharing options (attach downloaded PDF)', 'ম্যানুয়াল শেয়ারিং অপশন (ডাউনলোড করা PDF সংযুক্ত করুন)')}</span>
                   </div>
                   <div className="flex flex-wrap gap-1.5">
-                    <button type="button" onClick={() => void handleCopyMessage()} className="inline-flex items-center gap-1 rounded-lg border border-[#D8A880] bg-white px-2.5 py-1 text-[10px] font-bold text-[#6B4229]">
-                      <Copy className="h-3 w-3" /> Copy Message
+                    <button type="button" onClick={() => void handleCopyMessage()} className="inline-flex items-center gap-1 rounded-lg border border-[#B89555]/50 bg-[#F5EFE4] px-2.5 py-1 text-[10px] font-bold text-[#414D2F]">
+                      <Copy className="h-3 w-3" /> {tr('Copy Message', 'বার্তা কপি করুন')}
                     </button>
-                    <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded-lg border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-900">
-                      <MessageCircle className="h-3 w-3" /> WhatsApp Draft <ExternalLink className="h-2.5 w-2.5" />
+                    <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded-lg border border-[#566A42]/45 bg-[#DCE2D6] px-2.5 py-1 text-[10px] font-bold text-[#2F4A3A]">
+                      <MessageCircle className="h-3 w-3" /> {tr('WhatsApp Draft', 'WhatsApp খসড়া')} <ExternalLink className="h-2.5 w-2.5" />
                     </a>
-                    <a href={gmailUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded-lg border border-blue-300 bg-blue-50 px-2.5 py-1 text-[10px] font-bold text-blue-900">
-                      <Mail className="h-3 w-3" /> Gmail Draft <ExternalLink className="h-2.5 w-2.5" />
+                    <a href={gmailUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 rounded-lg border border-[#B89555]/45 bg-[#F5EFE4] px-2.5 py-1 text-[10px] font-bold text-[#2F4A3A]">
+                      <Mail className="h-3 w-3" /> {tr('Gmail Draft', 'Gmail খসড়া')} <ExternalLink className="h-2.5 w-2.5" />
                     </a>
                   </div>
                   <p className="text-[10px] opacity-85">
-                    MedLedger does not send messages automatically. Please attach <strong>{pdfFilename}</strong> inside your chosen app.
+                    {isBn ? (
+                      <>
+                        MedLedger স্বয়ংক্রিয়ভাবে বার্তা পাঠায় না। অনুগ্রহ করে আপনার নির্বাচিত অ্যাপে <strong>{pdfFilename}</strong> ফাইলটি সংযুক্ত করুন।
+                      </>
+                    ) : (
+                      <>
+                        MedLedger does not send messages automatically. Please attach <strong>{pdfFilename}</strong> inside your chosen app.
+                      </>
+                    )}
                   </p>
                 </div>
               )}
@@ -933,16 +1046,16 @@ export const SmartSharePage: React.FC = () => {
 
         {/* Inline PDF Preview */}
         {pdfUrl && (
-          <div ref={previewSectionRef} className="no-print overflow-hidden rounded-3xl border border-[#2F4F3E]/15 bg-white shadow-soft dark:border-[#C6D8C5]/15 dark:bg-[#16261E]">
-            <div className="flex items-center justify-between border-b border-[#2F4F3E]/10 px-5 py-3">
-              <div className="text-sm font-bold text-[#2F4F3E] dark:text-[#FBE6D4]">
-                Generated PDF Preview — {pdfFilename}
+          <div ref={previewSectionRef} className="no-print overflow-hidden rounded-3xl border border-[#B89555]/45 bg-[#F5EFE4] shadow-soft dark:border-[#D6B878]/25 dark:bg-[#16251C]">
+            <div className="flex items-center justify-between border-b border-[#B89555]/30 px-5 py-3">
+              <div className="text-sm font-bold text-[#2F4A3A] dark:text-[#D6B878]">
+                {tr('Generated PDF Preview', 'তৈরিকৃত PDF পূর্বরূপ')} — {pdfFilename}
               </div>
               <a href={pdfUrl} target="_blank" rel="noopener noreferrer" className="ml-btn-cream px-3 py-1.5 text-xs">
-                <ExternalLink className="h-3.5 w-3.5" /> Open Full Tab
+                <ExternalLink className="h-3.5 w-3.5" /> {tr('Open Full Tab', 'নতুন ট্যাবে খুলুন')}
               </a>
             </div>
-            <iframe src={pdfUrl} title="Generated Medical Summary PDF" className="h-[520px] w-full bg-slate-100" />
+            <iframe src={pdfUrl} title={tr('Generated Medical Summary PDF', 'তৈরিকৃত চিকিৎসা সারসংক্ষেপ PDF')} className="h-[520px] w-full bg-[#EDE5D8]" />
           </div>
         )}
       </div>

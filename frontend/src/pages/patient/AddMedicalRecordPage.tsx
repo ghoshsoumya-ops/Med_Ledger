@@ -17,6 +17,8 @@ interface MedDraft {
 
 export const AddMedicalRecordPage: React.FC<{ initialMode?: InputMode }> = ({ initialMode = 'text' }) => {
   const { t, i18n } = useTranslation();
+  const isBn = i18n.language === 'bn';
+  const tr = (en: string, bn: string) => (isBn ? bn : en);
   const navigate = useNavigate();
   const location = useLocation();
   const [nexaPrefillBanner, setNexaPrefillBanner] = useState(false);
@@ -172,7 +174,12 @@ export const AddMedicalRecordPage: React.FC<{ initialMode?: InputMode }> = ({ in
           followup_due_date: followupDate || null,
         }),
       });
-      setStatusMsg('Medical record saved to PostgreSQL and Geniffy patient memory.');
+      setStatusMsg(
+        tr(
+          'Medical record saved to PostgreSQL and Geniffy patient memory.',
+          'চিকিৎসা নথি PostgreSQL এবং Geniffy রোগী স্মৃতিতে সংরক্ষিত হয়েছে।'
+        )
+      );
       setTimeout(() => navigate('/patient/journey'), 900);
     } catch (err: any) {
       setErrorMsg(err.message);
@@ -266,7 +273,12 @@ export const AddMedicalRecordPage: React.FC<{ initialMode?: InputMode }> = ({ in
             : [],
         }),
       });
-      setStatusMsg('Document reviewed, confirmed, and saved to structured history & Geniffy memory.');
+      setStatusMsg(
+        tr(
+          'Document reviewed, confirmed, and saved to structured history & Geniffy memory.',
+          'নথিটি পর্যালোচনা ও নিশ্চিত করে কাঠামোবদ্ধ ইতিহাস এবং Geniffy স্মৃতিতে সংরক্ষিত হয়েছে।'
+        )
+      );
       setTimeout(() => navigate('/patient/documents'), 900);
     } catch (err: any) {
       setErrorMsg(err.message);
@@ -316,7 +328,12 @@ export const AddMedicalRecordPage: React.FC<{ initialMode?: InputMode }> = ({ in
         speechRef.current = rec;
       }
     } catch (err: any) {
-      setErrorMsg('Microphone unavailable or permission denied. You can still upload an audio file below.');
+      setErrorMsg(
+        tr(
+          'Microphone unavailable or permission denied. You can still upload an audio file below.',
+          'মাইক্রোফোন পাওয়া যায়নি বা অনুমতি দেওয়া হয়নি। আপনি নিচে থেকে অডিও ফাইল আপলোড করতে পারেন।'
+        )
+      );
     }
   };
 
@@ -358,7 +375,7 @@ export const AddMedicalRecordPage: React.FC<{ initialMode?: InputMode }> = ({ in
 
   const handleUploadAndTranscribe = async () => {
     if (!audioBlob && !transcript.trim()) {
-      setErrorMsg('Record or upload audio first.');
+      setErrorMsg(tr('Record or upload audio first.', 'প্রথমে অডিও রেকর্ড বা আপলোড করুন।'));
       return;
     }
     setErrorMsg(null);
@@ -420,7 +437,12 @@ export const AddMedicalRecordPage: React.FC<{ initialMode?: InputMode }> = ({ in
           discontinued_medicine_name: discontinuedMedName || null,
         }),
       });
-      setStatusMsg('Voice note confirmed and saved to PostgreSQL & Geniffy memory.');
+      setStatusMsg(
+        tr(
+          'Voice note confirmed and saved to PostgreSQL & Geniffy memory.',
+          'ভয়েস নোট নিশ্চিত করে PostgreSQL ও Geniffy স্মৃতিতে সংরক্ষিত হয়েছে।'
+        )
+      );
       setTimeout(() => navigate('/patient/journey'), 900);
     } catch (err: any) {
       setErrorMsg(err.message);
@@ -433,15 +455,22 @@ export const AddMedicalRecordPage: React.FC<{ initialMode?: InputMode }> = ({ in
     <AppShell>
       <div className="mx-auto max-w-4xl space-y-6">
         <div>
-          <h1 className="text-2xl font-bold text-[#344B3D] dark:text-white">{t('nav.addRecord')}</h1>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            All three input methods preserve source provenance and require your confirmation before becoming medical memory.
+          <h1 className="text-2xl font-bold text-[#2F4A3A] dark:text-white">{t('nav.addRecord')}</h1>
+          <p className="mt-1 text-xs text-[#625749] dark:text-[#D8C8B4]">
+            {tr(
+              'All three input methods preserve source provenance and require your confirmation before becoming medical memory.',
+              'তিনটি ইনপুট পদ্ধতিই তথ্যের উৎস সংরক্ষণ করে এবং চিকিৎসা স্মৃতি হিসেবে যুক্ত হওয়ার আগে আপনার নিশ্চিতকরণ প্রয়োজন।'
+            )}
           </p>
         </div>
 
         {nexaPrefillBanner && (
-          <div className="rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 text-xs font-medium text-teal-900 dark:border-teal-900 dark:bg-[#0E2B2E] dark:text-teal-200">
-            <strong>Pre-filled by Nexa:</strong> Please review every field carefully and click Save yourself. Nothing is saved automatically.
+          <div className="ml-cat-share rounded-xl border border-[#B89555]/55 px-4 py-3 text-xs font-medium text-[#2F4A3A] dark:text-[#F5EFE4]">
+            <strong>{tr('Pre-filled by Nexa:', 'Nexa দ্বারা পূরণকৃত:')}</strong>{' '}
+            {tr(
+              'Please review every field carefully and click Save yourself. Nothing is saved automatically.',
+              'অনুগ্রহ করে প্রতিটি তথ্য ভালোভাবে যাচাই করে নিজে সংরক্ষণ করুন। কোনো কিছুই স্বয়ংক্রিয়ভাবে সংরক্ষিত হয় না।'
+            )}
           </div>
         )}
 
@@ -452,8 +481,8 @@ export const AddMedicalRecordPage: React.FC<{ initialMode?: InputMode }> = ({ in
             onClick={() => setMode('text')}
             className={`flex items-center justify-center gap-2 rounded-xl border p-3.5 text-sm font-semibold transition ${
               mode === 'text'
-                ? 'border-[#344B3D] bg-[#344B3D] text-white dark:border-[#167C78] dark:bg-[#167C78]'
-                : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200'
+                ? 'border-[#D6B878] bg-gradient-to-r from-[#2F4A3A] to-[#566A42] text-[#F5EFE4] shadow-sm'
+                : 'ml-cat-consultation text-[#2F4A3A] hover:border-[#B89555] dark:text-[#D8C8B4]'
             }`}
           >
             <FileText className="h-4 w-4" />
@@ -464,8 +493,8 @@ export const AddMedicalRecordPage: React.FC<{ initialMode?: InputMode }> = ({ in
             onClick={() => setMode('photo')}
             className={`flex items-center justify-center gap-2 rounded-xl border p-3.5 text-sm font-semibold transition ${
               mode === 'photo'
-                ? 'border-[#344B3D] bg-[#344B3D] text-white dark:border-[#167C78] dark:bg-[#167C78]'
-                : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200'
+                ? 'border-[#D6B878] bg-gradient-to-r from-[#2F4A3A] to-[#B89555] text-[#F5EFE4] shadow-sm'
+                : 'ml-cat-investigation text-[#414D2F] hover:border-[#B89555] dark:text-[#D8C8B4]'
             }`}
           >
             <Camera className="h-4 w-4" />
@@ -476,8 +505,8 @@ export const AddMedicalRecordPage: React.FC<{ initialMode?: InputMode }> = ({ in
             onClick={() => setMode('audio')}
             className={`flex items-center justify-center gap-2 rounded-xl border p-3.5 text-sm font-semibold transition ${
               mode === 'audio'
-                ? 'border-[#344B3D] bg-[#344B3D] text-white dark:border-[#167C78] dark:bg-[#167C78]'
-                : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-200'
+                ? 'border-[#D6B878] bg-gradient-to-r from-[#414D2F] to-[#B87962] text-[#F5EFE4] shadow-sm'
+                : 'ml-cat-followup text-[#414D2F] hover:border-[#B89555] dark:text-[#D8C8B4]'
             }`}
           >
             <Mic className="h-4 w-4" />
@@ -486,29 +515,35 @@ export const AddMedicalRecordPage: React.FC<{ initialMode?: InputMode }> = ({ in
         </div>
 
         {statusMsg && (
-          <div className="flex items-center gap-2 rounded-xl bg-emerald-50 p-4 text-sm text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200">
-            <CheckCircle2 className="h-5 w-5" />
+          <div className="ml-cat-medicine flex items-center gap-2 rounded-xl border border-[#566A42]/45 p-4 text-sm text-[#2F4A3A] dark:text-[#F5EFE4]">
+            <CheckCircle2 className="h-5 w-5 text-[#566A42] dark:text-[#D6B878]" />
             <span>{statusMsg}</span>
           </div>
         )}
         {errorMsg && (
-          <div className="rounded-xl bg-red-50 p-4 text-sm text-red-700 dark:bg-red-950/50 dark:text-red-300">
+          <div className="ml-cat-allergy rounded-xl border border-[#B87962]/50 p-4 text-sm text-[#5E3528] dark:text-[#E7C6B9]">
             {errorMsg}
           </div>
         )}
 
         {/* MODE A: TEXT */}
         {mode === 'text' && (
-          <form onSubmit={handleSaveTextVisit} className="card-surface space-y-5 p-6">
-            <div className="rounded-lg border border-slate-200 bg-slate-50 p-4 dark:border-slate-800 dark:bg-slate-950">
-              <label className="mb-1.5 block text-xs font-semibold">
-                Natural-Language Medical Note (English or বাংলা)
+          <form onSubmit={handleSaveTextVisit} className="card-surface ml-cat-consultation space-y-5 p-6">
+            <div className="ml-cat-investigation rounded-xl border border-[#B89555]/45 p-4">
+              <label className="mb-1.5 block text-xs font-semibold text-[#2F4A3A] dark:text-[#E7D3A3]">
+                {tr(
+                  'Natural-Language Medical Note (English or বাংলা)',
+                  'সহজ ভাষায় চিকিৎসা নোট (ইংরেজি বা বাংলা)'
+                )}
               </label>
               <textarea
                 rows={3}
                 value={naturalText}
                 onChange={(e) => setNaturalText(e.target.value)}
-                placeholder='e.g. "Visited Baruipur Hospital yesterday. Dr. Sen prescribed Tab Paracetamol 650 mg."'
+                placeholder={tr(
+                  'e.g. "Visited Baruipur Hospital yesterday. Dr. Sen prescribed Tab Paracetamol 650 mg."',
+                  'যেমন "গতকাল Baruipur Hospital-এ গিয়েছিলাম। ডা. সেন Tab Paracetamol 650 mg দিয়েছেন।"'
+                )}
                 className="input-field"
               />
               <div className="mt-2 flex items-center justify-between">
@@ -526,84 +561,89 @@ export const AddMedicalRecordPage: React.FC<{ initialMode?: InputMode }> = ({ in
               </div>
               <div>
                 <label className="mb-1 block text-xs font-medium">{t('common.hospital')}</label>
-                <input required value={hospitalName} onChange={(e) => setHospitalName(e.target.value)} placeholder="e.g. Baruipur Hospital" className="input-field" />
+                <input required value={hospitalName} onChange={(e) => setHospitalName(e.target.value)} placeholder={tr('e.g. Baruipur Hospital', 'যেমন Baruipur Hospital')} className="input-field" />
               </div>
               <div>
                 <label className="mb-1 block text-xs font-medium">{t('common.doctor')}</label>
-                <input value={doctorName} onChange={(e) => setDoctorName(e.target.value)} placeholder="Dr. ..." className="input-field" />
+                <input value={doctorName} onChange={(e) => setDoctorName(e.target.value)} placeholder={tr('Dr. ...', 'ডা. ...')} className="input-field" />
               </div>
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-xs font-medium">Reason for Visit</label>
-                <input required value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Fever, follow-up, lab check..." className="input-field" />
+                <label className="mb-1 block text-xs font-medium">{tr('Reason for Visit', 'পরিদর্শনের কারণ')}</label>
+                <input required value={reason} onChange={(e) => setReason(e.target.value)} placeholder={tr('Fever, follow-up, lab check...', 'জ্বর, ফলো-আপ, ল্যাব পরীক্ষা...')} className="input-field" />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium">Diagnosis (if known)</label>
+                <label className="mb-1 block text-xs font-medium">{tr('Diagnosis (if known)', 'রোগ নির্ণয় (জানা থাকলে)')}</label>
                 <input value={diagnosis} onChange={(e) => setDiagnosis(e.target.value)} className="input-field" />
               </div>
             </div>
 
             {/* Medicines list */}
-            <div className="space-y-2 border-t border-slate-100 pt-4 dark:border-slate-800">
+            <div className="space-y-2 border-t border-[#566A42]/30 pt-4 dark:border-[#9B8D7A]/30">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-semibold uppercase text-slate-500">Medicines</span>
+                <span className="text-xs font-semibold uppercase text-[#566A42] dark:text-[#D6B878]">{tr('Medicines', 'ওষুধসমূহ')}</span>
                 <button
                   type="button"
                   onClick={() => setMedicines([...medicines, { name: '', dosage: '', frequency: '', duration: '' }])}
                   className="btn-secondary py-1 text-xs"
                 >
-                  <Plus className="h-3.5 w-3.5" /> Add Medicine
+                  <Plus className="h-3.5 w-3.5" /> {tr('Add Medicine', 'ওষুধ যোগ করুন')}
                 </button>
               </div>
               {medicines.map((m, idx) => (
                 <div key={idx} className="grid gap-2 sm:grid-cols-5">
-                  <input placeholder="Medicine" value={m.name} onChange={(e) => {
+                  <input placeholder={tr('Medicine', 'ওষুধের নাম')} value={m.name} onChange={(e) => {
                     const copy = [...medicines]; copy[idx].name = e.target.value; setMedicines(copy);
                   }} className="input-field sm:col-span-2" />
-                  <input placeholder="Dosage (650 mg)" value={m.dosage} onChange={(e) => {
+                  <input placeholder={tr('Dosage (650 mg)', 'মাত্রা (650 mg)')} value={m.dosage} onChange={(e) => {
                     const copy = [...medicines]; copy[idx].dosage = e.target.value; setMedicines(copy);
                   }} className="input-field" />
-                  <input placeholder="Frequency" value={m.frequency} onChange={(e) => {
+                  <input placeholder={tr('Frequency', 'সেবনবিধি')} value={m.frequency} onChange={(e) => {
                     const copy = [...medicines]; copy[idx].frequency = e.target.value; setMedicines(copy);
                   }} className="input-field" />
-                  <button type="button" onClick={() => setMedicines(medicines.filter((_, i) => i !== idx))} className="btn-secondary text-red-600">
+                  <button
+                    type="button"
+                    onClick={() => setMedicines(medicines.filter((_, i) => i !== idx))}
+                    aria-label={tr('Remove medicine', 'ওষুধ সরান')}
+                    className="btn-secondary text-[#5E3528]"
+                  >
                     <Trash2 className="h-4 w-4" />
                   </button>
                 </div>
               ))}
             </div>
 
-            <div className="grid gap-4 border-t border-slate-100 pt-4 sm:grid-cols-2 dark:border-slate-800">
+            <div className="grid gap-4 border-t border-[#B89555]/30 pt-4 sm:grid-cols-2 dark:border-[#9B8D7A]/30">
               <div>
-                <label className="mb-1 block text-xs font-medium">Allergy (if any)</label>
-                <input value={allergyName} onChange={(e) => setAllergyName(e.target.value)} placeholder="e.g. Penicillin" className="input-field" />
+                <label className="mb-1 block text-xs font-medium text-[#5E3528] dark:text-[#E7C6B9]">{tr('Allergy (if any)', 'অ্যালার্জি (যদি থাকে)')}</label>
+                <input value={allergyName} onChange={(e) => setAllergyName(e.target.value)} placeholder={tr('e.g. Penicillin', 'যেমন Penicillin')} className="input-field" />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium">Allergy Reaction</label>
-                <input value={allergyReaction} onChange={(e) => setAllergyReaction(e.target.value)} placeholder="e.g. Skin rash" className="input-field" />
+                <label className="mb-1 block text-xs font-medium text-[#5E3528] dark:text-[#E7C6B9]">{tr('Allergy Reaction', 'অ্যালার্জির প্রতিক্রিয়া')}</label>
+                <input value={allergyReaction} onChange={(e) => setAllergyReaction(e.target.value)} placeholder={tr('e.g. Skin rash', 'যেমন ত্বকে র‍্যাশ')} className="input-field" />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium">Investigation / Lab Test</label>
-                <input value={testName} onChange={(e) => setTestName(e.target.value)} placeholder="e.g. CBC" className="input-field" />
+                <label className="mb-1 block text-xs font-medium text-[#6B542D] dark:text-[#E7D3A3]">{tr('Investigation / Lab Test', 'পরীক্ষা-নিরীক্ষা / ল্যাব টেস্ট')}</label>
+                <input value={testName} onChange={(e) => setTestName(e.target.value)} placeholder={tr('e.g. CBC', 'যেমন CBC')} className="input-field" />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium">Result Summary</label>
-                <input value={testResult} onChange={(e) => setTestResult(e.target.value)} placeholder="e.g. Hb 12.1 g/dL" className="input-field" />
+                <label className="mb-1 block text-xs font-medium text-[#6B542D] dark:text-[#E7D3A3]">{tr('Result Summary', 'ফলাফলের সারসংক্ষেপ')}</label>
+                <input value={testResult} onChange={(e) => setTestResult(e.target.value)} placeholder={tr('e.g. Hb 12.1 g/dL', 'যেমন Hb 12.1 g/dL')} className="input-field" />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium">Follow-up Title</label>
+                <label className="mb-1 block text-xs font-medium">{tr('Follow-up Title', 'ফলো-আপের শিরোনাম')}</label>
                 <input value={followupTitle} onChange={(e) => setFollowupTitle(e.target.value)} className="input-field" />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium">Follow-up Date</label>
+                <label className="mb-1 block text-xs font-medium">{tr('Follow-up Date', 'ফলো-আপের তারিখ')}</label>
                 <input type="date" value={followupDate} onChange={(e) => setFollowupDate(e.target.value)} className="input-field" />
               </div>
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-medium">Additional Notes</label>
+              <label className="mb-1 block text-xs font-medium">{tr('Additional Notes', 'অতিরিক্ত নোট')}</label>
               <textarea rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} className="input-field" />
             </div>
 
@@ -615,21 +655,23 @@ export const AddMedicalRecordPage: React.FC<{ initialMode?: InputMode }> = ({ in
 
         {/* MODE B: PHOTO / PDF */}
         {mode === 'photo' && (
-          <div className="card-surface space-y-5 p-6">
+          <div className="card-surface ml-cat-investigation space-y-5 p-6">
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
-                <label className="mb-1 block text-xs font-medium">Document Type</label>
+                <label className="mb-1 block text-xs font-medium">{tr('Document Type', 'নথির ধরন')}</label>
                 <select value={docType} onChange={(e) => setDocType(e.target.value)} className="input-field">
-                  <option value="prescription">Prescription</option>
-                  <option value="lab_report">Laboratory Report</option>
-                  <option value="discharge_summary">Discharge Summary</option>
-                  <option value="diagnostic_report">Diagnostic Report</option>
-                  <option value="medical_certificate">Medical Certificate</option>
-                  <option value="other">Other</option>
+                  <option value="prescription">{tr('Prescription', 'প্রেসক্রিপশন')}</option>
+                  <option value="lab_report">{tr('Laboratory Report', 'ল্যাবরেটরি রিপোর্ট')}</option>
+                  <option value="discharge_summary">{tr('Discharge Summary', 'ডিসচার্জ সারসংক্ষেপ')}</option>
+                  <option value="diagnostic_report">{tr('Diagnostic Report', 'ডায়াগনস্টিক রিপোর্ট')}</option>
+                  <option value="medical_certificate">{tr('Medical Certificate', 'চিকিৎসা সনদ')}</option>
+                  <option value="other">{tr('Other', 'অন্যান্য')}</option>
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-xs font-medium">Upload JPG, PNG, or PDF (or Camera)</label>
+                <label className="mb-1 block text-xs font-medium">
+                  {tr('Upload JPG, PNG, or PDF (or Camera)', 'JPG, PNG বা PDF আপলোড করুন (অথবা ক্যামেরা)')}
+                </label>
                 <input
                   type="file"
                   accept=".jpg,.jpeg,.png,.pdf"
@@ -641,25 +683,31 @@ export const AddMedicalRecordPage: React.FC<{ initialMode?: InputMode }> = ({ in
             </div>
 
             {docPreviewUrl && docFile && (
-              <div className="rounded-lg border border-slate-200 p-3 dark:border-slate-700">
-                <div className="mb-2 text-xs font-semibold">Document Preview: {docFile.name}</div>
+              <div className="rounded-lg border border-[#B89555]/45 bg-[#F5EFE4]/70 p-3 dark:border-[#9B8D7A]/30">
+                <div className="mb-2 text-xs font-semibold">{tr('Document Preview:', 'নথির পূর্বরূপ:')} {docFile.name}</div>
                 {docFile.type === 'application/pdf' ? (
-                  <iframe src={docPreviewUrl} title="PDF Preview" className="h-64 w-full rounded border" />
+                  <iframe src={docPreviewUrl} title={tr('PDF Preview', 'PDF পূর্বরূপ')} className="h-64 w-full rounded border" />
                 ) : (
-                  <img src={docPreviewUrl} alt="Document preview" className="max-h-64 rounded object-contain" />
+                  <img src={docPreviewUrl} alt={tr('Document preview', 'নথির পূর্বরূপ')} className="max-h-64 rounded object-contain" />
                 )}
               </div>
             )}
 
             <div>
               <label className="mb-1 block text-xs font-medium">
-                Optional OCR / Text Hint (useful when running offline without Gemini/OCR key)
+                {tr(
+                  'Optional OCR / Text Hint (useful when running offline without Gemini/OCR key)',
+                  'ঐচ্ছিক OCR / লেখা ইঙ্গিত (Gemini/OCR কী ছাড়া অফলাইনে ব্যবহারের জন্য সহায়ক)'
+                )}
               </label>
               <textarea
                 rows={2}
                 value={docHintText}
                 onChange={(e) => setDocHintText(e.target.value)}
-                placeholder="e.g. Hospital: SSKM Hospital | Dr. Chatterjee | Tab Paracetamol 650 mg"
+                placeholder={tr(
+                  'e.g. Hospital: SSKM Hospital | Dr. Chatterjee | Tab Paracetamol 650 mg',
+                  'যেমন হাসপাতাল: SSKM Hospital | ডা. চ্যাটার্জি | Tab Paracetamol 650 mg'
+                )}
                 className="input-field"
               />
             </div>
@@ -670,24 +718,24 @@ export const AddMedicalRecordPage: React.FC<{ initialMode?: InputMode }> = ({ in
             </button>
 
             {extractedData && (
-              <form onSubmit={handleConfirmDocument} className="space-y-4 border-t border-slate-200 pt-5 dark:border-slate-800">
+              <form onSubmit={handleConfirmDocument} className="space-y-4 border-t border-[#B89555]/35 pt-5 dark:border-[#9B8D7A]/30">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="text-sm font-bold">Extraction Review Screen</div>
+                  <div className="text-sm font-bold">{tr('Extraction Review Screen', 'উদ্ধৃত তথ্য পর্যালোচনা পর্দা')}</div>
                   <StatusBadge status="ai_extracted_pending" />
                 </div>
                 {extractedData.extraction_note && (
-                  <p className="rounded-lg bg-amber-50 p-3 text-xs text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
+                  <p className="rounded-lg bg-[#F5EFE4]/85 p-3 text-xs text-[#494035] dark:bg-[#332C24]/40 dark:text-[#D8C8B4]">
                     {extractedData.extraction_note}
                   </p>
                 )}
                 <div className="grid gap-3 sm:grid-cols-3">
-                  <input required placeholder="Hospital Name" value={hospitalName} onChange={(e) => setHospitalName(e.target.value)} className="input-field" />
+                  <input required placeholder={tr('Hospital Name', 'হাসপাতালের নাম')} value={hospitalName} onChange={(e) => setHospitalName(e.target.value)} className="input-field" />
                   <input type="date" required value={visitDate} onChange={(e) => setVisitDate(e.target.value)} className="input-field" />
-                  <input placeholder="Doctor Name" value={doctorName} onChange={(e) => setDoctorName(e.target.value)} className="input-field" />
+                  <input placeholder={tr('Doctor Name', 'চিকিৎসকের নাম')} value={doctorName} onChange={(e) => setDoctorName(e.target.value)} className="input-field" />
                 </div>
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <input placeholder="Reason for visit" value={reason} onChange={(e) => setReason(e.target.value)} className="input-field" />
-                  <input placeholder="Diagnosis" value={diagnosis} onChange={(e) => setDiagnosis(e.target.value)} className="input-field" />
+                  <input placeholder={tr('Reason for visit', 'পরিদর্শনের কারণ')} value={reason} onChange={(e) => setReason(e.target.value)} className="input-field" />
+                  <input placeholder={tr('Diagnosis', 'রোগ নির্ণয়')} value={diagnosis} onChange={(e) => setDiagnosis(e.target.value)} className="input-field" />
                 </div>
                 <button type="submit" disabled={busy} className="btn-primary w-full">
                   {t('common.confirm')}
@@ -699,16 +747,16 @@ export const AddMedicalRecordPage: React.FC<{ initialMode?: InputMode }> = ({ in
 
         {/* MODE C: AUDIO / VOICE */}
         {mode === 'audio' && (
-          <div className="card-surface space-y-5 p-6">
+          <div className="card-surface ml-cat-followup space-y-5 p-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <label className="mr-2 text-xs font-semibold">Voice Language:</label>
+                <label className="mr-2 text-xs font-semibold">{tr('Voice Language:', 'ভয়েসের ভাষা:')}</label>
                 <select value={audioLang} onChange={(e) => setAudioLang(e.target.value as 'bn' | 'en')} className="input-field inline-block w-auto">
                   <option value="bn">বাংলা (Bengali)</option>
                   <option value="en">English</option>
                 </select>
               </div>
-              <div className="text-xs font-mono text-slate-500">Duration: {durationSec}s</div>
+              <div className="text-xs font-mono text-[#625749] dark:text-[#D6B878]">{tr('Duration:', 'সময়কাল:')} {durationSec}{tr('s', ' সে.')}</div>
             </div>
 
             <div className="flex flex-wrap gap-2">
@@ -732,7 +780,7 @@ export const AddMedicalRecordPage: React.FC<{ initialMode?: InputMode }> = ({ in
 
               <label className="btn-secondary cursor-pointer">
                 <Upload className="h-4 w-4" />
-                <span>Upload Audio</span>
+                <span>{tr('Upload Audio', 'অডিও আপলোড করুন')}</span>
                 <input
                   type="file"
                   accept=".webm,.wav,.mp3,.m4a,.ogg"
@@ -746,13 +794,19 @@ export const AddMedicalRecordPage: React.FC<{ initialMode?: InputMode }> = ({ in
 
             <div>
               <label className="mb-1 block text-xs font-semibold">
-                Original Transcript (Editable — Bengali or English)
+                {tr(
+                  'Original Transcript (Editable — Bengali or English)',
+                  'মূল ট্রান্সক্রিপ্ট (সম্পাদনাযোগ্য — বাংলা বা ইংরেজি)'
+                )}
               </label>
               <textarea
                 rows={3}
                 value={transcript}
                 onChange={(e) => setTranscript(e.target.value)}
-                placeholder='e.g. "গত সপ্তাহে হাসপাতালে গিয়েছিলাম। ডাক্তার আমাকে নতুন ওষুধ দিয়েছেন। আগের ওষুধটি বন্ধ করতে বলেছেন।"'
+                placeholder={tr(
+                  'e.g. "গত সপ্তাহে হাসপাতালে গিয়েছিলাম। ডাক্তার আমাকে নতুন ওষুধ দিয়েছেন। আগের ওষুধটি বন্ধ করতে বলেছেন।"',
+                  'যেমন "গত সপ্তাহে হাসপাতালে গিয়েছিলাম। ডাক্তার আমাকে নতুন ওষুধ দিয়েছেন। আগের ওষুধটি বন্ধ করতে বলেছেন।"'
+                )}
                 className="input-field"
               />
             </div>
@@ -762,22 +816,25 @@ export const AddMedicalRecordPage: React.FC<{ initialMode?: InputMode }> = ({ in
             </button>
 
             {audioExtracted && (
-              <form onSubmit={handleConfirmAudio} className="space-y-4 border-t border-slate-200 pt-5 dark:border-slate-800">
+              <form onSubmit={handleConfirmAudio} className="space-y-4 border-t border-[#B89555]/35 pt-5 dark:border-[#9B8D7A]/30">
                 <div className="flex items-center justify-between">
-                  <div className="text-sm font-bold">Review Extracted Voice Events</div>
+                  <div className="text-sm font-bold">{tr('Review Extracted Voice Events', 'ভয়েস থেকে উদ্ধৃত তথ্য পর্যালোচনা করুন')}</div>
                   <StatusBadge status="ai_extracted_pending" />
                 </div>
                 {audioExtracted.medicine_changes?.length > 0 && (
-                  <div className="rounded-lg bg-amber-50 p-3 text-xs text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
-                    Medicine change detected in speech. MedLedger never guesses medicine names — please specify the exact medicine names below if applicable.
+                  <div className="ml-cat-allergy rounded-lg border border-[#B87962]/45 p-3 text-xs text-[#5E3528] dark:text-[#E7C6B9]">
+                    {tr(
+                      'Medicine change detected in speech. MedLedger never guesses medicine names — please specify the exact medicine names below if applicable.',
+                      'কথোপকথনে ওষুধ পরিবর্তনের ইঙ্গিত পাওয়া গেছে। MedLedger কখনো ওষুধের নাম অনুমান করে না — প্রযোজ্য হলে নিচে সঠিক ওষুধের নাম লিখুন।'
+                    )}
                   </div>
                 )}
                 <div className="grid gap-3 sm:grid-cols-2">
-                  <input placeholder="Hospital Name" value={hospitalName} onChange={(e) => setHospitalName(e.target.value)} className="input-field" />
+                  <input placeholder={tr('Hospital Name', 'হাসপাতালের নাম')} value={hospitalName} onChange={(e) => setHospitalName(e.target.value)} className="input-field" />
                   <input type="date" value={visitDate} onChange={(e) => setVisitDate(e.target.value)} className="input-field" />
-                  <input placeholder="Stopped / Discontinued Medicine (optional)" value={discontinuedMedName} onChange={(e) => setDiscontinuedMedName(e.target.value)} className="input-field" />
-                  <input placeholder="New Medicine Name (optional)" value={audioNewMedName} onChange={(e) => setAudioNewMedName(e.target.value)} className="input-field" />
-                  <input placeholder="New Medicine Dosage (optional)" value={audioNewMedDose} onChange={(e) => setAudioNewMedDose(e.target.value)} className="input-field" />
+                  <input placeholder={tr('Stopped / Discontinued Medicine (optional)', 'বন্ধ করা ওষুধের নাম (ঐচ্ছিক)')} value={discontinuedMedName} onChange={(e) => setDiscontinuedMedName(e.target.value)} className="input-field" />
+                  <input placeholder={tr('New Medicine Name (optional)', 'নতুন ওষুধের নাম (ঐচ্ছিক)')} value={audioNewMedName} onChange={(e) => setAudioNewMedName(e.target.value)} className="input-field" />
+                  <input placeholder={tr('New Medicine Dosage (optional)', 'নতুন ওষুধের মাত্রা (ঐচ্ছিক)')} value={audioNewMedDose} onChange={(e) => setAudioNewMedDose(e.target.value)} className="input-field" />
                 </div>
                 <button type="submit" disabled={busy} className="btn-primary w-full">
                   {t('common.confirm')}

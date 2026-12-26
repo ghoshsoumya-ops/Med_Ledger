@@ -261,5 +261,46 @@
     "downloadPdf": "Download PDF",
     "print": "Print",
     "shareDoctor": "Share with Doctor"
+  },
+  "quickAccess": {
+    "label": "Quick Access",
+    "ariaLabel": "Quick Access and Navigation",
+    "menuTitle": "Quick Access & Help",
+    "supportAndAbout": "Support / About"
+  },
+  "getStarted": {
+    "prompt": "How would you like to get started?",
+    "subtitle": "Choose your MedLedger account type below. Existing users can sign in directly without registering again.",
+    "patientEyebrow": "Patient Registration",
+    "patientTitle": "Create Your Medical Memory",
+    "patientDesc": "Securely organise your medical history and carry your health records wherever you go.",
+    "patientCta": "Register as Patient",
+    "doctorEyebrow": "Doctor Registration",
+    "doctorTitle": "Join as a Healthcare Professional",
+    "doctorDesc": "Connect with patients and access authorised medical information through a secure healthcare platform.",
+    "doctorCta": "Register as Doctor",
+    "existingPrompt": "Already have an account?"
+  },
+  "navExtra": {
+    "login": "Login",
+    "nexaAi": "Nexa AI",
+    "features": "Features",
+    "toggleMenu": "Toggle Menu",
+    "closeMenu": "Close Menu",
+    "settingsTitle": "Settings"
+  },
+  "authExtra": {
+    "continueWithGoogle": "Continue with Google",
+    "patientTab": "Patient Login",
+    "doctorTab": "Doctor Login",
+    "patientRegTab": "Patient Registration",
+    "doctorRegTab": "Doctor Registration",
+    "orEmail": "or continue with email",
+    "demoAccess": "Demo Access",
+    "bulletIsolated": "Patient-isolated medical memory spaces",
+    "bulletVerified": "Verified doctor onboarding with admin approval",
+    "bulletConsent": "Consent-first sharing & Smart Share PDFs",
+    "loadingPage": "Loading page...",
+    "connecting": "Connecting securely to MedLedger..."
   }
 }

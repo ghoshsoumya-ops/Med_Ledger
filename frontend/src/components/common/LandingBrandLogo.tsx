@@ -20,11 +20,13 @@ export const LandingBrandLogo: React.FC<LandingBrandLogoProps> = ({
 
   return (
     <div className={`inline-flex items-center gap-2.5 select-none ${className}`}>
-      <img
-        src={mossIcon}
-        alt="MedLedger Logo"
-        className="h-9 w-9 shrink-0 rounded-xl shadow-sm"
-      />
+      <span className="ml-logo-living inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl">
+        <img
+          src={mossIcon}
+          alt="MedLedger Logo"
+          className="h-9 w-9 rounded-xl shadow-sm"
+        />
+      </span>
       <div className="flex flex-col leading-none">
         <span
           className={`text-[17px] font-bold tracking-tight ${

@@ -52,7 +52,7 @@ export const LanguageThemeControls: React.FC = () => {
         title={`${t('common.theme')}: ${t(`common.${mode}`)}`}
         className="ml-nav-chip inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-moss-800 dark:text-ivory"
       >
-        {mode === 'light' && <Sun className="h-3.5 w-3.5 text-[#C27848]" />}
+        {mode === 'light' && <Sun className="h-3.5 w-3.5 text-[#6E7C61]" />}
         {mode === 'dark' && <Moon className="h-3.5 w-3.5 text-peach-100" />}
         {mode === 'system' && <Monitor className="h-3.5 w-3.5 text-moss-600 dark:text-sage-200" />}
         <span className="hidden sm:inline">{t(`common.${mode}`)}</span>

@@ -69,11 +69,11 @@ describe('MedLedger Complete UI/UX, 3D Visual & Animation Upgrade', () => {
     expect(screen.getByText(/Illustrative design goal/i)).toBeInTheDocument();
     expect(screen.getByText(/Demo \/ placeholder statistic/i)).toBeInTheDocument();
 
-    // About 4 connected nodes
+    // About 4 connected nodes (original f506040 labels)
     expect(screen.getByText('Local Clinic')).toBeInTheDocument();
     expect(screen.getByText('Diagnostic Lab')).toBeInTheDocument();
-    expect(screen.getByText('Hospital')).toBeInTheDocument();
-    expect(screen.getByText('Patient / Medical Memory')).toBeInTheDocument();
+    expect(screen.getByText('Pharmacy Trail')).toBeInTheDocument();
+    expect(screen.getByText('Referral Hospital')).toBeInTheDocument();
 
     // 4-stage flow + Nexa showcase interactive state
     expect(screen.getByText(/01 — COLLECT/i)).toBeInTheDocument();
@@ -84,6 +84,26 @@ describe('MedLedger Complete UI/UX, 3D Visual & Animation Upgrade', () => {
     // Patient & Doctor Experience Cards placed after Security & Privacy
     expect(screen.getByText('Own your medical memory.')).toBeInTheDocument();
     expect(screen.getByText('Focused clinical continuity.')).toBeInTheDocument();
+
+    // Clinician Perspectives 3D Liquid Marquee placed BEFORE final CTA with honest disclosure
+    const marqueeSection = document.getElementById('clinician-perspectives')!;
+    const finalCta = document.getElementById('final-cta')!;
+    expect(marqueeSection).toBeTruthy();
+    expect(
+      marqueeSection.compareDocumentPosition(finalCta) & Node.DOCUMENT_POSITION_FOLLOWING
+    ).toBeTruthy();
+    expect(screen.getByText(/Trusted by/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Illustrative clinician perspectives · Not actual endorsements\./i)
+    ).toBeInTheDocument();
+
+    // Hover pauses marquee smoothly; pointer leave resumes
+    const track = marqueeSection.querySelector('.ml-marquee-track')!;
+    const firstCard = marqueeSection.querySelector('article')!;
+    fireEvent.pointerEnter(firstCard);
+    expect(track.className).toContain('is-paused');
+    fireEvent.pointerLeave(firstCard);
+    expect(track.className).not.toContain('is-paused');
 
     // Powered by Geniffy official hyperlink
     const geniffyLink = screen.getByRole('link', { name: /Powered by Geniffy/i });

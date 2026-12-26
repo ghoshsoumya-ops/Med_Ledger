@@ -68,17 +68,19 @@ export const PARTICLE_VERTEX_SHADER = /* glsl */ `
     vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
     float dist = max(1.6, -mvPosition.z);
 
-    // Size attenuation + subtle twinkle
-    float pulse = 0.88 + 0.22 * sin(uTime * 1.4 + aSeed * 40.0);
-    float pointSize = aSize * uPixelRatio * pulse * (15.5 / dist);
-    gl_PointSize = clamp(pointSize, 2.0, 44.0);
+    // Size attenuation + mildly softened dots while keeping depth & motion clear
+    float pulse = 0.9 + 0.2 * sin(uTime * 1.4 + aSeed * 40.0);
+    float scatterBoost = mix(1.0, 1.14, disEase);
+    float pointSize = aSize * uPixelRatio * pulse * scatterBoost * (16.8 / dist);
+    gl_PointSize = clamp(pointSize, 2.6, 44.0);
 
-    // Soft visibility across depth & states
-    float depthFade = smoothstep(22.0, 4.5, dist);
-    float calmFade = mix(1.0, 0.35 + 0.65 * smoothstep(0.55, 0.98, aSeed), uCalm);
-    vAlpha = (0.36 + 0.56 * easeForm) * depthFade * calmFade;
+    // Balanced visibility across light & dark themes (less distracting dark spots)
+    float depthFade = smoothstep(25.0, 4.4, dist);
+    float calmFade = mix(1.0, 0.45 + 0.55 * smoothstep(0.45, 0.98, aSeed), uCalm);
+    float disVis = mix(0.46, 0.72, max(disEase, max(uNetwork, uFlow)));
+    vAlpha = clamp((disVis + 0.16 * easeForm) * depthFade * calmFade, 0.18, 0.72);
     if (uDarkMode > 0.5) {
-      vAlpha *= 1.05;
+      vAlpha = min(0.92, vAlpha * 1.18);
     }
 
     vGlow = smoothstep(0.45, 1.0, aSeed);
@@ -98,13 +100,15 @@ export const PARTICLE_FRAGMENT_SHADER = /* glsl */ `
     float d = length(uv);
     if (d > 0.5) discard;
 
-    // Soft bokeh circle with luminous pearl inner highlight
-    float body = smoothstep(0.5, 0.06, d);
-    float core = smoothstep(0.24, 0.0, d);
+    // Soft diffused organic ambient light (never harsh black dots)
+    float body = smoothstep(0.5, 0.16, d);
+    float core = smoothstep(0.28, 0.0, d);
 
-    vec3 highlight = mix(vec3(0.98, 0.97, 0.94), vec3(0.99, 0.91, 0.82), vGlow);
-    vec3 col = mix(vColor, highlight, core * (uDarkMode > 0.5 ? 0.58 : 0.45));
-    float alpha = body * vAlpha * (0.68 + 0.32 * core);
+    vec3 highlight = mix(vec3(0.839, 0.722, 0.471), vec3(0.961, 0.937, 0.894), vGlow); // #D6B878 -> #F5EFE4
+    vec3 col = uDarkMode > 0.5
+      ? mix(vColor, vec3(0.906, 0.827, 0.639), core * 0.68)
+      : mix(vColor, highlight, core * 0.52);
+    float alpha = body * vAlpha * (0.64 + 0.28 * core);
 
     gl_FragColor = vec4(col, alpha);
   }
@@ -142,22 +146,22 @@ export const NEXA_ORB_FRAGMENT_SHADER = /* glsl */ `
     vec3 viewDir = normalize(vViewPos);
     float fresnel = pow(1.0 - max(dot(vNormal, viewDir), 0.0), 2.35);
 
-    vec3 deepTeal = vec3(0.141, 0.357, 0.349);   // #167C78
-    vec3 mistBlue = vec3(0.863, 0.898, 0.941);   // #C9DAF0
-    vec3 eucalyptus = vec3(0.863, 0.914, 0.894); // #BFDCD0
-    vec3 champagne = vec3(0.910, 0.867, 0.733);  // #E7CF83
-    vec3 forestMoss = vec3(0.204, 0.294, 0.239); // #344B3D
+    vec3 forest    = vec3(0.184, 0.290, 0.227); // #2F4A3A Forest Green depth
+    vec3 moss      = vec3(0.337, 0.416, 0.259); // #566A42 Rich Moss
+    vec3 champagne = vec3(0.839, 0.722, 0.471); // #D6B878 Signature Champagne Gold
+    vec3 bronze    = vec3(0.722, 0.584, 0.333); // #B89555 Antique Gold
+    vec3 ivory     = vec3(0.961, 0.937, 0.894); // #F5EFE4 Warm Ivory specular
 
-    float flow = 0.5 + 0.5 * sin(vNormal.y * 3.6 + vNormal.x * 2.2 - uTime * 0.75 + vWave * 14.0);
-    vec3 inner = mix(deepTeal, mistBlue, smoothstep(0.15, 0.85, flow));
-    inner = mix(inner, eucalyptus, smoothstep(0.55, 0.95, sin(vNormal.z * 3.0 + uTime * 0.4)) * 0.38);
-    inner = mix(inner, forestMoss, smoothstep(0.85, 0.2, vNormal.y) * 0.22);
+    float flow = 0.5 + 0.5 * sin(vNormal.y * 3.8 + vNormal.x * 2.5 - uTime * 0.85 + vWave * 16.0);
+    float band = 0.5 + 0.5 * cos(vNormal.z * 3.2 + uTime * 0.62);
+    float spec = pow(max(dot(reflect(-normalize(vec3(0.4, 0.7, 0.8)), vNormal), viewDir), 0.0), 14.0);
 
-    vec3 col = mix(inner, champagne, fresnel * 0.72);
-    float alpha = mix(0.76, 0.96, fresnel);
-    if (uDarkMode > 0.5) {
-      col = mix(col, mistBlue, fresnel * 0.22);
-    }
+    vec3 inner = mix(forest, moss, smoothstep(0.06, 0.68, flow));
+    inner = mix(inner, bronze, smoothstep(0.54, 0.96, band) * 0.48);
+
+    vec3 col = mix(inner, champagne, fresnel * 0.84);
+    col = mix(col, ivory, clamp(spec * 0.95 + fresnel * 0.32, 0.0, 1.0));
+    float alpha = mix(uDarkMode > 0.5 ? 0.82 : 0.78, 0.97, clamp(fresnel + spec * 0.3, 0.0, 1.0));
     gl_FragColor = vec4(col, alpha);
   }
 `;

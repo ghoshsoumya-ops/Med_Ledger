@@ -16,7 +16,7 @@ export const OdometerNumber: React.FC<OdometerNumberProps> = ({
   value,
   suffix = '',
   prefix = '',
-  durationMs = 2400,
+  durationMs = 1100,
   className = '',
 }) => {
   const ref = useRef<HTMLSpanElement>(null);

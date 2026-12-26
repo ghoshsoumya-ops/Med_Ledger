@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { AuthShell } from '../../components/auth/AuthShell';
 import { DoctorVerificationPending } from '../../components/common/AuthStatusAnimations';
 import { MedLedgerHeartbeatLoader } from '../../components/common/MedLedgerHeartbeatLoader';
@@ -10,6 +11,9 @@ import { useAuth } from '../../contexts/AuthContext';
  * awaiting more information, or suspended. Prevents accessing restricted doctor tools.
  */
 export const DoctorPendingPage: React.FC = () => {
+  const { i18n } = useTranslation();
+  const isBn = i18n.language === 'bn';
+  const tr = (en: string, bn: string) => (isBn ? bn : en);
   const { user, refreshUser, logout } = useAuth();
   const navigate = useNavigate();
   const [checking, setChecking] = useState(false);
@@ -30,12 +34,18 @@ export const DoctorPendingPage: React.FC = () => {
 
   return (
     <AuthShell
-      badgeText="Doctor Verification Gate"
-      headline="Your clinical credentials are protected."
-      subtext="Only administrator-approved doctors can search consented patients or view clinical briefings."
+      badgeText={tr('Doctor Verification Gate', 'ডাক্তার যাচাইকরণ ধাপ')}
+      headline={tr('Your clinical credentials are protected.', 'আপনার চিকিৎসক পরিচয়পত্র সুরক্ষিত রয়েছে।')}
+      subtext={tr(
+        'Only administrator-approved doctors can search consented patients or view clinical briefings.',
+        'কেবল অ্যাডমিন-অনুমোদিত ডাক্তাররাই অনুমতিপ্রাপ্ত রোগী খুঁজতে বা ক্লিনিকাল ব্রিফিং দেখতে পারেন।'
+      )}
     >
       {checking ? (
-        <MedLedgerHeartbeatLoader variant="card" message="Checking your verification status..." />
+        <MedLedgerHeartbeatLoader
+          variant="card"
+          message={tr('Checking your verification status...', 'আপনার যাচাইকরণের অবস্থা পরীক্ষা করা হচ্ছে...')}
+        />
       ) : (
         <>
           <DoctorVerificationPending
@@ -53,9 +63,9 @@ export const DoctorPendingPage: React.FC = () => {
                 logout();
                 navigate('/');
               }}
-              className="mx-auto mt-4 block text-xs font-semibold text-[#5F7365] hover:underline"
+              className="mx-auto mt-4 block text-xs font-semibold text-[#625749] hover:underline"
             >
-              Sign out
+              {tr('Sign out', 'সাইন আউট')}
             </button>
           )}
         </>

@@ -24,24 +24,43 @@ interface NotificationItem {
   created_at: string;
 }
 
-function getNotifMeta(type: string) {
+function getNotifMeta(type: string, isBn: boolean) {
+  const tr = (en: string, bn: string) => (isBn ? bn : en);
   const t = (type || '').toLowerCase();
   if (t.includes('consent')) {
-    return { icon: <ShieldCheck className="h-4 w-4 text-moss-700 dark:text-peach-100" />, label: 'Consent Access' };
+    return {
+      icon: <ShieldCheck className="h-4 w-4 text-moss-700 dark:text-peach-100" />,
+      label: tr('Consent Access', 'অনুমতি অ্যাক্সেস'),
+    };
   }
   if (t.includes('follow')) {
-    return { icon: <CalendarClock className="h-4 w-4 text-[#A15C2E] dark:text-peach-100" />, label: 'Follow-up' };
+    return {
+      icon: <CalendarClock className="h-4 w-4 text-[#625749] dark:text-peach-100" />,
+      label: tr('Follow-up', 'ফলো-আপ'),
+    };
   }
   if (t.includes('doc') || t.includes('upload') || t.includes('ocr')) {
-    return { icon: <FileText className="h-4 w-4 text-moss-600 dark:text-sage-200" />, label: 'Medical Document' };
+    return {
+      icon: <FileText className="h-4 w-4 text-moss-600 dark:text-sage-200" />,
+      label: tr('Medical Document', 'চিকিৎসা নথি'),
+    };
   }
   if (t.includes('med')) {
-    return { icon: <Pill className="h-4 w-4 text-moss-700 dark:text-sage-200" />, label: 'Medicines' };
+    return {
+      icon: <Pill className="h-4 w-4 text-moss-700 dark:text-sage-200" />,
+      label: tr('Medicines', 'ওষুধসমূহ'),
+    };
   }
   if (t.includes('doctor')) {
-    return { icon: <Stethoscope className="h-4 w-4 text-moss-700 dark:text-peach-100" />, label: 'Verification' };
+    return {
+      icon: <Stethoscope className="h-4 w-4 text-moss-700 dark:text-peach-100" />,
+      label: tr('Verification', 'যাচাইকরণ'),
+    };
   }
-  return { icon: <Bell className="h-4 w-4 text-moss-600 dark:text-sage-200" />, label: 'Activity' };
+  return {
+    icon: <Bell className="h-4 w-4 text-moss-600 dark:text-sage-200" />,
+    label: tr('Activity', 'কার্যক্রম'),
+  };
 }
 
 /**
@@ -54,17 +73,17 @@ export const NotificationBell: React.FC = () => {
   const [open, setOpen] = useState(false);
   const [items, setItems] = useState<NotificationItem[]>([]);
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [hasError, setHasError] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
 
   const fetchNotifications = useCallback(async () => {
     setLoading(true);
-    setError(null);
+    setHasError(false);
     try {
       const rows = await apiRequest<NotificationItem[]>('/patients/me/notifications');
       setItems(Array.isArray(rows) ? rows : []);
     } catch {
-      setError('Unable to load notifications right now.');
+      setHasError(true);
     } finally {
       setLoading(false);
     }
@@ -91,6 +110,7 @@ export const NotificationBell: React.FC = () => {
 
   const unreadCount = items.filter((n) => !n.is_read).length;
   const isBn = i18n.language === 'bn';
+  const tr = (en: string, bn: string) => (isBn ? bn : en);
 
   const handleOpenItem = async (item: NotificationItem) => {
     if (!item.is_read) {
@@ -114,14 +134,14 @@ export const NotificationBell: React.FC = () => {
           setOpen(next);
           if (next) void fetchNotifications();
         }}
-        aria-label="Notifications"
+        aria-label={tr('Notifications', 'বিজ্ঞপ্তি')}
         aria-expanded={open}
         aria-haspopup="true"
         className="ml-nav-chip relative inline-flex h-9 w-9 items-center justify-center rounded-xl text-moss-800 dark:text-ivory"
       >
         <Bell className="h-4 w-4" />
         {unreadCount > 0 && (
-          <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#B45324] px-1 text-[9px] font-bold text-white shadow-sm">
+          <span className="absolute -right-1 -top-1 flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#494035] px-1 text-[9px] font-bold text-white shadow-sm">
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         )}
@@ -130,33 +150,41 @@ export const NotificationBell: React.FC = () => {
       {open && (
         <div
           role="dialog"
-          aria-label="Notifications panel"
-          className="ml-editorial-glass animate-ml-pop absolute right-0 z-50 mt-2 w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-moss-700/15 bg-[#F5F1E8]/96 shadow-elevated dark:border-sage-200/15 dark:bg-[#14221B]/96"
+          aria-label={tr('Notifications panel', 'বিজ্ঞপ্তি প্যানেল')}
+          className="ml-editorial-glass animate-ml-pop absolute right-0 z-50 mt-2 w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-moss-700/15 bg-[#EDE5D8]/95 shadow-elevated dark:border-sage-200/15 dark:bg-[#111D16]/95"
         >
-          <div className="flex items-center justify-between border-b border-moss-700/10 px-4 py-3 dark:border-sage-200/12">
+          <div className="flex items-center justify-between border-b border-moss-700/10 px-4 py-3 dark:border-sage-200/10">
             <span className="font-display text-xs font-extrabold uppercase tracking-wider text-moss-900 dark:text-ivory">
-              Notifications
+              {tr('Notifications', 'বিজ্ঞপ্তি')}
             </span>
             <span className="rounded-full bg-sage-200/80 px-2 py-0.5 text-[10px] font-bold text-moss-800 dark:bg-moss-800 dark:text-peach-100">
-              {unreadCount} unread
+              {tr(`${unreadCount} unread`, `${unreadCount}টি অপঠিত`)}
             </span>
           </div>
 
           <div className="max-h-80 overflow-y-auto p-2">
             {loading && items.length === 0 ? (
               <div className="p-4 text-center text-xs text-moss-700/75 dark:text-sage-200/75">
-                Loading notifications...
+                {tr('Loading notifications...', 'বিজ্ঞপ্তি লোড হচ্ছে...')}
               </div>
-            ) : error ? (
-              <div className="p-4 text-center text-xs text-red-700 dark:text-red-300">{error}</div>
+            ) : hasError ? (
+              <div className="p-4 text-center text-xs text-[#332C24] dark:text-[#D8C8B4]">
+                {tr(
+                  'Unable to load notifications right now.',
+                  'এই মুহূর্তে বিজ্ঞপ্তি লোড করা যাচ্ছে না।'
+                )}
+              </div>
             ) : items.length === 0 ? (
               <div className="p-5 text-center text-xs text-moss-700/75 dark:text-sage-200/75">
-                No notifications yet. Consent requests, follow-ups, documents, and medicine updates appear here.
+                {tr(
+                  'No notifications yet. Consent requests, follow-ups, documents, and medicine updates appear here.',
+                  'এখনো কোনো বিজ্ঞপ্তি নেই। অনুমতির অনুরোধ, ফলো-আপ, নথিপত্র এবং ওষুধের আপডেট এখানে দেখা যাবে।'
+                )}
               </div>
             ) : (
               <div className="space-y-1">
                 {items.map((n) => {
-                  const meta = getNotifMeta(n.notification_type);
+                  const meta = getNotifMeta(n.notification_type, isBn);
                   return (
                     <button
                       key={n.id}

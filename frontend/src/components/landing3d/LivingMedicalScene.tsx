@@ -15,6 +15,12 @@ import {
   PARTICLE_FRAGMENT_SHADER,
   PARTICLE_VERTEX_SHADER,
 } from './shaders';
+import {
+  buildCapsuleParticles,
+  buildJellyCapsuleGroup,
+  CAPSULE_PARTICLE_FRAG,
+  CAPSULE_PARTICLE_VERT,
+} from './capsuleGeometry';
 import { MedicalFallbackVisual } from './MedicalFallbackVisual';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -107,10 +113,10 @@ const LivingMedicalScene: React.FC<LivingMedicalSceneProps> = ({
       return;
     }
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.4 : 1.75));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 1.5));
     renderer.setSize(width, height);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
+    renderer.toneMappingExposure = 1.14;
     renderer.domElement.style.display = 'block';
     renderer.domElement.style.width = '100%';
     renderer.domElement.style.height = '100%';
@@ -123,15 +129,17 @@ const LivingMedicalScene: React.FC<LivingMedicalSceneProps> = ({
     const envTexture = createStudioEnvironment(renderer);
     scene.environment = envTexture;
 
-    // ── Studio Lighting (Warm Ivory, Mist Blue, Soft Terracotta, Forest Moss) ──
-    const hemi = new THREE.HemisphereLight('#F6F3EB', '#344B3D', 1.4);
-    const keyLight = new THREE.DirectionalLight('#F0C5A9', 2.0);
+    // ── Studio Lighting (Linen Cream, Warm Beige Key, Olive Sage Rim, Forest Green Ground) ──
+    const hemi = new THREE.HemisphereLight('#EDE5D8', '#2F4A3A', 1.6);
+    const keyLight = new THREE.DirectionalLight('#F7F3EC', 2.55);
     keyLight.position.set(6, 7, 8);
-    const rimLight = new THREE.DirectionalLight('#C9DAF0', 1.85);
+    const rimLight = new THREE.DirectionalLight('#6E7C61', 1.95);
     rimLight.position.set(-7, 2, -5);
-    const warmPoint = new THREE.PointLight('#E7CF83', 2.6, 18);
+    const warmPoint = new THREE.PointLight('#D6B878', 4.1, 24);
     warmPoint.position.set(3.2, 1.5, 4.5);
-    scene.add(hemi, keyLight, rimLight, warmPoint);
+    const sageBackGlow = new THREE.PointLight('#F5EFE4', 2.6, 18);
+    sageBackGlow.position.set(-2.6, 0.8, 3.8);
+    scene.add(hemi, keyLight, rimLight, warmPoint, sageBackGlow);
 
     // ── Animation State (scrubbed directly by GSAP ScrollTrigger — zero React re-renders) ──
     const state = {
@@ -139,6 +147,8 @@ const LivingMedicalScene: React.FC<LivingMedicalSceneProps> = ({
       disassemble: 0,
       network: 0,
       flow: 0,
+      capsuleAssemble: 0,
+      capsuleVis: 0,
       nexa: 0,
       journey: 0,
       shield: 0,
@@ -168,26 +178,30 @@ const LivingMedicalScene: React.FC<LivingMedicalSceneProps> = ({
 
     const glassStrandMatA = track(
       new THREE.MeshPhysicalMaterial({
-        color: '#167C78', // Deep Teal primary strand
-        roughness: 0.14,
-        metalness: 0.08,
+        color: '#2F4A3A', // Forest Green translucent crystal strand A
+        emissive: '#414D2F',
+        emissiveIntensity: 0.24,
+        roughness: 0.11,
+        metalness: 0.1,
         clearcoat: 1.0,
-        clearcoatRoughness: 0.08,
+        clearcoatRoughness: 0.05,
         transparent: true,
         opacity: 0,
-        envMapIntensity: 1.5,
+        envMapIntensity: 2.05,
       })
     );
     const glassStrandMatB = track(
       new THREE.MeshPhysicalMaterial({
-        color: '#B8D4CD', // Soft Eucalyptus complementary strand
-        roughness: 0.16,
-        metalness: 0.06,
+        color: '#566A42', // Rich Moss translucent crystal strand B
+        emissive: '#B89555',
+        emissiveIntensity: 0.22,
+        roughness: 0.12,
+        metalness: 0.08,
         clearcoat: 1.0,
-        clearcoatRoughness: 0.1,
+        clearcoatRoughness: 0.06,
         transparent: true,
         opacity: 0,
-        envMapIntensity: 1.6,
+        envMapIntensity: 2.1,
       })
     );
 
@@ -199,21 +213,21 @@ const LivingMedicalScene: React.FC<LivingMedicalSceneProps> = ({
     const beadGeo = track(new THREE.SphereGeometry(1, 12, 12));
     const beadMat = track(
       new THREE.MeshPhysicalMaterial({
-        color: '#FFFFFF',
-        roughness: 0.24,
-        metalness: 0.04,
-        clearcoat: 0.85,
-        clearcoatRoughness: 0.18,
+        color: '#EDE5D8',
+        roughness: 0.22,
+        metalness: 0.05,
+        clearcoat: 0.9,
+        clearcoatRoughness: 0.16,
         transparent: true,
-        opacity: 0.92,
+        opacity: 0.94,
       })
     );
     const beadMesh = new THREE.InstancedMesh(beadGeo, beadMat, helixSpec.beads.length);
     const beadColors = [
-      new THREE.Color('#167C78'), // Deep Teal
-      new THREE.Color('#BFDCD0'), // Soft Eucalyptus
-      new THREE.Color('#C4D4E6'), // Mist Blue
-      new THREE.Color('#E7CF83'), // Champagne Gold
+      new THREE.Color('#2F4A3A'), // Rich Forest Green
+      new THREE.Color('#566A42'), // Vibrant Rich Moss
+      new THREE.Color('#D6B878'), // Signature Champagne Gold
+      new THREE.Color('#B87962'), // Subtle Copper / Warm Terracotta
     ];
     helixSpec.beads.forEach((b, idx) => {
       beadMesh.setColorAt(idx, beadColors[b.colorIndex]);
@@ -222,10 +236,10 @@ const LivingMedicalScene: React.FC<LivingMedicalSceneProps> = ({
     dnaGroup.add(beadMesh);
 
     // Connecting Base-Pair Molecular Rungs + Central H-Bond Pearls (InstancedMesh)
-    const rungGeo = track(new THREE.CylinderGeometry(0.032, 0.032, 1, 10));
+    const rungGeo = track(new THREE.CylinderGeometry(0.034, 0.034, 1, 10));
     const rungMat = track(
       new THREE.MeshPhysicalMaterial({
-        color: '#C9DAF0', // Mist Blue connecting bridges
+        color: '#6E7C61', // Olive Sage connecting elements
         roughness: 0.18,
         metalness: 0.08,
         clearcoat: 0.9,
@@ -235,12 +249,12 @@ const LivingMedicalScene: React.FC<LivingMedicalSceneProps> = ({
     );
     const rungMesh = new THREE.InstancedMesh(rungGeo, rungMat, helixSpec.rungs.length);
 
-    const bondGeo = track(new THREE.SphereGeometry(0.082, 12, 12));
+    const bondGeo = track(new THREE.SphereGeometry(0.085, 12, 12));
     const bondMat = track(
       new THREE.MeshPhysicalMaterial({
-        color: '#FFFFFF',
-        roughness: 0.2,
-        metalness: 0.06,
+        color: '#EDE5D8',
+        roughness: 0.18,
+        metalness: 0.08,
         clearcoat: 1.0,
         transparent: true,
         opacity: 0,
@@ -248,21 +262,21 @@ const LivingMedicalScene: React.FC<LivingMedicalSceneProps> = ({
     );
     const bondMesh = new THREE.InstancedMesh(bondGeo, bondMat, helixSpec.rungs.length);
     helixSpec.rungs.forEach((r, idx) => {
-      bondMesh.setColorAt(idx, new THREE.Color(r.isAccent ? '#E7CF83' : idx % 2 === 0 ? '#167C78' : '#F0C5A9'));
+      bondMesh.setColorAt(idx, new THREE.Color(r.isAccent ? '#D6B878' : '#B89555'));
     });
     if (bondMesh.instanceColor) bondMesh.instanceColor.needsUpdate = true;
     dnaGroup.add(rungMesh, bondMesh);
 
-    // Subtle Hairline Orbital Rings around Hero DNA
+    // Subtle Champagne-Gold Orbital Rings around Hero DNA
     const orbitMat = track(
       new THREE.MeshBasicMaterial({
-        color: '#344B3D',
+        color: '#D6B878',
         transparent: true,
         opacity: 0,
       })
     );
-    const orbitGeo1 = track(new THREE.TorusGeometry(2.55, 0.008, 6, 96));
-    const orbitGeo2 = track(new THREE.TorusGeometry(3.15, 0.006, 6, 96));
+    const orbitGeo1 = track(new THREE.TorusGeometry(2.55, 0.024, 10, 96));
+    const orbitGeo2 = track(new THREE.TorusGeometry(3.15, 0.018, 10, 96));
     const orbit1 = new THREE.Mesh(orbitGeo1, orbitMat);
     orbit1.rotation.set(Math.PI / 2.25, 0.35, 0);
     const orbit2 = new THREE.Mesh(orbitGeo2, orbitMat);
@@ -312,9 +326,9 @@ const LivingMedicalScene: React.FC<LivingMedicalSceneProps> = ({
     const hubs = getHospitalHubs();
     const hubMat = track(
       new THREE.MeshPhysicalMaterial({
-        color: '#167C78', // Deep Teal hospital nodes
-        roughness: 0.2,
-        metalness: 0.08,
+        color: '#1D3025',
+        roughness: 0.18,
+        metalness: 0.14,
         clearcoat: 1.0,
         transparent: true,
         opacity: 0,
@@ -322,15 +336,16 @@ const LivingMedicalScene: React.FC<LivingMedicalSceneProps> = ({
     );
     const coreHubMat = track(
       new THREE.MeshPhysicalMaterial({
-        color: '#E7CF83', // Champagne Gold central patient core
-        roughness: 0.16,
+        color: '#2F4A3A',
+        roughness: 0.15,
+        metalness: 0.12,
         clearcoat: 1.0,
         transparent: true,
         opacity: 0,
       })
     );
-    const nodeGeo = track(new THREE.SphereGeometry(0.16, 18, 18));
-    const coreGeo = track(new THREE.SphereGeometry(0.32, 24, 24));
+    const nodeGeo = track(new THREE.SphereGeometry(0.22, 18, 18));
+    const coreGeo = track(new THREE.SphereGeometry(0.42, 24, 24));
     hubs.forEach((pt, idx) => {
       const m = new THREE.Mesh(idx === 0 ? coreGeo : nodeGeo, idx === 0 ? coreHubMat : hubMat);
       m.position.copy(pt);
@@ -338,8 +353,8 @@ const LivingMedicalScene: React.FC<LivingMedicalSceneProps> = ({
     });
 
     const netLineMat = track(
-      new THREE.LineBasicMaterial({
-        color: '#4F7191', // Mist Blue filaments
+      new THREE.MeshBasicMaterial({
+        color: '#1D3025',
         transparent: true,
         opacity: 0,
       })
@@ -348,8 +363,8 @@ const LivingMedicalScene: React.FC<LivingMedicalSceneProps> = ({
       const mid = hubs[i].clone().multiplyScalar(0.5);
       mid.y += i % 2 === 0 ? 0.55 : -0.45;
       const curve = new THREE.QuadraticBezierCurve3(hubs[i], mid, hubs[0]);
-      const lineGeo = track(new THREE.BufferGeometry().setFromPoints(curve.getPoints(28)));
-      networkGroup.add(new THREE.Line(lineGeo, netLineMat));
+      const lineTubeGeo = track(new THREE.TubeGeometry(curve, 32, 0.024, 8, false));
+      networkGroup.add(new THREE.Mesh(lineTubeGeo, netLineMat));
     }
 
     // ── 4. How It Works: Flowing Medical Document Plates ──
@@ -360,9 +375,9 @@ const LivingMedicalScene: React.FC<LivingMedicalSceneProps> = ({
     const docGeo = track(new THREE.BoxGeometry(0.38, 0.5, 0.032));
     const docMat = track(
       new THREE.MeshPhysicalMaterial({
-        color: '#F6F3EB', // Warm Ivory document plates
-        roughness: 0.16,
-        metalness: 0.04,
+        color: '#2F4A3A',
+        roughness: 0.2,
+        metalness: 0.12,
         clearcoat: 0.9,
         transparent: true,
         opacity: 0,
@@ -401,15 +416,96 @@ const LivingMedicalScene: React.FC<LivingMedicalSceneProps> = ({
     const nexaOrb = new THREE.Mesh(nexaGeo, nexaMat);
     nexaGroup.add(nexaOrb);
 
-    const nexaRingMat = track(
+    // Outer translucent Fresnel crystal shell wrapping the liquid-jelly orb
+    const nexaShellGeo = track(new THREE.SphereGeometry(isMobile ? 1.24 : 1.6, 36, 36));
+    const nexaShellMat = track(
+      new THREE.MeshPhysicalMaterial({
+        color: '#EDE5D8',
+        roughness: 0.08,
+        metalness: 0.04,
+        clearcoat: 1.0,
+        clearcoatRoughness: 0.04,
+        transparent: true,
+        opacity: 0,
+        envMapIntensity: 2.0,
+      })
+    );
+    const nexaOuterShell = new THREE.Mesh(nexaShellGeo, nexaShellMat);
+    // Glowing volumetric core suspended inside the liquid-crystal sphere
+    const nexaCoreMat = track(
       new THREE.MeshBasicMaterial({
-        color: '#344B3D',
+        color: '#F7F3EC',
         transparent: true,
         opacity: 0,
       })
     );
-    const nexaRingGeo1 = track(new THREE.TorusGeometry(isMobile ? 1.65 : 2.12, 0.012, 8, 96));
-    const nexaRingGeo2 = track(new THREE.TorusGeometry(isMobile ? 1.95 : 2.48, 0.008, 8, 96));
+    const nexaInnerCore = new THREE.Mesh(track(new THREE.SphereGeometry(isMobile ? 0.42 : 0.56, 24, 24)), nexaCoreMat);
+    nexaGroup.add(nexaInnerCore, nexaOuterShell);
+
+    // 18 Micro-crystal pearls orbiting around the large Nexa Orb
+    const nexaPearlCount = 18;
+    const nexaPearlMat = track(
+      new THREE.MeshPhysicalMaterial({
+        color: '#D8C8B4',
+        emissive: '#EDE5D8',
+        emissiveIntensity: 0.52,
+        roughness: 0.12,
+        clearcoat: 1.0,
+        transparent: true,
+        opacity: 0,
+      })
+    );
+    const nexaPearls = new THREE.InstancedMesh(
+      track(new THREE.SphereGeometry(0.068, 12, 12)),
+      nexaPearlMat,
+      nexaPearlCount
+    );
+    nexaGroup.add(nexaPearls);
+
+    // ── 5B. How It Works & Features: Large Translucent Jelly-Like 3D Medical Capsule + Particle Assembly ──
+    const capsuleRoot = new THREE.Group();
+    capsuleRoot.position.set(isMobile ? 0 : 2.95, 0.1, -0.35);
+    capsuleRoot.rotation.set(0.28, 0.2, -0.44);
+    capsuleRoot.visible = false;
+    scene.add(capsuleRoot);
+
+    const capsuleObj = buildJellyCapsuleGroup(track);
+    capsuleRoot.add(capsuleObj.group);
+
+    const capCount = lowPower ? 180 : isMobile ? 240 : 420;
+    const capBuf = buildCapsuleParticles(capCount);
+    const capGeo = track(new THREE.BufferGeometry());
+    capGeo.setAttribute('position', new THREE.BufferAttribute(capBuf.assembled, 3));
+    capGeo.setAttribute('aScattered', new THREE.BufferAttribute(capBuf.scattered, 3));
+    capGeo.setAttribute('aColor', new THREE.BufferAttribute(capBuf.colors, 3));
+    capGeo.setAttribute('aSize', new THREE.BufferAttribute(capBuf.sizes, 1));
+    capGeo.setAttribute('aSeed', new THREE.BufferAttribute(capBuf.seeds, 1));
+    const capMat = track(
+      new THREE.ShaderMaterial({
+        vertexShader: CAPSULE_PARTICLE_VERT,
+        fragmentShader: CAPSULE_PARTICLE_FRAG,
+        uniforms: {
+          uTime: { value: 0 },
+          uPixelRatio: { value: renderer.getPixelRatio() },
+          uAssemble: { value: 0 },
+          uOpacity: { value: 0 },
+        },
+        transparent: true,
+        depthWrite: false,
+      })
+    );
+    const capParticles = new THREE.Points(capGeo, capMat);
+    capsuleRoot.add(capParticles);
+
+    const nexaRingMat = track(
+      new THREE.MeshBasicMaterial({
+        color: '#D6B878',
+        transparent: true,
+        opacity: 0,
+      })
+    );
+    const nexaRingGeo1 = track(new THREE.TorusGeometry(isMobile ? 1.65 : 2.15, 0.036, 12, 96));
+    const nexaRingGeo2 = track(new THREE.TorusGeometry(isMobile ? 2.0 : 2.58, 0.026, 12, 96));
     const nexaRing1 = new THREE.Mesh(nexaRingGeo1, nexaRingMat);
     nexaRing1.rotation.set(1.18, 0.32, 0);
     const nexaRing2 = new THREE.Mesh(nexaRingGeo2, nexaRingMat);
@@ -428,12 +524,15 @@ const LivingMedicalScene: React.FC<LivingMedicalSceneProps> = ({
       new THREE.Vector3(4.6, -0.3, -1.0),
     ];
     const jCurve = new THREE.CatmullRomCurve3(jPts);
-    const jTubeGeo = track(new THREE.TubeGeometry(jCurve, 80, 0.045, 10, false));
+    const jTubeGeo = track(new THREE.TubeGeometry(jCurve, 80, 0.088, 12, false));
     const jTubeMat = track(
       new THREE.MeshPhysicalMaterial({
-        color: '#4E6E5B',
-        roughness: 0.2,
-        clearcoat: 0.9,
+        color: '#566A42',
+        emissive: '#B89555',
+        emissiveIntensity: 0.16,
+        roughness: 0.15,
+        metalness: 0.14,
+        clearcoat: 1.0,
         transparent: true,
         opacity: 0,
       })
@@ -455,31 +554,71 @@ const LivingMedicalScene: React.FC<LivingMedicalSceneProps> = ({
     shieldGroup.visible = false;
     scene.add(shieldGroup);
 
-    const shieldGeo = track(new THREE.IcosahedronGeometry(isMobile ? 1.45 : 1.85, 1));
+    const shieldGeo = track(new THREE.IcosahedronGeometry(isMobile ? 1.55 : 2.02, 1));
     const shieldMat = track(
       new THREE.MeshPhysicalMaterial({
-        color: '#C9DAF0', // Mist Blue translucent protective shell
-        roughness: 0.14,
-        metalness: 0.05,
+        color: '#2F4A3A',
+        emissive: '#566A42',
+        emissiveIntensity: 0.24,
+        roughness: 0.12,
+        metalness: 0.16,
         clearcoat: 1.0,
+        clearcoatRoughness: 0.05,
         transparent: true,
         opacity: 0,
+        envMapIntensity: 2.2,
         side: THREE.DoubleSide,
       })
     );
     const shieldWireGeo = track(new THREE.WireframeGeometry(shieldGeo));
     const shieldWireMat = track(
       new THREE.LineBasicMaterial({
-        color: '#344B3D', // Forest Moss structural lattice
+        color: '#D6B878',
         transparent: true,
         opacity: 0,
       })
     );
+    const shieldRingMat = track(
+      new THREE.MeshBasicMaterial({
+        color: '#B89555',
+        transparent: true,
+        opacity: 0,
+      })
+    );
+    const shieldRing1 = new THREE.Mesh(
+      track(new THREE.TorusGeometry(isMobile ? 1.85 : 2.38, 0.032, 10, 96)),
+      shieldRingMat
+    );
+    shieldRing1.rotation.set(Math.PI / 2.2, 0.4, 0);
+    const shieldRing2 = new THREE.Mesh(
+      track(new THREE.TorusGeometry(isMobile ? 2.1 : 2.68, 0.026, 10, 96)),
+      shieldRingMat
+    );
+    shieldRing2.rotation.set(1.25, -0.5, 0.3);
     const shieldCore = new THREE.Mesh(coreGeo, coreHubMat);
+    // Luminous 3D Medical Memory Cross embedded inside the translucent Security Shield
+    const crossMat = track(
+      new THREE.MeshPhysicalMaterial({
+        color: '#F5EFE4',
+        emissive: '#D6B878',
+        emissiveIntensity: 0.56,
+        roughness: 0.14,
+        clearcoat: 1.0,
+        transparent: true,
+        opacity: 0,
+      })
+    );
+    const crossV = new THREE.Mesh(track(new THREE.BoxGeometry(0.18, 0.72, 0.12)), crossMat);
+    const crossH = new THREE.Mesh(track(new THREE.BoxGeometry(0.72, 0.18, 0.12)), crossMat);
+    const shieldEmblem = new THREE.Group();
+    shieldEmblem.add(crossV, crossH);
     shieldGroup.add(
       new THREE.Mesh(shieldGeo, shieldMat),
       new THREE.LineSegments(shieldWireGeo, shieldWireMat),
-      shieldCore
+      shieldRing1,
+      shieldRing2,
+      shieldCore,
+      shieldEmblem
     );
 
     // ── Reusable scratch objects for zero-GC animation loop ──
@@ -488,15 +627,15 @@ const LivingMedicalScene: React.FC<LivingMedicalSceneProps> = ({
     const tmpQuat = new THREE.Quaternion();
     const tmpAxis = new THREE.Vector3(0, 1, 0);
 
-    // ── DNA Formation Trigger (called once intro loader exits) ──
+    // ── Slower, Cinematic DNA Formation Trigger (4.2s graceful particle assembly) ──
     let formationStarted = false;
     const triggerFormation = () => {
       if (formationStarted) return;
       formationStarted = true;
       gsap.to(state, {
         formation: 1,
-        duration: 2.35,
-        ease: 'power3.out',
+        duration: 4.2,
+        ease: 'power2.inOut',
       });
     };
     triggerFormationFnRef.current = triggerFormation;
@@ -504,7 +643,7 @@ const LivingMedicalScene: React.FC<LivingMedicalSceneProps> = ({
 
     // ── Reversible GSAP ScrollTrigger Choreography ──
     const stCtx = gsap.context(() => {
-      // Hero -> Disassembly (reversible on scroll up!)
+      // Hero -> Disassembly (tighter scrub for smoother, more responsive wheel tracking)
       if (document.getElementById('hero-top')) {
         gsap.to(state, {
           disassemble: 1,
@@ -513,7 +652,7 @@ const LivingMedicalScene: React.FC<LivingMedicalSceneProps> = ({
             trigger: '#hero-top',
             start: 'top top',
             end: 'bottom top',
-            scrub: 1.0,
+            scrub: 0.6,
           },
         });
       }
@@ -524,7 +663,7 @@ const LivingMedicalScene: React.FC<LivingMedicalSceneProps> = ({
             trigger: '#about',
             start: 'top 82%',
             end: 'bottom 25%',
-            scrub: 1.0,
+            scrub: 0.6,
           },
         })
           .to(state, { network: 1, duration: 0.45, ease: 'power1.inOut' })
@@ -538,12 +677,39 @@ const LivingMedicalScene: React.FC<LivingMedicalSceneProps> = ({
             trigger: '#how-it-works',
             start: 'top 80%',
             end: 'bottom 22%',
-            scrub: 1.0,
+            scrub: 0.6,
           },
         })
           .to(state, { flow: 1, duration: 0.4, ease: 'power1.inOut' })
           .to(state, { flow: 1, duration: 0.35 })
           .to(state, { flow: 0, duration: 0.25, ease: 'power1.inOut' });
+
+        // Reversible scroll-driven Jelly Capsule particle assembly -> rotation -> gradual dispersion
+        gsap.timeline({
+          scrollTrigger: {
+            trigger: '#how-it-works',
+            start: 'top 88%',
+            end: 'bottom 10%',
+            scrub: 0.65,
+          },
+        })
+          .to(state, { capsuleVis: 1, capsuleAssemble: 1, duration: 0.42, ease: 'power2.out' })
+          .to(state, { capsuleVis: 1, capsuleAssemble: 1, duration: 0.28 })
+          .to(state, { capsuleAssemble: 0, capsuleVis: 0.25, duration: 0.3, ease: 'power2.in' });
+      }
+
+      if (document.getElementById('features-gallery')) {
+        gsap.timeline({
+          scrollTrigger: {
+            trigger: '#features-gallery',
+            start: 'top 85%',
+            end: 'bottom 20%',
+            scrub: 0.65,
+          },
+        })
+          .to(state, { capsuleVis: 0.85, capsuleAssemble: 0.72, duration: 0.4, ease: 'power1.inOut' })
+          .to(state, { capsuleVis: 0.75, capsuleAssemble: 0.5, duration: 0.3 })
+          .to(state, { capsuleVis: 0, capsuleAssemble: 0, duration: 0.3, ease: 'power2.in' });
       }
 
       if (document.getElementById('nexa-showcase')) {
@@ -552,7 +718,7 @@ const LivingMedicalScene: React.FC<LivingMedicalSceneProps> = ({
             trigger: '#nexa-showcase',
             start: 'top 82%',
             end: 'bottom 22%',
-            scrub: 1.0,
+            scrub: 0.6,
           },
         })
           .to(state, { nexa: 1, duration: 0.35, ease: 'power1.inOut' })
@@ -566,7 +732,7 @@ const LivingMedicalScene: React.FC<LivingMedicalSceneProps> = ({
             trigger: '#medical-journey',
             start: 'top 82%',
             end: 'bottom 24%',
-            scrub: 1.0,
+            scrub: 0.6,
           },
         })
           .to(state, { journey: 1, duration: 0.38, ease: 'power1.inOut' })
@@ -580,7 +746,7 @@ const LivingMedicalScene: React.FC<LivingMedicalSceneProps> = ({
             trigger: '#security',
             start: 'top 82%',
             end: 'bottom 24%',
-            scrub: 1.0,
+            scrub: 0.6,
           },
         })
           .to(state, { shield: 1, duration: 0.38, ease: 'power1.inOut' })
@@ -596,7 +762,7 @@ const LivingMedicalScene: React.FC<LivingMedicalSceneProps> = ({
             trigger: '#final-cta',
             start: 'top 88%',
             end: 'bottom bottom',
-            scrub: 0.9,
+            scrub: 0.6,
           },
         });
       }
@@ -622,10 +788,11 @@ const LivingMedicalScene: React.FC<LivingMedicalSceneProps> = ({
       state.darkMode = dark ? 1 : 0;
       pMat.uniforms.uDarkMode.value = state.darkMode;
       nexaMat.uniforms.uDarkMode.value = state.darkMode;
-      orbitMat.color.set(dark ? '#BFDCD0' : '#167C78');
-      netLineMat.color.set(dark ? '#C9DAF0' : '#4F7191');
-      nexaRingMat.color.set(dark ? '#E7CF83' : '#167C78');
-      shieldWireMat.color.set(dark ? '#E7CF83' : '#344B3D');
+      orbitMat.color.set(dark ? '#D8C8B4' : '#1D3025');
+      netLineMat.color.set(dark ? '#A4B297' : '#1D3025');
+      nexaRingMat.color.set(dark ? '#D8C8B4' : '#1D3025');
+      shieldWireMat.color.set(dark ? '#EDE5D8' : '#16251C');
+      shieldRingMat.color.set(dark ? '#D8C8B4' : '#1D3025');
     };
     syncThemeColors();
     const themeObs = new MutationObserver(syncThemeColors);
@@ -638,8 +805,9 @@ const LivingMedicalScene: React.FC<LivingMedicalSceneProps> = ({
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, w < 768 ? 1.4 : 1.75));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, w < 768 ? 1.25 : 1.5));
       pMat.uniforms.uPixelRatio.value = renderer.getPixelRatio();
+      capMat.uniforms.uPixelRatio.value = renderer.getPixelRatio();
       ScrollTrigger.refresh();
     };
     window.addEventListener('resize', onResize, { passive: true });
@@ -717,7 +885,7 @@ const LivingMedicalScene: React.FC<LivingMedicalSceneProps> = ({
         rungMat.opacity = Math.max(0, (form - 0.4) / 0.6) * helixVis * (isMobile ? 0.34 : 0.62);
         bondMat.opacity = Math.max(0, (form - 0.45) / 0.55) * helixVis * (isMobile ? 0.46 : 0.85);
         beadMat.opacity = Math.max(0, form) * helixVis * (isMobile ? 0.52 : 0.92);
-        orbitMat.opacity = Math.max(0, (form - 0.55) / 0.45) * helixVis * (state.darkMode > 0.5 ? 0.16 : 0.11);
+        orbitMat.opacity = Math.max(0, (form - 0.35) / 0.65) * helixVis * (state.darkMode > 0.5 ? 0.36 : 0.48);
 
         orbit1.rotation.z = elapsed * 0.08;
         orbit2.rotation.z = -elapsed * 0.06;
@@ -765,15 +933,15 @@ const LivingMedicalScene: React.FC<LivingMedicalSceneProps> = ({
       if (networkGroup.visible) {
         networkGroup.rotation.y = elapsed * 0.09 + ptrX * 0.16;
         networkGroup.rotation.x = ptrY * 0.06;
-        hubMat.opacity = net * 0.72;
-        coreHubMat.opacity = Math.max(net, shield) * 0.86;
-        netLineMat.opacity = net * (state.darkMode > 0.5 ? 0.34 : 0.24);
+        hubMat.opacity = net * 0.96;
+        coreHubMat.opacity = Math.max(net, shield) * 0.98;
+        netLineMat.opacity = net * (state.darkMode > 0.5 ? 0.62 : 0.78);
       }
 
       // ── How It Works: Flowing Medical Document Plates ──
       flowGroup.visible = flow > 0.02;
       if (flowGroup.visible) {
-        docMat.opacity = flow * 0.58;
+        docMat.opacity = flow * 0.82;
         for (let i = 0; i < docCount; i++) {
           const dp = docParams[i];
           const a = dp.angle + elapsed * dp.speed;
@@ -787,40 +955,82 @@ const LivingMedicalScene: React.FC<LivingMedicalSceneProps> = ({
         docMesh.instanceMatrix.needsUpdate = true;
       }
 
-      // ── Nexa AI Showcase: 3D Breathing GLSL Orb (positioned cleanly left, never overlapping right copy) ──
+      // ── Jelly-Like 3D Medical Capsule Update (particle assembly -> solid glass -> dispersion) ──
+      const cVis = state.capsuleVis;
+      const cAsm = state.capsuleAssemble;
+      capsuleRoot.visible = cVis > 0.02;
+      if (capsuleRoot.visible) {
+        capsuleRoot.rotation.y += delta * 0.28;
+        capsuleRoot.rotation.x = 0.24 + Math.sin(elapsed * 0.52) * 0.14 + ptrY * 0.08;
+        capsuleRoot.position.x = (isMobile ? 0 : 2.95) + ptrX * 0.16;
+        capsuleRoot.position.y = (isMobile ? 0.5 : 0.08) + Math.sin(elapsed * 0.72) * 0.22;
+        capsuleRoot.scale.setScalar((isMobile ? 0.68 : 0.92) * (0.86 + 0.18 * cAsm) * (1 + 0.025 * Math.sin(elapsed * 1.4)));
+
+        const shellAlpha = THREE.MathUtils.clamp((cAsm - 0.25) / 0.75, 0, 1) * cVis;
+        capsuleObj.shellTopMat.opacity = shellAlpha * 0.72;
+        capsuleObj.shellBotMat.opacity = shellAlpha * 0.68;
+        capsuleObj.coreMat.opacity = shellAlpha * 0.66;
+        capsuleObj.seamMat.opacity = shellAlpha * 0.85;
+
+        capMat.uniforms.uTime.value = elapsed;
+        capMat.uniforms.uAssemble.value = cAsm;
+        capMat.uniforms.uOpacity.value = cVis * (state.darkMode > 0.5 ? 0.85 : 0.76);
+      }
+
+      // ── Nexa AI Showcase: 3D Liquid-Crystal Orb + Fresnel Shell + Volumetric Core + Orbiting Pearls ──
       nexaGroup.visible = nexa > 0.02;
       if (nexaGroup.visible) {
         const mode = nexaModeRef.current;
         const rate = mode === 'Thinking' ? 2.4 : mode === 'Speaking' ? 1.9 : mode === 'Listening' ? 1.45 : 1.0;
         const scaleBoost = mode === 'Speaking' ? 1.06 + 0.05 * Math.sin(elapsed * 8.0) : mode === 'Listening' ? 1.04 : 1.0;
         nexaMat.uniforms.uTime.value = elapsed * rate;
-        nexaGroup.scale.setScalar((0.54 + 0.34 * nexa) * scaleBoost);
+        nexaGroup.scale.setScalar((0.72 + 0.36 * nexa) * scaleBoost);
         nexaGroup.position.x = isMobile ? 0 : -2.95 + ptrX * 0.14;
         nexaGroup.position.y = (isMobile ? 1.15 : 0.08) + Math.sin(elapsed * 0.8) * 0.12;
-        nexaRingMat.opacity = nexa * (state.darkMode > 0.5 ? 0.3 : 0.2) * (mode === 'Idle' ? 1.0 : 1.25);
-        nexaRing1.rotation.z = elapsed * 0.28 * rate;
-        nexaRing2.rotation.z = -elapsed * 0.19 * rate;
+        nexaRingMat.opacity = nexa * (state.darkMode > 0.5 ? 0.58 : 0.72) * (mode === 'Idle' ? 1.0 : 1.2);
+        nexaShellMat.opacity = nexa * (state.darkMode > 0.5 ? 0.22 : 0.18);
+        nexaCoreMat.opacity = nexa * (0.48 + 0.18 * Math.sin(elapsed * 1.9));
+        nexaInnerCore.scale.setScalar(0.92 + 0.14 * Math.sin(elapsed * 1.6 * rate));
+        nexaPearlMat.opacity = nexa * 0.92;
+        for (let i = 0; i < nexaPearlCount; i++) {
+          const ang = (i / nexaPearlCount) * Math.PI * 2 + elapsed * (0.42 + (i % 3) * 0.08) * rate;
+          const r = (isMobile ? 1.68 : 2.18) + (i % 2) * 0.34;
+          const tiltY = i % 2 === 0 ? Math.sin(ang) * 0.82 : -Math.sin(ang) * 0.62;
+          dummy.position.set(Math.cos(ang) * r, tiltY, Math.sin(ang) * r * 0.75);
+          dummy.rotation.set(0, 0, 0);
+          dummy.scale.setScalar(0.75 + 0.35 * Math.sin(elapsed * 1.8 + i));
+          dummy.updateMatrix();
+          nexaPearls.setMatrixAt(i, dummy.matrix);
+        }
+        nexaPearls.instanceMatrix.needsUpdate = true;
+        nexaRing1.rotation.z = elapsed * 0.36 * rate;
+        nexaRing2.rotation.z = -elapsed * 0.26 * rate;
       }
 
       // ── Medical Journey: Longitudinal Spatial Ribbon ──
       journeyGroup.visible = journey > 0.02;
       if (journeyGroup.visible) {
-        jTubeMat.opacity = journey * 0.42;
+        jTubeMat.opacity = journey * 0.84;
         journeyGroup.rotation.y = Math.sin(elapsed * 0.22) * 0.09 + ptrX * 0.1;
         journeyGroup.position.y = Math.sin(elapsed * 0.5) * 0.12;
-        if (net < 0.02) hubMat.opacity = journey * 0.65;
-        if (net < 0.02 && shield < 0.02) coreHubMat.opacity = journey * 0.78;
+        if (net < 0.02) hubMat.opacity = journey * 0.92;
+        if (net < 0.02 && shield < 0.02) coreHubMat.opacity = journey * 0.95;
       }
 
-      // ── Privacy & Security: 3D Protective Lattice Shield ──
+      // ── Privacy & Security: 3D Protective Lattice Shield + Guard Orbits ──
       shieldGroup.visible = shield > 0.02;
       if (shieldGroup.visible) {
-        shieldGroup.rotation.y = elapsed * 0.14 + ptrX * 0.18;
-        shieldGroup.rotation.x = Math.sin(elapsed * 0.35) * 0.12;
-        shieldMat.opacity = shield * (state.darkMode > 0.5 ? 0.16 : 0.22);
-        shieldWireMat.opacity = shield * (state.darkMode > 0.5 ? 0.38 : 0.26);
-        shieldCore.scale.setScalar(0.85 + 0.15 * Math.sin(elapsed * 1.4));
-        if (net < 0.02) coreHubMat.opacity = shield * 0.85;
+        shieldGroup.rotation.y = elapsed * 0.18 + ptrX * 0.18;
+        shieldGroup.rotation.x = Math.sin(elapsed * 0.38) * 0.14;
+        shieldRing1.rotation.z = elapsed * 0.34;
+        shieldRing2.rotation.z = -elapsed * 0.26;
+        shieldMat.opacity = shield * (state.darkMode > 0.5 ? 0.28 : 0.38);
+        shieldWireMat.opacity = shield * (state.darkMode > 0.5 ? 0.76 : 0.86);
+        shieldRingMat.opacity = shield * (state.darkMode > 0.5 ? 0.56 : 0.68);
+        crossMat.opacity = shield * 0.92;
+        shieldEmblem.rotation.y = -elapsed * 0.24;
+        shieldCore.scale.setScalar(0.92 + 0.16 * Math.sin(elapsed * 1.5));
+        if (net < 0.02) coreHubMat.opacity = shield * 0.98;
       }
 
       renderer.render(scene, camera);

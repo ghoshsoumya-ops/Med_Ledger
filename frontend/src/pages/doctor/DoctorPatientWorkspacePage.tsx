@@ -8,16 +8,54 @@ import { apiRequest } from '../../services/api';
 
 type Tab = 'briefing' | 'journey' | 'medicines' | 'consultation';
 
+const EVENT_TYPE_BN: Record<string, string> = {
+  visit: 'ভিজিট',
+  consultation: 'পরামর্শ',
+  medicine: 'ওষুধ',
+  allergy: 'অ্যালার্জি',
+  investigation: 'পরীক্ষা',
+  followup: 'ফলো-আপ',
+  outcome: 'ফলাফল',
+  diagnosis: 'রোগ নির্ণয়',
+  document: 'নথিপত্র',
+};
+
+function eventCategoryClass(eventType: string): string {
+  switch ((eventType || '').toLowerCase()) {
+    case 'allergy':
+      return 'ml-cat-allergy';
+    case 'medicine':
+    case 'medication':
+      return 'ml-cat-medicine';
+    case 'investigation':
+    case 'lab':
+    case 'imaging':
+      return 'ml-cat-investigation';
+    case 'followup':
+      return 'ml-cat-followup';
+    case 'document':
+      return 'ml-cat-share';
+    default:
+      return 'ml-cat-consultation';
+  }
+}
+
 export const DoctorPatientWorkspacePage: React.FC = () => {
   const { patientId } = useParams<{ patientId: string }>();
   const { t, i18n } = useTranslation();
+  const isBn = i18n.language === 'bn';
+  const tr = (en: string, bn: string) => (isBn ? bn : en);
 
   const [tab, setTab] = useState<Tab>('briefing');
   const [workspace, setWorkspace] = useState<any>(null);
   const [error, setError] = useState<string | null>(null);
 
   // Briefing state
-  const [reason, setReason] = useState('Patient presents with recurring fever');
+  const [reason, setReason] = useState(() =>
+    i18n.language === 'bn'
+      ? 'রোগী বারবার জ্বরের সমস্যা নিয়ে এসেছেন'
+      : 'Patient presents with recurring fever'
+  );
   const [briefing, setBriefing] = useState<any>(null);
   const [briefingLoading, setBriefingLoading] = useState(false);
 
@@ -111,7 +149,12 @@ export const DoctorPatientWorkspacePage: React.FC = () => {
           followup_due_date: followupDate || null,
         }),
       });
-      setSaveSuccess('Consultation saved to PostgreSQL and Geniffy patient memory.');
+      setSaveSuccess(
+        tr(
+          'Consultation saved to PostgreSQL and Geniffy patient memory.',
+          'পরামর্শ PostgreSQL এবং Geniffy রোগীর মেমরিতে সংরক্ষিত হয়েছে।'
+        )
+      );
       setDiagnosis('');
       setNotes('');
       setNewMedName('');
@@ -138,8 +181,8 @@ export const DoctorPatientWorkspacePage: React.FC = () => {
   if (error) {
     return (
       <AppShell>
-        <div className="card-surface border-l-4 border-l-red-600 p-6 text-sm text-red-700 dark:text-red-300">
-          <div className="font-bold">Access Denied or Unavailable</div>
+        <div className="card-surface ml-cat-allergy border-l-4 border-l-[#494035] p-6 text-sm text-[#332C24] dark:text-[#D8C8B4]">
+          <div className="font-bold">{tr('Access Denied or Unavailable', 'অ্যাক্সেস প্রত্যাখ্যাত বা অনুপলব্ধ')}</div>
           <p className="mt-1">{error}</p>
         </div>
       </AppShell>
@@ -158,14 +201,14 @@ export const DoctorPatientWorkspacePage: React.FC = () => {
     <AppShell>
       <div className="space-y-6">
         {/* Patient Banner */}
-        <div className="card-surface flex flex-wrap items-center justify-between gap-4 p-5">
+        <div className="card-surface ml-cat-consultation flex flex-wrap items-center justify-between gap-4 p-5">
           <div>
-            <div className="text-xs font-semibold uppercase text-[#167C78]">
-              {workspace.patient.medledger_patient_code} • Active Consent until {workspace.consent_grant.expires_at.slice(0, 16).replace('T', ' ')}
+            <div className="text-xs font-semibold uppercase text-[#6E7C61] dark:text-[#D8C8B4]">
+              {workspace.patient.medledger_patient_code} • {tr('Active Consent until', 'সক্রিয় অনুমতির মেয়াদ')} {workspace.consent_grant.expires_at.slice(0, 16).replace('T', ' ')}
             </div>
-            <h1 className="text-2xl font-bold text-[#344B3D] dark:text-white">{workspace.patient.full_name}</h1>
-            <div className="text-xs text-slate-500">
-              {workspace.patient.gender || t('common.notRecorded')} • Blood: {workspace.patient.blood_group || t('common.notRecorded')} • {workspace.patient.district || 'West Bengal'}
+            <h1 className="text-2xl font-bold text-[#2F4A3A] dark:text-white">{workspace.patient.full_name}</h1>
+            <div className="text-xs text-[#625749] dark:text-[#C5B39C]">
+              {workspace.patient.gender || t('common.notRecorded')} • {tr('Blood:', 'রক্তের গ্রুপ:')} {workspace.patient.blood_group || t('common.notRecorded')} • {workspace.patient.district || tr('West Bengal', 'পশ্চিমবঙ্গ')}
             </div>
           </div>
 
@@ -182,8 +225,8 @@ export const DoctorPatientWorkspacePage: React.FC = () => {
                 onClick={() => setTab(key)}
                 className={`rounded-lg px-3 py-1.5 text-xs font-semibold ${
                   tab === key
-                    ? 'bg-[#344B3D] text-white dark:bg-[#167C78]'
-                    : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
+                    ? 'bg-[#2F4A3A] text-white dark:bg-[#6E7C61]'
+                    : 'bg-[#EDE5D8] text-[#494035] dark:bg-[#1D3025] dark:text-[#D8C8B4]'
                 }`}
               >
                 {label}
@@ -195,7 +238,7 @@ export const DoctorPatientWorkspacePage: React.FC = () => {
         {/* TAB 1: <30s MEDICAL BRIEFING */}
         {tab === 'briefing' && (
           <div className="space-y-5">
-            <form onSubmit={handleGenerateBriefing} className="card-surface flex flex-col gap-3 p-5 sm:flex-row sm:items-end">
+            <form onSubmit={handleGenerateBriefing} className="card-surface ml-cat-consultation flex flex-col gap-3 p-5 sm:flex-row sm:items-end">
               <div className="flex-1">
                 <label className="mb-1 block text-xs font-semibold">{t('doctor.reasonForConsultation')}</label>
                 <input
@@ -214,58 +257,58 @@ export const DoctorPatientWorkspacePage: React.FC = () => {
             {briefing && (
               <div className="space-y-4">
                 {briefing.memory_retrieval?.mock_notice && (
-                  <div className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-200">
+                  <div className="rounded-xl border border-[#9B8D7A] bg-[#EDE5D8] p-3 text-xs text-[#494035] dark:border-[#625749] dark:bg-[#332C24]/40 dark:text-[#D8C8B4]">
                     {briefing.memory_retrieval.mock_notice}
                   </div>
                 )}
 
                 {/* Bilingual Summary Banner */}
-                <div className="card-surface border-l-4 border-l-[#167C78] p-5">
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-                    <span className="font-bold uppercase text-[#167C78]">{t('briefing.bilingualRecap')}</span>
+                <div className="card-surface ml-cat-share border-l-4 border-l-[#6E7C61] p-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#625749] dark:text-[#C5B39C]">
+                    <span className="font-bold uppercase text-[#6E7C61] dark:text-[#D8C8B4]">{t('briefing.bilingualRecap')}</span>
                     <span>
-                      Memory: <strong>{briefing.memory_retrieval.mode}</strong> • Retrieved: {briefing.memory_retrieval.retrieved_at.slice(0, 19).replace('T', ' ')}
+                      {tr('Memory:', 'মেমরি:')} <strong>{briefing.memory_retrieval.mode}</strong> • {tr('Retrieved:', 'সংগ্রহের সময়:')} {briefing.memory_retrieval.retrieved_at.slice(0, 19).replace('T', ' ')}
                     </span>
                   </div>
                   <p className="mt-2 text-sm font-medium">{briefing.bilingual_briefing.en}</p>
-                  <p className="mt-1.5 text-sm text-slate-700 dark:text-slate-300">{briefing.bilingual_briefing.bn}</p>
+                  <p className="mt-1.5 text-sm text-[#494035] dark:text-[#D8C8B4]">{briefing.bilingual_briefing.bn}</p>
                 </div>
 
                 {/* Critical Allergies & Conflicts Side by Side */}
                 <div className="grid gap-4 lg:grid-cols-2">
-                  <div className="card-surface border-2 border-red-300 p-4 dark:border-red-900">
-                    <h3 className="flex items-center gap-2 text-sm font-bold text-red-700 dark:text-red-400">
+                  <div className="card-surface ml-cat-allergy border-2 p-4">
+                    <h3 className="flex items-center gap-2 text-sm font-bold text-[#332C24] dark:text-[#D8C8B4]">
                       <ShieldAlert className="h-4 w-4" /> {t('briefing.allergies')}
                     </h3>
                     {briefing.critical_allergies.length === 0 ? (
-                      <p className="mt-2 text-xs text-slate-500">{t('common.notRecorded')}</p>
+                      <p className="mt-2 text-xs text-[#625749] dark:text-[#C5B39C]">{t('common.notRecorded')}</p>
                     ) : (
                       <ul className="mt-2 space-y-2 text-xs">
                         {briefing.critical_allergies.map((a: any) => (
-                          <li key={a.id} className="rounded bg-red-50 p-2.5 dark:bg-red-950/40">
-                            <div className="font-bold text-red-900 dark:text-red-200">{a.allergen} ({a.severity})</div>
-                            <div>Reaction: {a.reaction}</div>
-                            <div className="text-[11px] text-slate-500">{a.recorded_date} • {a.author_name} ({a.source_type})</div>
+                          <li key={a.id} className="rounded bg-[#F5EFE4]/75 p-2.5 dark:bg-[#26211B]/50">
+                            <div className="font-bold text-[#332C24] dark:text-[#D8C8B4]">{a.allergen} ({a.severity})</div>
+                            <div>{tr('Reaction:', 'প্রতিক্রিয়া:')} {a.reaction}</div>
+                            <div className="text-[11px] text-[#625749] dark:text-[#C5B39C]">{a.recorded_date} • {a.author_name} ({a.source_type})</div>
                           </li>
                         ))}
                       </ul>
                     )}
                   </div>
 
-                  <div className="card-surface border-2 border-amber-300 p-4 dark:border-amber-900">
-                    <h3 className="flex items-center gap-2 text-sm font-bold text-amber-800 dark:text-amber-300">
+                  <div className="card-surface ml-cat-followup border-2 p-4">
+                    <h3 className="flex items-center gap-2 text-sm font-bold text-[#494035] dark:text-[#D8C8B4]">
                       <AlertTriangle className="h-4 w-4" /> {t('briefing.conflicts')}
                     </h3>
                     {briefing.conflicts_and_uncertainties.length === 0 ? (
-                      <p className="mt-2 text-xs text-slate-500">No conflicts detected.</p>
+                      <p className="mt-2 text-xs text-[#625749] dark:text-[#C5B39C]">{tr('No conflicts detected.', 'কোনো অসঙ্গতি পাওয়া যায়নি।')}</p>
                     ) : (
                       <ul className="mt-2 space-y-2 text-xs">
                         {briefing.conflicts_and_uncertainties.map((c: any) => (
-                          <li key={c.id} className="rounded bg-amber-50 p-2.5 dark:bg-amber-950/30">
+                          <li key={c.id} className="rounded bg-[#F5EFE4]/75 p-2.5 dark:bg-[#332C24]/40">
                             <div className="font-bold">{c.title}</div>
                             <div>{c.description}</div>
-                            <div className="mt-1 text-[11px] italic text-slate-600 dark:text-slate-400">
-                              Review: {c.recommended_review}
+                            <div className="mt-1 text-[11px] italic text-[#494035] dark:text-[#C5B39C]">
+                              {tr('Review:', 'পর্যালোচনা:')} {c.recommended_review}
                             </div>
                           </li>
                         ))}
@@ -276,14 +319,14 @@ export const DoctorPatientWorkspacePage: React.FC = () => {
 
                 {/* Medicines & Conditions */}
                 <div className="grid gap-4 lg:grid-cols-2">
-                  <div className="card-surface p-4 text-xs">
+                  <div className="card-surface ml-cat-medicine p-4 text-xs">
                     <h3 className="text-sm font-bold">{t('briefing.currentMeds')}</h3>
                     {briefing.current_medicines.length === 0 ? (
-                      <p className="mt-2 text-slate-500">{t('common.notRecorded')}</p>
+                      <p className="mt-2 text-[#625749] dark:text-[#C5B39C]">{t('common.notRecorded')}</p>
                     ) : (
                       <ul className="mt-2 space-y-1.5">
                         {briefing.current_medicines.map((m: any) => (
-                          <li key={m.id} className="flex justify-between rounded border border-slate-100 p-2 dark:border-slate-800">
+                          <li key={m.id} className="flex justify-between rounded border border-[#D2C7B8] bg-[#F5EFE4]/55 p-2 dark:border-[#9B8D7A]/30 dark:bg-[#16251C]/50">
                             <span><strong>{m.name}</strong> {m.dosage} • {m.frequency}</span>
                             <StatusBadge status={m.status} />
                           </li>
@@ -293,26 +336,26 @@ export const DoctorPatientWorkspacePage: React.FC = () => {
 
                     <h3 className="mt-4 text-sm font-bold">{t('briefing.previousMeds')}</h3>
                     {briefing.previous_medicines.length === 0 ? (
-                      <p className="mt-1 text-slate-500">{t('common.notRecorded')}</p>
+                      <p className="mt-1 text-[#625749] dark:text-[#C5B39C]">{t('common.notRecorded')}</p>
                     ) : (
                       <ul className="mt-2 space-y-1.5">
                         {briefing.previous_medicines.map((m: any) => (
-                          <li key={m.id} className="rounded border border-slate-100 p-2 dark:border-slate-800">
+                          <li key={m.id} className="rounded border border-[#D2C7B8] bg-[#F5EFE4]/55 p-2 dark:border-[#9B8D7A]/30 dark:bg-[#16251C]/50">
                             <div className="flex justify-between">
                               <strong>{m.name} {m.dosage}</strong>
                               <StatusBadge status={m.status} />
                             </div>
-                            {m.doctor_outcome && <div className="mt-1 text-slate-500">{m.doctor_outcome}</div>}
+                            {m.doctor_outcome && <div className="mt-1 text-[#625749] dark:text-[#C5B39C]">{m.doctor_outcome}</div>}
                           </li>
                         ))}
                       </ul>
                     )}
                   </div>
 
-                  <div className="card-surface p-4 text-xs">
+                  <div className="card-surface ml-cat-followup p-4 text-xs">
                     <h3 className="text-sm font-bold">{t('briefing.ongoingConditions')}</h3>
                     {briefing.ongoing_conditions.length === 0 ? (
-                      <p className="mt-2 text-slate-500">{t('common.notRecorded')}</p>
+                      <p className="mt-2 text-[#625749] dark:text-[#C5B39C]">{t('common.notRecorded')}</p>
                     ) : (
                       <ul className="mt-2 space-y-1">
                         {briefing.ongoing_conditions.map((d: any) => (
@@ -323,7 +366,7 @@ export const DoctorPatientWorkspacePage: React.FC = () => {
 
                     <h3 className="mt-4 text-sm font-bold">{t('briefing.outcomes')}</h3>
                     {briefing.treatment_outcomes.length === 0 ? (
-                      <p className="mt-1 text-slate-500">{t('common.notRecorded')}</p>
+                      <p className="mt-1 text-[#625749] dark:text-[#C5B39C]">{t('common.notRecorded')}</p>
                     ) : (
                       <ul className="mt-2 space-y-1">
                         {briefing.treatment_outcomes.map((o: any) => (
@@ -334,11 +377,11 @@ export const DoctorPatientWorkspacePage: React.FC = () => {
 
                     <h3 className="mt-4 text-sm font-bold">{t('briefing.followups')}</h3>
                     {briefing.pending_followups.length === 0 ? (
-                      <p className="mt-1 text-slate-500">{t('common.notRecorded')}</p>
+                      <p className="mt-1 text-[#625749] dark:text-[#C5B39C]">{t('common.notRecorded')}</p>
                     ) : (
                       <ul className="mt-2 space-y-1">
                         {briefing.pending_followups.map((f: any) => (
-                          <li key={f.id}>• {f.title} (Due: {f.due_date})</li>
+                          <li key={f.id}>• {f.title} ({tr('Due:', 'নির্ধারিত তারিখ:')} {f.due_date})</li>
                         ))}
                       </ul>
                     )}
@@ -346,18 +389,18 @@ export const DoctorPatientWorkspacePage: React.FC = () => {
                 </div>
 
                 {/* Recent Investigations */}
-                <div className="card-surface p-4 text-xs">
+                <div className="card-surface ml-cat-investigation p-4 text-xs">
                   <h3 className="text-sm font-bold">{t('briefing.investigations')}</h3>
                   {briefing.recent_investigations.length === 0 ? (
-                    <p className="mt-2 text-slate-500">{t('common.notRecorded')}</p>
+                    <p className="mt-2 text-[#625749] dark:text-[#C5B39C]">{t('common.notRecorded')}</p>
                   ) : (
                     <div className="mt-2 grid gap-2 sm:grid-cols-2">
                       {briefing.recent_investigations.map((inv: any) => (
-                        <div key={inv.id} className="rounded border border-slate-100 p-2.5 dark:border-slate-800">
+                        <div key={inv.id} className="rounded border border-[#D2C7B8] bg-[#F5EFE4]/60 p-2.5 dark:border-[#9B8D7A]/30 dark:bg-[#16251C]/50">
                           <div className="font-bold">{inv.test_name} ({inv.ordered_date})</div>
-                          <div className="text-slate-500">{inv.hospital_or_lab}</div>
+                          <div className="text-[#625749] dark:text-[#C5B39C]">{inv.hospital_or_lab}</div>
                           {inv.results?.map((r: any, idx: number) => (
-                            <div key={idx}>{r.parameter_name}: <strong>{r.result_value}</strong> {r.unit} ({r.abnormal_flag || 'normal'})</div>
+                            <div key={idx}>{r.parameter_name}: <strong>{r.result_value}</strong> {r.unit} ({r.abnormal_flag || tr('normal', 'স্বাভাবিক')})</div>
                           ))}
                         </div>
                       ))}
@@ -366,12 +409,12 @@ export const DoctorPatientWorkspacePage: React.FC = () => {
                 </div>
 
                 {/* Geniffy Memory Context */}
-                <div className="card-surface p-4 text-xs">
+                <div className="card-surface ml-cat-share p-4 text-xs">
                   <h3 className="text-sm font-bold">{t('briefing.memoryContext')}</h3>
-                  <pre className="mt-2 whitespace-pre-wrap rounded bg-slate-50 p-3 font-sans text-xs dark:bg-slate-950">
+                  <pre className="mt-2 whitespace-pre-wrap rounded bg-[#F7F3EC] p-3 font-sans text-xs dark:bg-[#111D16]">
                     {briefing.memory_retrieval.briefing_text}
                   </pre>
-                  <p className="mt-2 text-[11px] text-slate-500">{briefing.clinical_responsibility_notice}</p>
+                  <p className="mt-2 text-[11px] text-[#625749] dark:text-[#C5B39C]">{briefing.clinical_responsibility_notice}</p>
                 </div>
               </div>
             )}
@@ -381,15 +424,20 @@ export const DoctorPatientWorkspacePage: React.FC = () => {
         {/* TAB 2: JOURNEY */}
         {tab === 'journey' && (
           <div className="space-y-3">
-            {workspace.journey.map((ev: any) => (
-              <div key={`${ev.event_type}-${ev.id}`} className="card-surface p-4 text-xs">
-                <div className="flex justify-between font-bold">
-                  <span>[{ev.event_type.toUpperCase()}] {ev.title}</span>
-                  <span>{ev.date}</span>
+            {workspace.journey.map((ev: any) => {
+              const typeLabel = isBn
+                ? EVENT_TYPE_BN[(ev.event_type || '').toLowerCase()] || ev.event_type.toUpperCase()
+                : ev.event_type.toUpperCase();
+              return (
+                <div key={`${ev.event_type}-${ev.id}`} className={`card-surface ${eventCategoryClass(ev.event_type)} p-4 text-xs`}>
+                  <div className="flex justify-between font-bold">
+                    <span>[{typeLabel}] {ev.title}</span>
+                    <span>{ev.date}</span>
+                  </div>
+                  <p className="mt-1 text-[#494035] dark:text-[#D8C8B4]">{ev.details}</p>
                 </div>
-                <p className="mt-1 text-slate-600 dark:text-slate-300">{ev.details}</p>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
 
@@ -397,16 +445,16 @@ export const DoctorPatientWorkspacePage: React.FC = () => {
         {tab === 'medicines' && (
           <div className="space-y-3">
             {workspace.medicines.map((m: any) => (
-              <div key={m.id} className="card-surface flex flex-wrap items-center justify-between gap-2 p-4 text-xs">
+              <div key={m.id} className="card-surface ml-cat-medicine flex flex-wrap items-center justify-between gap-2 p-4 text-xs">
                 <div>
                   <div className="text-sm font-bold">{m.name} {m.dosage}</div>
-                  <div className="text-slate-500">{m.frequency} • {m.hospital_name} • {m.prescribed_date}</div>
+                  <div className="text-[#625749] dark:text-[#C5B39C]">{m.frequency} • {m.hospital_name} • {m.prescribed_date}</div>
                 </div>
                 <div className="flex items-center gap-2">
                   <StatusBadge status={m.status} />
                   {m.status === 'active' && (
                     <button type="button" onClick={() => handleDiscontinueMed(m.id)} className="btn-danger py-1 text-xs">
-                      Discontinue
+                      {tr('Discontinue', 'বন্ধ করুন')}
                     </button>
                   )}
                 </div>
@@ -420,66 +468,66 @@ export const DoctorPatientWorkspacePage: React.FC = () => {
           <div className="space-y-6">
             {/* Deterministic Safety Engine Checks */}
             <div className="grid gap-4 md:grid-cols-2">
-              <div className="card-surface space-y-2 p-4">
+              <div className="card-surface ml-cat-allergy space-y-2 p-4">
                 <div className="flex items-center gap-2 text-xs font-bold">
-                  <Pill className="h-4 w-4 text-red-600" />
+                  <Pill className="h-4 w-4 text-[#332C24] dark:text-[#D8C8B4]" />
                   <span>{t('doctor.allergyCheck')}</span>
                 </div>
                 <div className="flex gap-2">
-                  <input placeholder="e.g. Amoxicillin 500 mg" value={proposedMed} onChange={(e) => setProposedMed(e.target.value)} className="input-field" />
-                  <button type="button" onClick={handleCheckAllergy} className="btn-secondary text-xs">Check</button>
+                  <input placeholder={tr('e.g. Amoxicillin 500 mg', 'যেমন: Amoxicillin 500 mg')} value={proposedMed} onChange={(e) => setProposedMed(e.target.value)} className="input-field" />
+                  <button type="button" onClick={handleCheckAllergy} className="btn-secondary text-xs">{tr('Check', 'যাচাই করুন')}</button>
                 </div>
                 {allergyCheckRes && (
-                  <div className={`rounded p-2.5 text-xs ${allergyCheckRes.has_alerts ? 'bg-red-50 text-red-800 dark:bg-red-950/50 dark:text-red-200' : 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200'}`}>
+                  <div className={`rounded p-2.5 text-xs ${allergyCheckRes.has_alerts ? 'bg-[#E2D4C2] text-[#332C24] dark:bg-[#26211B]/50 dark:text-[#D8C8B4]' : 'bg-[#EEF1EA] text-[#2F4A3A] dark:bg-[#1D3025]/40 dark:text-[#D8C8B4]'}`}>
                     {allergyCheckRes.has_alerts
-                      ? allergyCheckRes.alerts.map((a: any) => <div key={a.allergy_id}><strong>ALERT:</strong> {a.reason}</div>)
-                      : 'No allergy match found in recorded history.'}
+                      ? allergyCheckRes.alerts.map((a: any) => <div key={a.allergy_id}><strong>{tr('ALERT:', 'সতর্কতা:')}</strong> {a.reason}</div>)
+                      : tr('No allergy match found in recorded history.', 'নথিভুক্ত ইতিহাসে কোনো অ্যালার্জির মিল পাওয়া যায়নি।')}
                   </div>
                 )}
               </div>
 
-              <div className="card-surface space-y-2 p-4">
+              <div className="card-surface ml-cat-investigation space-y-2 p-4">
                 <div className="flex items-center gap-2 text-xs font-bold">
-                  <FlaskConical className="h-4 w-4 text-amber-600" />
+                  <FlaskConical className="h-4 w-4 text-[#494035] dark:text-[#D8C8B4]" />
                   <span>{t('doctor.investigationCheck')}</span>
                 </div>
                 <div className="flex gap-2">
-                  <input placeholder="e.g. CBC" value={proposedTest} onChange={(e) => setProposedTest(e.target.value)} className="input-field" />
-                  <button type="button" onClick={handleCheckInvestigation} className="btn-secondary text-xs">Check</button>
+                  <input placeholder={tr('e.g. CBC', 'যেমন: CBC')} value={proposedTest} onChange={(e) => setProposedTest(e.target.value)} className="input-field" />
+                  <button type="button" onClick={handleCheckInvestigation} className="btn-secondary text-xs">{tr('Check', 'যাচাই করুন')}</button>
                 </div>
                 {invCheckRes && (
-                  <div className={`rounded p-2.5 text-xs ${invCheckRes.has_warnings ? 'bg-amber-50 text-amber-900 dark:bg-amber-950/40 dark:text-amber-200' : 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200'}`}>
+                  <div className={`rounded p-2.5 text-xs ${invCheckRes.has_warnings ? 'bg-[#EDE5D8] text-[#494035] dark:bg-[#332C24]/40 dark:text-[#D8C8B4]' : 'bg-[#EEF1EA] text-[#2F4A3A] dark:bg-[#1D3025]/40 dark:text-[#D8C8B4]'}`}>
                     {invCheckRes.has_warnings
-                      ? invCheckRes.warnings.map((w: any) => <div key={w.investigation_id}><strong>WARNING:</strong> {w.reason}</div>)
-                      : 'No recent equivalent investigation found within lookback period.'}
+                      ? invCheckRes.warnings.map((w: any) => <div key={w.investigation_id}><strong>{tr('WARNING:', 'সতর্কবার্তা:')}</strong> {w.reason}</div>)
+                      : tr('No recent equivalent investigation found within lookback period.', 'সাম্প্রতিক পর্যবেক্ষণ সময়ে সমতুল্য কোনো পরীক্ষা পাওয়া যায়নি।')}
                   </div>
                 )}
               </div>
             </div>
 
-            {saveSuccess && <div className="rounded-xl bg-emerald-50 p-3 text-xs text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-200">{saveSuccess}</div>}
+            {saveSuccess && <div className="rounded-xl bg-[#EEF1EA] p-3 text-xs text-[#2F4A3A] dark:bg-[#1D3025]/50 dark:text-[#D8C8B4]">{saveSuccess}</div>}
 
-            <form onSubmit={handleSaveConsultation} className="card-surface space-y-4 p-5">
+            <form onSubmit={handleSaveConsultation} className="card-surface ml-cat-consultation space-y-4 p-5">
               <h2 className="flex items-center gap-2 text-sm font-bold">
-                <Stethoscope className="h-4 w-4 text-[#167C78]" /> Record New Consultation (PostgreSQL + Geniffy)
+                <Stethoscope className="h-4 w-4 text-[#6E7C61] dark:text-[#D8C8B4]" /> {tr('Record New Consultation (PostgreSQL + Geniffy)', 'নতুন পরামর্শ নথিভুক্ত করুন (PostgreSQL + Geniffy)')}
               </h2>
               <div className="grid gap-3 sm:grid-cols-2">
                 <input type="date" required value={visitDate} onChange={(e) => setVisitDate(e.target.value)} className="input-field" />
-                <input required placeholder="Reason for consultation" value={reason} onChange={(e) => setReason(e.target.value)} className="input-field" />
-                <input placeholder="Diagnosis" value={diagnosis} onChange={(e) => setDiagnosis(e.target.value)} className="input-field" />
-                <input placeholder="Order Investigation (optional)" value={newTestName} onChange={(e) => setNewTestName(e.target.value)} className="input-field" />
+                <input required placeholder={tr('Reason for consultation', 'পরামর্শের কারণ')} value={reason} onChange={(e) => setReason(e.target.value)} className="input-field" />
+                <input placeholder={tr('Diagnosis', 'রোগ নির্ণয়')} value={diagnosis} onChange={(e) => setDiagnosis(e.target.value)} className="input-field" />
+                <input placeholder={tr('Order Investigation (optional)', 'পরীক্ষার নির্দেশ দিন (ঐচ্ছিক)')} value={newTestName} onChange={(e) => setNewTestName(e.target.value)} className="input-field" />
               </div>
               <div className="grid gap-3 sm:grid-cols-3">
-                <input placeholder="Prescribe Medicine" value={newMedName} onChange={(e) => setNewMedName(e.target.value)} className="input-field" />
-                <input placeholder="Dosage" value={newMedDose} onChange={(e) => setNewMedDose(e.target.value)} className="input-field" />
-                <input placeholder="Frequency" value={newMedFreq} onChange={(e) => setNewMedFreq(e.target.value)} className="input-field" />
+                <input placeholder={tr('Prescribe Medicine', 'ওষুধ লিখুন')} value={newMedName} onChange={(e) => setNewMedName(e.target.value)} className="input-field" />
+                <input placeholder={tr('Dosage', 'মাত্রা (Dosage)')} value={newMedDose} onChange={(e) => setNewMedDose(e.target.value)} className="input-field" />
+                <input placeholder={tr('Frequency', 'সেবনবিধি (Frequency)')} value={newMedFreq} onChange={(e) => setNewMedFreq(e.target.value)} className="input-field" />
               </div>
               <div className="grid gap-3 sm:grid-cols-2">
-                <input placeholder="Follow-up Title (optional)" value={followupTitle} onChange={(e) => setFollowupTitle(e.target.value)} className="input-field" />
+                <input placeholder={tr('Follow-up Title (optional)', 'ফলো-আপ শিরোনাম (ঐচ্ছিক)')} value={followupTitle} onChange={(e) => setFollowupTitle(e.target.value)} className="input-field" />
                 <input type="date" value={followupDate} onChange={(e) => setFollowupDate(e.target.value)} className="input-field" />
               </div>
-              <textarea rows={3} placeholder="Clinical Notes" value={notes} onChange={(e) => setNotes(e.target.value)} className="input-field" />
-              <button type="submit" className="btn-primary w-full">Save Verified Consultation</button>
+              <textarea rows={3} placeholder={tr('Clinical Notes', 'ক্লিনিকাল নোট')} value={notes} onChange={(e) => setNotes(e.target.value)} className="input-field" />
+              <button type="submit" className="btn-primary w-full">{tr('Save Verified Consultation', 'যাচাইকৃত পরামর্শ সংরক্ষণ করুন')}</button>
             </form>
           </div>
         )}

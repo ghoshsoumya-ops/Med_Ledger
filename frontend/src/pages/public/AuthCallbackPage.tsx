@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { AlertTriangle } from 'lucide-react';
 import { AuthShell } from '../../components/auth/AuthShell';
 import { MedLedgerHeartbeatLoader } from '../../components/common/MedLedgerHeartbeatLoader';
@@ -7,18 +8,26 @@ import { useAuth } from '../../contexts/AuthContext';
 import { supabase } from '../../lib/supabase';
 import { apiRequest } from '../../services/api';
 
+type CallbackErrorState =
+  | { type: 'config' }
+  | { type: 'session'; raw?: string }
+  | { type: 'exchange'; raw?: string };
+
 /**
  * Handles Supabase Google OAuth redirects cleanly, exchanging the verified
  * Supabase access token for a role-enforced MedLedger JWT on the backend.
  */
 export const AuthCallbackPage: React.FC = () => {
+  const { i18n } = useTranslation();
+  const isBn = i18n.language === 'bn';
+  const tr = (en: string, bn: string) => (isBn ? bn : en);
   const navigate = useNavigate();
   const { loginWithToken } = useAuth();
   const handledRef = useRef(false);
-  const [error, setError] = useState<string | null>(null);
+  const [errorState, setErrorState] = useState<CallbackErrorState | null>(null);
   const [isRecovery, setIsRecovery] = useState(false);
   const [newPassword, setNewPassword] = useState('');
-  const [recoveryMsg, setRecoveryMsg] = useState<string | null>(null);
+  const [recoveryState, setRecoveryState] = useState<{ ok: boolean; raw?: string } | null>(null);
 
   useEffect(() => {
     if (handledRef.current) return;
@@ -26,7 +35,7 @@ export const AuthCallbackPage: React.FC = () => {
 
     const handleCallback = async () => {
       if (!supabase) {
-        setError('Supabase browser client is not configured (missing VITE_SUPABASE_URL or publishable key).');
+        setErrorState({ type: 'config' });
         return;
       }
 
@@ -38,7 +47,7 @@ export const AuthCallbackPage: React.FC = () => {
 
       const { data, error: sbErr } = await supabase.auth.getSession();
       if (sbErr || !data.session?.access_token) {
-        setError(sbErr?.message || 'Google authentication session could not be verified. Please try again.');
+        setErrorState({ type: 'session', raw: sbErr?.message });
         return;
       }
 
@@ -86,7 +95,7 @@ export const AuthCallbackPage: React.FC = () => {
         navigate('/patient', { replace: true });
       } catch (err: any) {
         await supabase.auth.signOut().catch(() => {});
-        setError(err?.message || 'Unable to complete Google sign-in.');
+        setErrorState({ type: 'exchange', raw: err?.message });
       }
     };
 
@@ -96,55 +105,94 @@ export const AuthCallbackPage: React.FC = () => {
   const handleUpdatePassword = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!supabase) return;
-    setRecoveryMsg(null);
+    setRecoveryState(null);
     const { error: uErr } = await supabase.auth.updateUser({ password: newPassword });
-    if (uErr) setRecoveryMsg(uErr.message);
-    else setRecoveryMsg('Password updated successfully. You can now sign in with your new password.');
+    if (uErr) setRecoveryState({ ok: false, raw: uErr.message });
+    else setRecoveryState({ ok: true });
   };
+
+  const errorMessage = errorState
+    ? errorState.type === 'config'
+      ? tr(
+          'Supabase browser client is not configured (missing VITE_SUPABASE_URL or publishable key).',
+          'Supabase ব্রাউজার ক্লায়েন্ট কনফিগার করা হয়নি (VITE_SUPABASE_URL বা publishable key অনুপস্থিত)।'
+        )
+      : errorState.type === 'session'
+        ? errorState.raw ||
+          tr(
+            'Google authentication session could not be verified. Please try again.',
+            'গুগল অথেনটিকেশন সেশন যাচাই করা যায়নি। অনুগ্রহ করে আবার চেষ্টা করুন।'
+          )
+        : errorState.raw ||
+          tr('Unable to complete Google sign-in.', 'গুগল সাইন-ইন সম্পন্ন করা যায়নি।')
+    : null;
+
+  const recoveryMsg = recoveryState
+    ? recoveryState.ok
+      ? tr(
+          'Password updated successfully. You can now sign in with your new password.',
+          'পাসওয়ার্ড সফলভাবে আপডেট হয়েছে। এখন আপনি নতুন পাসওয়ার্ড দিয়ে সাইন ইন করতে পারেন।'
+        )
+      : recoveryState.raw
+    : null;
 
   return (
     <AuthShell
-      headline="Completing secure authentication."
-      subtext="Verifying your identity and role permissions with MedLedger."
+      headline={tr('Completing secure authentication.', 'নিরাপদ যাচাইকরণ সম্পন্ন হচ্ছে।')}
+      subtext={tr(
+        'Verifying your identity and role permissions with MedLedger.',
+        'MedLedger-এর মাধ্যমে আপনার পরিচয় ও ভূমিকার অনুমতি যাচাই করা হচ্ছে।'
+      )}
     >
       {isRecovery ? (
         <form onSubmit={handleUpdatePassword} className="space-y-4">
-          <h1 className="text-xl font-extrabold text-[#2F4F3E] dark:text-[#FBE6D4]">Set Your New Password</h1>
+          <h1 className="text-xl font-extrabold text-[#2F4A3A] dark:text-[#D8C8B4]">
+            {tr('Set Your New Password', 'আপনার নতুন পাসওয়ার্ড সেট করুন')}
+          </h1>
           <input
             type="password"
             required
             minLength={8}
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
-            placeholder="New password (min 8 characters)"
+            placeholder={tr('New password (min 8 characters)', 'নতুন পাসওয়ার্ড (ন্যূনতম ৮ অক্ষর)')}
             className="input-field"
           />
           <button type="submit" className="ml-btn-moss w-full py-2.5 text-sm">
-            Update Password
+            {tr('Update Password', 'পাসওয়ার্ড আপডেট করুন')}
           </button>
           {recoveryMsg && (
-            <div className="rounded-xl bg-[#EBF1EA] p-3 text-xs text-[#2F4F3E]">{recoveryMsg}</div>
+            <div className="rounded-xl bg-[#DCE2D6] p-3 text-xs text-[#2F4A3A]">{recoveryMsg}</div>
           )}
-          <Link to="/login/patient" className="block text-center text-xs font-semibold text-[#2F4F3E] hover:underline">
-            Return to Login
+          <Link to="/login/patient" className="block text-center text-xs font-semibold text-[#2F4A3A] hover:underline">
+            {tr('Return to Login', 'লগইনে ফিরে যান')}
           </Link>
         </form>
-      ) : error ? (
+      ) : errorMessage ? (
         <div className="space-y-4 text-center">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-red-100 text-red-700">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#D8C8B4] text-[#332C24]">
             <AlertTriangle className="h-7 w-7" />
           </div>
-          <h1 className="text-xl font-extrabold text-[#1F2D25] dark:text-white">Sign-In Could Not Be Completed</h1>
-          <p className="rounded-2xl border border-red-200 bg-red-50 p-3.5 text-xs text-red-800 dark:bg-red-950/40 dark:text-red-200">
-            {error}
+          <h1 className="text-xl font-extrabold text-[#2F4A3A] dark:text-white">
+            {tr('Sign-In Could Not Be Completed', 'সাইন-ইন সম্পন্ন করা যায়নি')}
+          </h1>
+          <p className="rounded-2xl border border-[#9B8D7A] bg-[#E2D4C2] p-3.5 text-xs text-[#332C24] dark:bg-[#26211B]/40 dark:text-[#D8C8B4]">
+            {errorMessage}
           </p>
           <div className="flex flex-wrap justify-center gap-2.5">
-            <Link to="/login/patient" className="ml-btn-moss px-5 py-2.5 text-xs">Patient Login</Link>
-            <Link to="/login/doctor" className="ml-btn-cream px-5 py-2.5 text-xs">Doctor Login</Link>
+            <Link to="/login/patient" className="ml-btn-moss px-5 py-2.5 text-xs">
+              {tr('Patient Login', 'রোগী লগইন')}
+            </Link>
+            <Link to="/login/doctor" className="ml-btn-cream px-5 py-2.5 text-xs">
+              {tr('Doctor Login', 'ডাক্তার লগইন')}
+            </Link>
           </div>
         </div>
       ) : (
-        <MedLedgerHeartbeatLoader variant="card" message="Verifying your account..." />
+        <MedLedgerHeartbeatLoader
+          variant="card"
+          message={tr('Verifying your account...', 'আপনার অ্যাকাউন্ট যাচাই করা হচ্ছে...')}
+        />
       )}
     </AuthShell>
   );

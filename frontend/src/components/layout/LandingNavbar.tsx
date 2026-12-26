@@ -47,8 +47,8 @@ export const LandingNavbar: React.FC = () => {
 
   const navItems = [
     { label: t('nav.home'), href: '#hero-top' },
-    { label: 'Nexa AI', href: '#nexa-showcase' },
-    { label: 'Features', href: '#features-gallery' },
+    { label: t('navExtra.nexaAi'), href: '#nexa-showcase' },
+    { label: t('navExtra.features'), href: '#features-gallery' },
     { label: t('nav.about'), href: '#about' },
     { label: t('nav.security'), href: '#security' },
   ];
@@ -103,15 +103,15 @@ export const LandingNavbar: React.FC = () => {
                       onClick={() => setLoginOpen((v) => !v)}
                       aria-haspopup="menu"
                       aria-expanded={loginOpen}
-                      className="ml-nav-chip inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold text-moss-800 dark:text-ivory"
+                      className="ml-nav-chip ml-nav-liquid inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold text-moss-800 dark:text-ivory"
                     >
-                      <span>Login</span>
+                      <span>{t('navExtra.login')}</span>
                       <ChevronDown className={`h-3.5 w-3.5 transition-transform ${loginOpen ? 'rotate-180' : ''}`} />
                     </button>
                     {loginOpen && (
                       <div
                         role="menu"
-                        className="ml-editorial-glass animate-ml-pop absolute right-0 z-50 mt-2 w-48 rounded-2xl border border-moss-700/15 bg-[#F5F1E8]/96 p-1.5 shadow-elevated dark:border-sage-200/15 dark:bg-[#14221B]/96"
+                        className="ml-editorial-glass animate-ml-pop absolute right-0 z-50 mt-2 w-48 rounded-2xl border border-[#9B8D7A]/35 bg-[#EDE5D8]/95 p-1.5 shadow-elevated dark:border-[#9B8D7A]/25 dark:bg-[#16251C]/95"
                       >
                         <Link
                           to="/login/patient"
@@ -126,15 +126,15 @@ export const LandingNavbar: React.FC = () => {
                           to="/login/doctor"
                           role="menuitem"
                           onClick={() => setLoginOpen(false)}
-                          className="flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-moss-800 transition hover:bg-peach-50 dark:text-ivory dark:hover:bg-moss-800"
+                          className="flex items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-moss-800 transition hover:bg-beige-200/70 dark:text-ivory dark:hover:bg-moss-800"
                         >
-                          <Stethoscope className="h-3.5 w-3.5 text-[#8C401B] dark:text-peach-100" />
+                          <Stethoscope className="h-3.5 w-3.5 text-[#6E7C61] dark:text-[#D8C8B4]" />
                           <span>{t('nav.doctorLogin')}</span>
                         </Link>
                       </div>
                     )}
                   </div>
-                  <MagneticLink to="/get-started" className="ml-btn-moss rounded-xl px-4 py-2 text-xs">
+                  <MagneticLink to="/get-started" className="ml-cta-flow-primary inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold">
                     <span>{t('nav.getStarted')}</span>
                     <ArrowRight className="h-3.5 w-3.5" />
                   </MagneticLink>
@@ -146,7 +146,7 @@ export const LandingNavbar: React.FC = () => {
               type="button"
               onClick={() => setOpen((prev) => !prev)}
               className="ml-nav-chip rounded-xl p-2 text-moss-800 xl:hidden dark:text-ivory"
-              aria-label="Toggle menu"
+              aria-label={t('navExtra.toggleMenu')}
               aria-expanded={open}
             >
               {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}

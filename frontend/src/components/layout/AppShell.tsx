@@ -95,8 +95,8 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
           className={({ isActive }) =>
             `group flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-medium transition-all duration-150 ${
               isActive
-                ? 'bg-gradient-to-r from-moss-700 to-moss-500 text-ivory shadow-sm dark:from-moss-600 dark:to-[#8C5B3D]'
-                : 'text-moss-800/75 hover:bg-sage-100/90 hover:text-moss-900 dark:text-sage-200 dark:hover:bg-moss-800/70 dark:hover:text-ivory'
+                ? 'bg-gradient-to-r from-[#2F4A3A] to-[#6E7C61] text-[#EDE5D8] shadow-sm dark:from-[#6E7C61] dark:to-[#2F4A3A]'
+                : 'text-[#494035] hover:bg-[#DCE2D6]/85 hover:text-[#2F4A3A] dark:text-[#D8C8B4] dark:hover:bg-[#1D3025] dark:hover:text-[#EDE5D8]'
             }`
           }
         >
@@ -112,14 +112,14 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
 
   return (
     <div className="ml-dashboard-shell min-h-screen text-moss-900 dark:text-ivory">
-      <header className="sticky top-0 z-30 border-b border-moss-700/12 bg-[#F5F1E8]/82 backdrop-blur-xl dark:border-sage-200/12 dark:bg-[#101C16]/88">
+      <header className="sticky top-0 z-30 border-b border-[#9B8D7A]/30 bg-[#EDE5D8]/85 backdrop-blur-xl dark:border-[#9B8D7A]/20 dark:bg-[#111D16]/90">
         <div className="flex h-16 items-center justify-between px-4 lg:px-6">
           <div className="flex items-center gap-3">
             <button
               type="button"
               onClick={() => setMobileOpen(!mobileOpen)}
               className="ml-nav-chip rounded-xl p-2 text-moss-800 lg:hidden dark:text-ivory"
-              aria-label="Toggle Menu"
+              aria-label={t('navExtra.toggleMenu')}
             >
               {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
@@ -134,8 +134,8 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
                 <NotificationBell />
                 <Link
                   to={settingsPath}
-                  aria-label="Settings"
-                  title="Settings"
+                  aria-label={t('navExtra.settingsTitle')}
+                  title={t('navExtra.settingsTitle')}
                   className="ml-nav-chip hidden h-9 w-9 items-center justify-center rounded-xl text-moss-800 sm:inline-flex dark:text-ivory"
                 >
                   <Settings className="h-4 w-4" />
@@ -151,7 +151,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
       </header>
 
       <div className="flex">
-        <aside className="hidden w-64 shrink-0 border-r border-moss-700/10 bg-[#F5F1E8]/72 backdrop-blur-md lg:block dark:border-sage-200/10 dark:bg-[#0F1A14]/78">
+        <aside className="hidden w-64 shrink-0 border-r border-[#9B8D7A]/25 bg-[#EDE5D8]/75 backdrop-blur-md lg:block dark:border-[#9B8D7A]/20 dark:bg-[#111D16]/80">
           <div className="sticky top-16 flex h-[calc(100vh-4rem)] flex-col justify-between overflow-y-auto">
             {renderLinks()}
             <div className="border-t border-moss-700/10 p-4 text-xs text-moss-700/75 dark:border-sage-200/10 dark:text-sage-300">
@@ -164,17 +164,17 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
         {mobileOpen && (
           <div className="fixed inset-0 z-40 flex lg:hidden">
             <div className="fixed inset-0 bg-moss-900/55 backdrop-blur-sm" onClick={() => setMobileOpen(false)} />
-            <div className="relative z-50 flex w-72 flex-col justify-between bg-[#F5F1E8] shadow-elevated dark:bg-[#101C16]">
+            <div className="relative z-50 flex w-72 flex-col justify-between bg-[#EDE5D8] shadow-elevated dark:bg-[#111D16]">
               <div className="overflow-y-auto">
-                <div className="flex items-center justify-between border-b border-moss-700/12 px-4 py-3 dark:border-sage-200/12">
+                <div className="flex items-center justify-between border-b border-moss-700/10 px-4 py-3 dark:border-sage-200/10">
                   <LandingBrandLogo />
-                  <button type="button" onClick={() => setMobileOpen(false)} className="rounded-lg p-1 hover:bg-sage-100 dark:hover:bg-moss-800" aria-label="Close Menu">
+                  <button type="button" onClick={() => setMobileOpen(false)} className="rounded-lg p-1 hover:bg-sage-100 dark:hover:bg-moss-800" aria-label={t('navExtra.closeMenu')}>
                     <X className="h-5 w-5" />
                   </button>
                 </div>
                 {renderLinks()}
               </div>
-              <div className="border-t border-moss-700/12 p-4 dark:border-sage-200/12">
+              <div className="border-t border-moss-700/10 p-4 dark:border-sage-200/10">
                 <button type="button" onClick={handleLogout} className="ml-btn-cream w-full py-2.5 text-xs">
                   <LogOut className="h-4 w-4" />
                   <span>{t('nav.logout')}</span>
